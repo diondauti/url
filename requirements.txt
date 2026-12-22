@@ -10,3 +10,5 @@ beautifulsoup4
 tranco
 tldextract
 pytest
+joblib
+streamlit>=1.69

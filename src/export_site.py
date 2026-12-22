@@ -6,11 +6,10 @@
 The website scores a link in the browser with its own copy of the feature code (site/features.js).
 For that it needs the weights of the models and the list that says where a registered domain ends.
 
-The models are fitted here again, in the same way as in the notebook: the same 50,000 URLs, the same
-split grouped by domain, the same preprocessing, and the settings that section 8.3 selected. The
-script prints the scores on the held-out test set and on the fresh test set, so that they can be
-compared with sections 8.4, 9.1 and 10 of the notebook. They must be the same. After a notebook
-run that selects another model or other settings, change the SETTINGS block below to match it.
+The models are fitted here again with the code that train.py uses (src/model.py), which repeats the notebook:
+the same 50,000 URLs, the same split grouped by domain, the same preprocessing, and the settings that
+section 8.3 selected. The script prints the scores on the held-out test set and on the fresh test set, so
+that they can be compared with sections 8.5, 9 and 10 of the notebook. They must be the same.
 
 Everything is text work. No URL is requested, opened or resolved.
 
@@ -25,68 +24,21 @@ from pathlib import Path
 import idna
 import numpy as np
 import pandas as pd
-from sklearn.compose import ColumnTransformer
-from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import confusion_matrix
-from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import FunctionTransformer, StandardScaler
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))                      # so that "python src/export_site.py" can import src.features
 
 from src.features import (  # noqa: E402
-    _SUFFIX_LIST, BINARY_FEATURES, FEATURE_NAMES, HOST_FEATURES, LEGACY_TLDS, SUSPICIOUS_WORDS,
-    feature_frame, normalise_url, parse_url, registered_domain,
+    _SUFFIX_LIST, BINARY_FEATURES, FEATURE_NAMES, HOST_FEATURES, LEGACY_TLDS, SUSPICIOUS_WORDS, feature_frame,
+)
+from src.model import (  # noqa: E402
+    LOGREG_ALPHA, RAW_CSV, THRESHOLD, load_fresh, load_working_set, make_classifier, split_by_domain,
 )
 
-# ---- SETTINGS: keep these equal to the notebook (settings cell of section 1, result of section 8.3) ----
-RANDOM_STATE = 42
-SAMPLE_SIZE = 50_000
-TEST_FOLDS = 5
-LOGREG_ALPHA = 0.001          # "Parameters: {'alpha': 0.001}" in section 8.3
-THRESHOLD = 0.5
-# ---------------------------------------------------------------------------------------------------------
-
-RAW_CSV = ROOT / "data" / "raw" / "phiusiil.csv"
-FRESH_CSV = ROOT / "data" / "processed" / "fresh_urls.csv"
 SITE_DIR = ROOT / "site"
 MODELS = {"main": HOST_FEATURES, "all": FEATURE_NAMES}     # Main model (host features), All-features model
-
-
-def load_working_set() -> pd.DataFrame:
-    """The notebook's working set: sections 2.1 to 2.3 and the cleaning of section 3."""
-    raw = pd.read_csv(RAW_CSV, low_memory=False)
-    raw.columns = [str(col).strip().lstrip("\ufeff") for col in raw.columns]
-    data = raw[["URL", "label"]].rename(columns={"URL": "url_raw", "label": "label_phiusiil"})
-    data = data.dropna(subset=["url_raw", "label_phiusiil"])
-    data["url_raw"] = data["url_raw"].astype(str).str.strip()
-    data = data[data["url_raw"] != ""]
-    data["label"] = 1 - data["label_phiusiil"].astype(int)          # PhiUSIIL 1 = legitimate  ->  ours 1 = phishing
-    data = data.drop_duplicates(subset="url_raw")
-    if SAMPLE_SIZE is not None and SAMPLE_SIZE < len(data):
-        data = data.groupby("label", group_keys=False).sample(frac=SAMPLE_SIZE / len(data), random_state=RANDOM_STATE)
-    data = data.sample(frac=1.0, random_state=RANDOM_STATE).reset_index(drop=True)
-
-    data["url"] = data["url_raw"].map(normalise_url)
-    data = data[data["url"] != ""]
-    labels_per_url = data.groupby("url")["label"].transform("nunique")
-    data = data[labels_per_url == 1].drop_duplicates(subset="url").reset_index(drop=True)
-    data["host"] = data["url"].map(lambda u: parse_url(u)["host"])
-    data["domain"] = data["host"].map(registered_domain)
-    data["domain"] = data["domain"].where(data["domain"] != "", data["url"])
-    return data
-
-
-def make_model(alpha: float) -> Pipeline:
-    """log(1 + x) and standardise the counts, lengths and ratios; pass the yes/no flags through; logistic regression."""
-    numeric = Pipeline([("log", FunctionTransformer(np.log1p)), ("scale", StandardScaler())])
-    prep = ColumnTransformer([
-        ("numeric", numeric, lambda frame: [col for col in frame.columns if col not in BINARY_FEATURES]),
-        ("flags", "passthrough", lambda frame: [col for col in frame.columns if col in BINARY_FEATURES]),
-    ])
-    strength = "alpha" if "alpha" in LogisticRegression().get_params() else "C"     # scikit-learn 1.10 renamed C to alpha = 1 / C
-    return Pipeline([("prep", prep), ("model", LogisticRegression(max_iter=2000, **{strength: alpha if strength == "alpha" else 1 / alpha}))])
 
 
 def as_numbers(model: Pipeline, columns: list) -> dict:
@@ -140,31 +92,27 @@ def write_js(path: Path, comment: str, name: str, value) -> None:
 
 def main() -> int:
     if not RAW_CSV.exists():
-        print(f"{RAW_CSV.relative_to(ROOT)} not found. Run the notebook once; it downloads the dataset.")
+        print(f"{RAW_CSV.relative_to(ROOT)} not found. It is part of the repository; restore it, or run the notebook, which downloads it.")
         return 1
     data = load_working_set()
-    X, y, groups = feature_frame(data["url"]), data["label"].astype(int), data["domain"]
-    outer = StratifiedGroupKFold(n_splits=TEST_FOLDS, shuffle=True, random_state=RANDOM_STATE)
-    train_idx, test_idx = next(outer.split(X, y, groups))
+    X, y = feature_frame(data["url"]), data["label"].astype(int)
+    train_idx, test_idx = split_by_domain(data)
     X_train, X_test, y_train, y_test = X.iloc[train_idx], X.iloc[test_idx], y.iloc[train_idx], y.iloc[test_idx]
     print(f"Working set: {len(data):,} URLs, {len(train_idx):,} for training and {len(test_idx):,} held out")
 
-    fresh = None
-    if FRESH_CSV.exists():
-        fresh = pd.read_csv(FRESH_CSV, dtype={"url": "string"}).dropna(subset=["url", "label"])
-        fresh["url"] = fresh["url"].astype(object).map(normalise_url)
-        fresh = fresh[fresh["url"] != ""].drop_duplicates(subset="url").reset_index(drop=True)
-        X_fresh, y_fresh = feature_frame(fresh["url"]), fresh["label"].astype(int)
+    fresh = load_fresh()
+    if fresh is not None:
+        X_fresh, y_fresh = feature_frame(fresh["url"]), fresh["label"]
 
     exported = {}
     for key, columns in MODELS.items():
-        model = make_model(LOGREG_ALPHA).fit(X_train[columns], y_train)
+        model = make_classifier(LOGREG_ALPHA).fit(X_train[columns], y_train)
         exported[key] = as_numbers(model, columns)
         for frame in (X_test, X_fresh) if fresh is not None else (X_test,):
             assert np.allclose(apply_numbers(exported[key], frame), model.predict_proba(frame[columns])[:, 1], atol=1e-9), \
                 "the exported numbers do not reproduce the fitted model"
 
-    print("Held-out test set (compare with sections 8.4 and 9.1 of the notebook):")
+    print("Held-out test set (compare with sections 8.5 and 9 of the notebook):")
     for key in MODELS:
         describe(key, y_test, apply_numbers(exported[key], X_test))
     if fresh is not None:

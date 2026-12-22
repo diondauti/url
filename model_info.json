@@ -1,0 +1,219 @@
+{
+ "trained_on": "2026-12-22",
+ "scikit_learn": "1.10.0",
+ "training_urls": 40000,
+ "test_urls": 10000,
+ "threshold": 0.5,
+ "range": "give or take = half the width of the middle 95% of 1,000 resampled test sets, whole domains drawn together",
+ "test": {
+  "baseline_majority": {
+   "f1": 0.0,
+   "f1_give_or_take": 0.0,
+   "recall": 0.0,
+   "recall_give_or_take": 0.0,
+   "false_positive_rate": 0.0,
+   "false_positive_rate_give_or_take": 0.0,
+   "TP": 0,
+   "FP": 0,
+   "FN": 4271,
+   "TN": 5729
+  },
+  "baseline_one_rule": {
+   "f1": 0.707513,
+   "f1_give_or_take": 0.163986,
+   "recall": 0.567783,
+   "recall_give_or_take": 0.184971,
+   "false_positive_rate": 0.027754,
+   "false_positive_rate_give_or_take": 0.008796,
+   "TP": 2425,
+   "FP": 159,
+   "FN": 1846,
+   "TN": 5570,
+   "rule": "phishing when n_subdomains > 0.5"
+  },
+  "main": {
+   "f1": 0.757532,
+   "f1_give_or_take": 0.119434,
+   "recall": 0.674081,
+   "recall_give_or_take": 0.141003,
+   "false_positive_rate": 0.078722,
+   "false_positive_rate_give_or_take": 0.010387,
+   "TP": 2879,
+   "FP": 451,
+   "FN": 1392,
+   "TN": 5278
+  },
+  "all": {
+   "f1": 0.996358,
+   "f1_give_or_take": 0.002342,
+   "recall": 0.992742,
+   "recall_give_or_take": 0.004645,
+   "false_positive_rate": 0.0,
+   "false_positive_rate_give_or_take": 0.0,
+   "TP": 4240,
+   "FP": 0,
+   "FN": 31,
+   "TN": 5729
+  },
+  "main_minus_one_rule_f1": 0.050019,
+  "main_minus_one_rule_f1_give_or_take": 0.047027
+ },
+ "fresh": {
+  "urls": 5030,
+  "phishing": 3554,
+  "legitimate": 1476,
+  "main": {
+   "f1": 0.85423,
+   "f1_give_or_take": 0.011256,
+   "recall": 0.789814,
+   "recall_give_or_take": 0.016132,
+   "false_positive_rate": 0.142954,
+   "false_positive_rate_give_or_take": 0.025813,
+   "TP": 2807,
+   "FP": 211,
+   "FN": 747,
+   "TN": 1265
+  },
+  "all": {
+   "f1": 0.837132,
+   "f1_give_or_take": 0.013147,
+   "recall": 0.992122,
+   "recall_give_or_take": 0.00301,
+   "false_positive_rate": 0.910569,
+   "false_positive_rate_give_or_take": 0.014675,
+   "TP": 3526,
+   "FP": 1344,
+   "FN": 28,
+   "TN": 132
+  }
+ },
+ "thresholds": [
+  {
+   "threshold": 0.05,
+   "recall": 0.9998,
+   "false_positive_rate": 0.9944
+  },
+  {
+   "threshold": 0.1,
+   "recall": 0.981,
+   "false_positive_rate": 0.94
+  },
+  {
+   "threshold": 0.15,
+   "recall": 0.9749,
+   "false_positive_rate": 0.8846
+  },
+  {
+   "threshold": 0.2,
+   "recall": 0.8015,
+   "false_positive_rate": 0.2669
+  },
+  {
+   "threshold": 0.25,
+   "recall": 0.801,
+   "false_positive_rate": 0.2623
+  },
+  {
+   "threshold": 0.3,
+   "recall": 0.801,
+   "false_positive_rate": 0.2617
+  },
+  {
+   "threshold": 0.35,
+   "recall": 0.6914,
+   "false_positive_rate": 0.0944
+  },
+  {
+   "threshold": 0.4,
+   "recall": 0.6851,
+   "false_positive_rate": 0.0866
+  },
+  {
+   "threshold": 0.45,
+   "recall": 0.6802,
+   "false_positive_rate": 0.0826
+  },
+  {
+   "threshold": 0.5,
+   "recall": 0.6741,
+   "false_positive_rate": 0.0787
+  },
+  {
+   "threshold": 0.55,
+   "recall": 0.6535,
+   "false_positive_rate": 0.055
+  },
+  {
+   "threshold": 0.6,
+   "recall": 0.6453,
+   "false_positive_rate": 0.0517
+  },
+  {
+   "threshold": 0.65,
+   "recall": 0.6324,
+   "false_positive_rate": 0.0445
+  },
+  {
+   "threshold": 0.7,
+   "recall": 0.6181,
+   "false_positive_rate": 0.0347
+  },
+  {
+   "threshold": 0.75,
+   "recall": 0.601,
+   "false_positive_rate": 0.0302
+  },
+  {
+   "threshold": 0.8,
+   "recall": 0.576,
+   "false_positive_rate": 0.0189
+  },
+  {
+   "threshold": 0.85,
+   "recall": 0.5416,
+   "false_positive_rate": 0.0098
+  },
+  {
+   "threshold": 0.9,
+   "recall": 0.516,
+   "false_positive_rate": 0.0044
+  },
+  {
+   "threshold": 0.95,
+   "recall": 0.4837,
+   "false_positive_rate": 0.0017
+  }
+ ],
+ "score_bands": [
+  {
+   "from": 0.0,
+   "to": 0.2,
+   "urls": 5048,
+   "phishing_share": 0.168
+  },
+  {
+   "from": 0.2,
+   "to": 0.4,
+   "urls": 1530,
+   "phishing_share": 0.3248
+  },
+  {
+   "from": 0.4,
+   "to": 0.6,
+   "urls": 370,
+   "phishing_share": 0.4595
+  },
+  {
+   "from": 0.6,
+   "to": 0.8,
+   "urls": 484,
+   "phishing_share": 0.6116
+  },
+  {
+   "from": 0.8,
+   "to": 1.0,
+   "urls": 2568,
+   "phishing_share": 0.9579
+  }
+ ]
+}
