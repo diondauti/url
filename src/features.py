@@ -4,7 +4,7 @@ Everything here works on the URL as a string. Nothing is requested, opened or re
 phishing URLs are text only. The public suffix list comes bundled with tldextract, so
 finding the registered domain does not use the network either.
 
-Used by the notebook (phishing_url_detection.ipynb) and by src/build_fresh.py, so that
+Used by the notebook (notebook.ipynb), by src/model.py and by src/build_fresh.py, so that
 there is one copy of the feature code.
 
 Label convention in this project: 1 = phishing, 0 = legitimate.

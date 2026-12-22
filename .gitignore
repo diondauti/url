@@ -2,9 +2,10 @@
 .venv/
 venv/
 
-# Raw dataset downloads (re-created by the notebook, see README)
+# The dataset is committed (data/raw/phiusiil.csv.gz), so everything runs with the network off.
+# Everything else in data/raw is a local cache or a log.
 data/raw/*
-!data/raw/.gitkeep
+!data/raw/phiusiil.csv.gz
 
 # Python
 __pycache__/
