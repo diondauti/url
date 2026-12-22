@@ -175,7 +175,7 @@ Package versions of the committed run: pandas 3.1.2, numpy 2.5.5, scikit-learn 1
 
 ## Work split
 
-Three roles, one per team member. Each person is responsible for the code, the notebook sections and the "Team:" cells of their part.
+Three roles, one per team member. Each person is responsible for the code, the notebook sections and the "Team:" cells of their part. Under every "Team:" cell there is a cell that starts with "Draft for the team to check". It is written from the saved outputs only, and it stays a draft until the person responsible has checked it against the outputs and put it in their own words.
 
 | Role | Team member | Notebook sections | Code |
 |---|---|---|---|
