@@ -2,6 +2,8 @@
 
 Final project for the machine learning course, by Dion, Isela and Klei.
 
+**Project website:** <https://diondauti.github.io/url/site/> (English) and <https://diondauti.github.io/url/site/index-sq.html> (Albanian). It explains the project in plain words and has a box where you can type a link and see what the models say.
+
 ## Project question
 
 **Can a model tell a phishing URL from a legitimate one by reading only the text of the URL?**
@@ -37,7 +39,7 @@ data/raw/                      PhiUSIIL download and Tranco cache (not committed
 data/feeds/                    collected URL lists, one file per source per day
 data/processed/fresh_urls.csv  the fresh test set read by section 10
 requirements.txt               Python packages
-site/                          a short project website: open site/index.html (English) or site/index-sq.html (Albanian) in a browser
+site/                          the project website (online at the address above); to view it locally, open site/index.html (English) or site/index-sq.html (Albanian) in a browser
 poster/                        the A1 poster: poster.pdf (English) and poster-sq.pdf (Albanian) to print, the two .html files to edit
 ```
 
