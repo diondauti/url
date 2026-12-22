@@ -121,9 +121,9 @@ Three roles, one per team member. Each person is responsible for the code, the n
 
 | Role | Team member | Notebook sections | Code |
 |---|---|---|---|
-| Data | *name* | 2 Data: PhiUSIIL; 10 Fresh test set (collection and description of the data) | `src/collect.py`, `src/build_fresh.py`, their tests, `data/feeds/`, the data sources table above |
-| Features and unsupervised | *name* | 3 Features from the URL text; 5 Exploratory analysis and probability; 6 PCA and clustering | `src/features.py`, `tests/test_features.py` |
-| Models and evaluation | *name* | 4 Train/test split grouped by domain; 7 Models; 8 Bias/variance, tuning and the held-out test; 9 Shortcut audit; 10 Fresh test set (scoring) | the modelling cells of the notebook |
+| Data | Isela | 2 Data: PhiUSIIL; 10 Fresh test set (collection and description of the data) | `src/collect.py`, `src/build_fresh.py`, their tests, `data/feeds/`, the data sources table above |
+| Features and unsupervised | Klei | 3 Features from the URL text; 5 Exploratory analysis and probability; 6 PCA and clustering | `src/features.py`, `tests/test_features.py` |
+| Models and evaluation | Dion | 4 Train/test split grouped by domain; 7 Models; 8 Bias/variance, tuning and the held-out test; 9 Shortcut audit; 10 Fresh test set (scoring) | the modelling cells of the notebook |
 
 Section 11 (Conclusions) and this README are written together.
 
