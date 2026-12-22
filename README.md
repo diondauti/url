@@ -1,6 +1,109 @@
 # Phishing URL detection
 
-Final project for the machine learning course. Full README is written in step 7.
+Final project for the machine learning course, by a team of three.
+
+## Project question
+
+**Can a model tell a phishing URL from a legitimate one by reading only the text of the URL?**
+
+The model never sees the page behind the URL, its DNS records or its age. It gets one string, such as `https://www.example.com/login`, and predicts `1` (phishing) or `0` (legitimate).
+
+Two follow-up questions shape the notebook:
+
+1. Does the model learn something about phishing, or only how the dataset happens to write its URLs? Section 9 of the notebook (the shortcut audit) tests this.
+2. Does it still work on URLs collected today from other sources? Section 10 tests this on a fresh test set that we collect ourselves.
+
+**Label convention: `1` = phishing, `0` = legitimate**, everywhere in this repository. The PhiUSIIL dataset uses the opposite; the notebook flips it once in section 2 and checks the flip.
+
+**Methods.** Only methods from the course: pandas, plotting, probability, web scraping, APIs, data preparation, classic, linear and tree-based models, bias/variance and tuning, clustering and PCA. No deep learning, no pretrained models, no text embeddings.
+
+**Safety rule: phishing URLs are text only.** Nothing in this repository requests, opens or resolves a phishing URL. Wherever the notebook prints one, it is defanged (`hxxps://example[.]com`). The only network calls are: downloading the dataset, downloading the phishing list files, downloading the Tranco list, and polite visits to the homepages of well-known legitimate sites.
+
+## What is in the repository
+
+```
+phishing_url_detection.ipynb   the analysis, sections 1 to 11, saved with its outputs
+src/features.py                URL parsing and the 35 features computed from the URL text
+src/collect.py                 daily collection of fresh phishing and legitimate URLs
+src/build_fresh.py             merges the collected files into the fresh test set
+tests/                         pytest tests for the three modules (no network needed)
+data/raw/                      PhiUSIIL download and Tranco cache (not committed)
+data/feeds/                    collected URL lists, one file per source per day
+data/processed/fresh_urls.csv  the fresh test set read by section 10
+requirements.txt               Python packages
+```
+
+Notebook sections: 1 Setup, 2 Data, 3 Features from the URL text, 4 Train/test split grouped by domain, 5 Exploratory analysis and probability, 6 PCA and clustering, 7 Models, 8 Bias/variance, tuning and the held-out test, 9 Shortcut audit, 10 Fresh test set, 11 Conclusions.
+
+## Data sources
+
+| Source | Used for | Licence or terms | Collected |
+|---|---|---|---|
+| [PhiUSIIL Phishing URL Dataset](https://archive.ics.uci.edu/dataset/967), UCI Machine Learning Repository, id 967 | training, cross-validation and the held-out test (sections 2 to 9) | Creative Commons Attribution 4.0 (CC BY 4.0), as stated on the UCI page | Donated to UCI on 2024-03-03. Downloaded for this project on 2026-12-22. |
+| [OpenPhish](https://openphish.com) community feed, `https://openphish.com/feed.txt` | phishing URLs in the fresh test set | [OpenPhish Terms of Use](https://openphish.com/terms.html): personal, academic or independent research only, no commercial use, and the information may not be passed on to third parties without written permission | 2026-12-22: 300 URLs |
+| [Phishing.Database](https://github.com/Phishing-Database/Phishing.Database), lists `phishing-links-NEW-today.txt` and `phishing-links-ACTIVE.txt` from `https://phish.co.za/latest/` | phishing URLs in the fresh test set | MIT licence (LICENSE file of the project) | 2026-12-22: 24 URLs (new today) and a random 5,000 of the 60,665 listed as active |
+| [Tranco](https://tranco-list.eu) list of popular domains, list id `79Z6X`, top 10,000 | choosing 300 well-known sites; their homepage URLs and same-site links are the legitimate URLs in the fresh test set | The Tranco site states no single licence for the list. It is built from provider lists with their own terms (Majestic CC BY 3.0, Chrome UX Report CC BY-SA 4.0, Cloudflare Radar CC BY-NC 4.0, Cisco Umbrella free of charge, Farsight), so we treat it as research use only and cite the paper. | List generated 2026-12-21. Homepages visited 2026-12-22: 155 of 300 could be read, 825 URLs kept. |
+
+Notes on the sources:
+
+- **PhiUSIIL** has 235,795 URLs: 134,850 legitimate and 100,945 phishing. We use only the URL and the label, not the ready-made features that come with it. Cite as: Prasad, A. and Chandra, S. (2024), "PhiUSIIL: A diverse security profile empowered phishing URL detection framework based on similarity index and incremental learning", Computers & Security 136, 103545, <https://doi.org/10.1016/j.cose.2023.103545>.
+- **OpenPhish.** Because of the terms above, check them before this repository leaves the team (for example before making it public): the OpenPhish feed file in `data/feeds/` and the OpenPhish rows of `data/processed/fresh_urls.csv` are covered by them.
+- **Tranco.** Cite as: Le Pochat, V., Van Goethem, T., Tajalizadehkhoob, S., Korczyński, M. and Joosen, W. (2019), "Tranco: A Research-Oriented Top Sites Ranking Hardened Against Manipulation", NDSS 2019. The list used is permanently available at <https://tranco-list.eu/list/79Z6X>.
+- **The legitimate pages themselves.** Only the homepage of each sampled site was requested, once, after its `robots.txt` allowed it. We keep URLs (the homepage and up to 5 links to the same site), never page content.
+- Every collection run is recorded in `data/feeds/collection_log.csv` (date, source, number of URLs, and the reason for anything skipped).
+- The fresh test set built from these files has 3,980 URLs: 3,554 phishing and 426 legitimate, all collected on 2026-12-22. It grows with every extra day of collection.
+
+## How to reproduce
+
+Tested with Python 3.12 on Linux. All commands run from the repository root.
+
+**1. Install.**
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+```
+
+On Windows, use `.venv\Scripts\` in place of `.venv/bin/`.
+
+**2. Run the tests** (a few seconds, no network).
+
+```bash
+.venv/bin/python -m pytest
+```
+
+**3. Run the notebook.**
+
+```bash
+.venv/bin/jupyter nbconvert --to notebook --execute --inplace phishing_url_detection.ipynb --ExecutePreprocessor.timeout=7200
+```
+
+- The first run downloads PhiUSIIL through the `ucimlrepo` API (about 59 MB as CSV) into `data/raw/phiusiil.csv`. Later runs read that file and need no network.
+- The notebook must be started from the repository root, because it reads `data/` and imports `src/` relative to the current folder. In JupyterLab or VS Code, open the repository folder first.
+- Runtime: about 7.5 minutes with the default `SAMPLE_SIZE = 50_000` on a 16-core machine. Most of that is cross-validation and tuning, which use all cores, so expect it to take longer on a laptop with fewer cores.
+- `SAMPLE_SIZE` in the settings cell of section 1 sets how many PhiUSIIL URLs are used (50,000 by default, `None` for all of them). `RANDOM_STATE = 42` fixes every random choice, so a rerun on the same data gives the same numbers.
+- Section 10 reads the committed `data/processed/fresh_urls.csv`. If that file is missing, the section prints a message and the rest of the notebook still runs.
+
+**4. Optional: collect more fresh URLs and rebuild the fresh test set.** See the next two sections. The collected lists change every day, so a new collection will not reproduce the committed fresh test set; it extends it.
+
+```bash
+.venv/bin/python src/collect.py       # about 30 minutes
+.venv/bin/python src/build_fresh.py
+```
+
+Package versions of the committed run: pandas 3.1.2, numpy 2.5.5, scikit-learn 1.10.0, matplotlib 3.11.2, seaborn 0.13.2, tldextract 5.4.0, tranco 0.8.1, ucimlrepo 0.0.7.
+
+## Work split
+
+Three roles, one per team member. Each person is responsible for the code, the notebook sections and the "Team:" cells of their part.
+
+| Role | Team member | Notebook sections | Code |
+|---|---|---|---|
+| Data | *name* | 2 Data: PhiUSIIL; 10 Fresh test set (collection and description of the data) | `src/collect.py`, `src/build_fresh.py`, their tests, `data/feeds/`, the data sources table above |
+| Features and unsupervised | *name* | 3 Features from the URL text; 5 Exploratory analysis and probability; 6 PCA and clustering | `src/features.py`, `tests/test_features.py` |
+| Models and evaluation | *name* | 4 Train/test split grouped by domain; 7 Models; 8 Bias/variance, tuning and the held-out test; 9 Shortcut audit; 10 Fresh test set (scoring) | the modelling cells of the notebook |
+
+Section 11 (Conclusions) and this README are written together.
 
 ## Collecting fresh URLs
 
@@ -52,7 +155,7 @@ The feeds change daily, so the fresh test set grows if the script runs once a da
 15 6 * * * cd /path/to/phishing-url-detection && .venv/bin/python src/collect.py >> data/raw/collect_cron.log 2>&1
 ```
 
-Cron only runs while the computer is on. If a day is missed, run the script by hand. After collecting, commit the new files in `data/feeds/` so that the whole team has them.
+Cron only runs while the computer is on. If a day is missed, run the script by hand. After collecting, the new files in `data/feeds/` need to reach the whole team. Read the OpenPhish terms under [Data sources](#data-sources) before sharing them outside the team.
 
 ### Building the fresh test set
 
