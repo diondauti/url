@@ -33,7 +33,7 @@ from src.features import HOST_FEATURES  # noqa: E402
 from src.model import (  # noqa: E402
     ALL_NAME, MAIN_NAME, RANDOM_STATE, RAW_CSV, THRESHOLD,
     confusion_counts, give_or_take, host_features, load_fresh, load_working_set, make_url_pipeline,
-    resampled_scores, scores_from_counts, split_by_domain,
+    resampled_scores, score_bands, scores_from_counts, split_by_domain,
 )
 
 MODEL_FILE = ROOT / "model.joblib"
@@ -133,14 +133,7 @@ def main() -> int:
          "false_positive_rate": round(float((main_proba[labels == 0] >= cut).mean()), 4)}
         for cut in np.arange(0.05, 0.96, 0.05)
     ]
-    edges = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
-    info["score_bands"] = []
-    for low, high in zip(edges[:-1], edges[1:]):
-        inside = (main_proba >= low) & ((main_proba < high) | (high == 1.0))
-        info["score_bands"].append({
-            "from": low, "to": high, "urls": int(inside.sum()),
-            "phishing_share": round(float(labels[inside].mean()), 4) if inside.any() else None,
-        })
+    info["score_bands"] = score_bands(labels, main_proba)
 
     joblib.dump(main_model, MODEL_FILE)
     joblib.dump(all_model, ALL_FEATURES_FILE)

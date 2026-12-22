@@ -18,7 +18,8 @@ sys.path.insert(0, str(ROOT))     # so that "src" can be imported
 
 from src.features import FEATURE_NAMES, HOST_FEATURES  # noqa: E402
 from src.model import (  # noqa: E402
-    MAX_URL_LENGTH, check_url, confusion_counts, explain, give_or_take, make_url_pipeline, resampled_scores, scores_from_counts,
+    MAX_URL_LENGTH, SCORE_BAND_EDGES, check_url, confusion_counts, explain, give_or_take, make_url_pipeline, resampled_scores,
+    score_bands, scores_from_counts,
 )
 
 # Made-up links. None of them is a real phishing link.
@@ -117,6 +118,15 @@ def test_urls_of_one_domain_are_drawn_together():
 
 def test_give_or_take_is_half_the_middle_95_percent():
     assert give_or_take(np.arange(0, 1001)) == pytest.approx(475.0)
+
+
+def test_score_bands_count_every_score_once():
+    labels = [0, 0, 1, 0, 1, 1, 1]
+    proba = [0.0, 0.19, 0.2, 0.5, 0.5, 0.8, 1.0]              # an edge belongs to the band above it, 1.0 to the last band
+    bands = score_bands(labels, proba)
+    assert [(band["from"], band["to"]) for band in bands] == list(zip(SCORE_BAND_EDGES[:-1], SCORE_BAND_EDGES[1:]))
+    assert [band["urls"] for band in bands] == [2, 1, 2, 0, 2]
+    assert [band["phishing_share"] for band in bands] == [0.0, 1.0, 0.5, None, 1.0]      # an empty band has no share
 
 
 # ----------------------------------------------------------------------------- input check of the app

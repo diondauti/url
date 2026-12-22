@@ -2,9 +2,44 @@
 // The two logistic regressions of the notebook as plain numbers. For each feature: its weight and, for counts,
 // lengths and ratios, the mean and scale of log(1 + value) in the training set. Flags (0 or 1) are used as they are.
 // P(phishing) = 1 / (1 + exp(-(intercept + sum of weight * prepared value))). 1 = phishing, 0 = legitimate.
+// scoreBands: of the held-out test links whose main-model score fell in a band, the share that was phishing.
+// maxUrlLength: the longest text the page accepts as one link, as in src/model.py.
 window.PHISH_MODEL = {
  "threshold": 0.5,
  "trainedOn": "40,000 PhiUSIIL URLs",
+ "maxUrlLength": 2000,
+ "scoreBands": [
+  {
+   "from": 0.0,
+   "to": 0.2,
+   "urls": 5048,
+   "phishingShare": 0.168
+  },
+  {
+   "from": 0.2,
+   "to": 0.4,
+   "urls": 1530,
+   "phishingShare": 0.3248
+  },
+  {
+   "from": 0.4,
+   "to": 0.6,
+   "urls": 370,
+   "phishingShare": 0.4595
+  },
+  {
+   "from": 0.6,
+   "to": 0.8,
+   "urls": 484,
+   "phishingShare": 0.6116
+  },
+  {
+   "from": 0.8,
+   "to": 1.0,
+   "urls": 2568,
+   "phishingShare": 0.9579
+  }
+ ],
  "suspiciousWords": [
   "login",
   "signin",

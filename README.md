@@ -2,7 +2,7 @@
 
 Final project for the machine learning course, by Dion, Isela and Klei.
 
-**Project website:** <https://diondauti.github.io/url/site/> (English) and <https://diondauti.github.io/url/site/index-sq.html> (Albanian). It explains the project in plain words and has a box where you can type a link and see what the models say.
+**Project website:** <https://diondauti.github.io/url/site/> (English) and <https://diondauti.github.io/url/site/index-sq.html> (Albanian). It opens with a link checker: type or paste any link, and the page shows the model's estimate, which part of the link the model read, and what moved the estimate. Below the checker the project is explained in plain words.
 
 **Course track:** A, *Ship a model*, of the [final project](https://evisp.github.io/ml-handbook/projects/final-project/). Team name: Gone Phishing.
 
@@ -85,7 +85,7 @@ src/features.py                URL parsing and the 35 features computed from the
 src/model.py                   the model pipeline, the data loading and split, and the scores with a range; shared by train.py, app.py and src/export_site.py
 src/collect.py                 daily collection of fresh phishing and legitimate URLs
 src/build_fresh.py             merges the collected files into the fresh test set
-src/export_site.py             writes the two models as plain numbers for the "Try a link" box of the website
+src/export_site.py             writes the two models as plain numbers for the link checker of the website
 tests/                         pytest tests for the modules, the saved model, the app and the website's scripts (no network needed)
 data/raw/phiusiil.csv.gz       the PhiUSIIL dataset as UCI serves it, compressed (16 MB)
 data/feeds/                    collected URL lists, one file per source per day
@@ -99,16 +99,29 @@ QUESTIONS.md                   the five questions of presentation day, with our 
 
 The website and the poster show the numbers of the notebook run of 2026-12-22. They are not updated automatically: after a new run with different results, edit the numbers in those files by hand. To make a poster PDF again, open `poster/poster.html` or `poster/poster-sq.html` in a browser and print it to PDF with paper size A1, landscape, no margins and background graphics on. The poster follows the layout the course gives for Project 4: the finding as the title, then question, data and approach on the left, the main result with its range and the baseline in the centre, one key figure on the right, and where it fails, what did not work and the takeaway at the bottom.
 
-The website is an extra next to the app: the same model, explained in plain words, on a page that needs no Python. It is plain HTML and CSS. Its one interactive part is the "Try a link" box: type a link, and the page computes the features and shows what the two models say. This runs in the browser and follows the safety rule: the typed link is handled as text, nothing is sent anywhere and nothing is opened. The files behind it:
+The website is an extra next to the app: the same model on a page that needs no Python. It opens with the link checker. Type or paste any link, and while you type the page shows:
+
+- the model's estimate of the chance that the link is phishing, on a scale from 0% to 100%, and whether the model would flag it (50% or more);
+- the link drawn with its parts named: dark text is what the model reads (the host name, and a port if one is written), grey text is what it does not read (the scheme, a `www.`, the path);
+- the measurements that moved the estimate most, and in which direction;
+- how often test links with a similar score really were phishing.
+
+Below the checker the page explains how the model works, how good it is next to the one-rule baseline, the shortcut in the dataset, and where the model goes wrong. A table in that part follows the link in the checker: it shows the same host written four ways, scored by the host-name model and by the model that reads the whole link.
+
+The page is plain HTML, CSS and JavaScript, without a framework and without a build step. It follows the safety rule of the project: the typed link is handled as text, it is never opened, and nothing is sent anywhere. The page loads only its own files, fonts included, and a content security policy written into the page forbids every other request. Text that is not a web link is refused by the same rules as in the app (`check_url` in `src/model.py`). The files behind it:
 
 ```
-site/features.js   the feature code of src/features.py, written again in JavaScript
-site/try.js        reads the input box and draws the result
-site/model.js      the weights of the two logistic regressions; written by src/export_site.py
-site/suffixes.js   the public suffix list that tldextract uses; written by src/export_site.py
+site/index.html      the page in English
+site/index-sq.html   the page in Albanian
+site/style.css       the layout and the charts
+site/checker.js      reads the input field and draws the result
+site/features.js     the feature code of src/features.py and the input check of src/model.py, written again in JavaScript
+site/model.js        the weights of the two logistic regressions and the score bands; written by src/export_site.py
+site/suffixes.js     the public suffix list that tldextract uses; written by src/export_site.py
+site/fonts/          Ubuntu Sans and Ubuntu Sans Mono, cut down to the characters the page needs, with LICENCE.txt
 ```
 
-`src/export_site.py` fits the two models again with the code that `train.py` uses and prints their scores, which match sections 8.5, 9 and 10 (for example 2,879 phishing URLs caught and 451 false alarms for the main model on the held-out test set). `tests/test_site.py` checks that the JavaScript feature code gives the same numbers as the Python one; that test needs Node.js and is skipped without it. `tests/test_model.py` checks that the weights in `site/model.js` are the weights of `model.joblib`, so the website and the app give the same score for the same link. We also compared the two on every URL of PhiUSIIL and of our collected files (243,659 different strings): the features and the probabilities were the same for all of them. Run `.venv/bin/python src/export_site.py` again after a notebook run that changes the selected model. `site/suffixes.js` holds the [Public Suffix List](https://publicsuffix.org), which is under the Mozilla Public License 2.0.
+`src/export_site.py` fits the two models again with the code that `train.py` uses and prints their scores, which match sections 8.5, 9 and 10 (for example 2,879 phishing URLs caught and 451 false alarms for the main model on the held-out test set). `tests/test_site.py` checks that the JavaScript gives the same features, the same probabilities and the same answer to "is this a link?" as the Python code, that the parts the page draws are the parts the features measure, and that the pages load nothing from another site; the comparison needs Node.js and is skipped without it. `tests/test_model.py` checks that the weights in `site/model.js` are the weights of `model.joblib`, so the website and the app give the same score for the same link. We also compared the two on every URL of PhiUSIIL and of our collected files (243,594 different strings): the features, the probabilities and the answer of the input check were the same for all of them. Run `.venv/bin/python src/export_site.py` again after a notebook run that changes the selected model. `site/suffixes.js` holds the [Public Suffix List](https://publicsuffix.org), which is under the Mozilla Public License 2.0. The fonts in `site/fonts/` are changed copies of Ubuntu Sans and Ubuntu Sans Mono, under the Ubuntu Font Licence 1.0; `site/fonts/LICENCE.txt` says what was changed.
 
 Notebook sections: the data contract, then 1 Setup, 2 Data, 3 Features from the URL text, 4 Train/test split grouped by domain, 5 Exploratory analysis and probability, 6 PCA and clustering, 7 Models, 8 Bias/variance, tuning and the held-out test, 9 Shortcut audit, 10 Fresh test set, 11 Conclusions.
 

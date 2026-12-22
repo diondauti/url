@@ -241,16 +241,80 @@
     var cut = authorityEnd(rest);
     var authority = rpartition(rest.slice(0, cut), "@");
     var hostport = authority[2];
+    var bracketed = hostport.startsWith("[");                  // an address in brackets ends at its "]", as in parseUrl
     var www = hostport.startsWith("www.") ? "www." : "";
     hostport = hostport.slice(www.length);
-    var closing = hostport.indexOf("]");
-    var hostEnd = hostport.startsWith("[") && closing !== -1 ? closing + 1 : authorityEnd(hostport.replace(":", "/"));
+    var hostEnd;
+    if (bracketed) {
+      var closing = hostport.indexOf("]");
+      hostEnd = closing === -1 ? hostport.length : closing + 1;
+    } else {
+      hostEnd = authorityEnd(hostport.replace(":", "/"));      // a host name ends at the first ":"
+    }
     return {
       scheme: split[0] + "://" + authority[0] + authority[1],
       www: www,
       host: hostport.slice(0, hostEnd),
       rest: hostport.slice(hostEnd) + rest.slice(cut),
     };
+  }
+
+  // The normalised link cut into the segments that the page draws, in the order they are written.
+  // Put together they are the link again. Each one is { kind, text }:
+  //   "scheme"     https://                      "userinfo"   whatever is written before an "@"
+  //   "www"        written in front of the host and not read: "www.", or the "[" of an address in brackets
+  //   "subdomain"  everything in front of the registered name
+  //   "domain"     the registered name           "suffix"     the ending, such as .com or .co.uk
+  //   "ip"         a host that is an IP address  "port"       :8080
+  //   "dots"       written after the host and not read: stray dots, the "]" of an address, a ":" with no port
+  //   "rest"       path, query and fragment
+  // The host is cut the way the features see it: "subdomain", "domain" and "suffix" (or "ip") together are
+  // the text that host_length counts, and they are what n_subdomains, domain_length and tld_length measure.
+  // A "port" segment exists exactly when has_port is 1.
+  function segments(url) {
+    var p = parseUrl(url);
+    if (!p.url) return [];
+    var four = pieces(p.url);
+    var out = [];
+    function add(kind, text) {
+      if (!text) return;
+      var last = out[out.length - 1];
+      if (last && last.kind === kind) last.text += text;      // "]" and ":" after an address are one piece
+      else out.push({ kind: kind, text: text });
+    }
+
+    var cut = four.scheme.indexOf("://") + 3;
+    add("scheme", four.scheme.slice(0, cut));
+    add("userinfo", four.scheme.slice(cut));
+
+    var written = four.www + four.host;                       // the host as it is written
+    var bare = p.host.startsWith("www.") ? p.host.slice(4) : p.host;   // the host as the features read it
+    var at = bare ? written.lastIndexOf(bare) : -1;
+    if (at === -1) {                                          // nothing in it that the features read
+      add("dots", written);
+    } else {
+      add("www", written.slice(0, at));                       // "www.", and the "[" of an address in brackets
+      if (isIpHost(bare)) {
+        add("ip", bare);
+      } else {
+        var split = splitHost(bare), subLength = split[0] ? split[0].length + 1 : 0;
+        var joined = split.filter(Boolean).join(".");
+        if (joined.length !== bare.length) {                    // cannot happen for a host that checkUrl accepts
+          add("domain", bare);
+        } else {
+          add("subdomain", bare.slice(0, subLength));
+          add("domain", bare.slice(subLength, subLength + split[1].length));
+          add("suffix", bare.slice(subLength + split[1].length));
+        }
+      }
+      add("dots", written.slice(at + bare.length));           // dots at the end, and the "]" of an address
+    }
+
+    var after = four.rest.slice(0, authorityEnd(four.rest));  // what follows the host: ":8080", or a ":" alone
+    var portText = after.startsWith(":") ? after.slice(1) : after;
+    add(portText ? "port" : "dots", after);                   // has_port is 1 exactly when a port segment exists
+    add("rest", four.rest.slice(after.length));
+    return out;
   }
 
   function longest(pieces) {
@@ -322,6 +386,42 @@
     return { features: features, parts: p, pieces: pieces(p.url) };
   }
 
+  // ---------- is this a link at all? ----------
+
+  var TYPED_SCHEME = /^([a-z][a-z0-9+.\-]*):\/\//i;
+  var WEB_SCHEMES = ["http", "https", "hxxp", "hxxps"];        // hxxp is how a defanged link is written
+  var OTHER_KIND = /^(mailto|javascript|data|tel|sms|file):/i;
+  var PY_SPACE_INSIDE = new RegExp("[" + PY_SPACE + "]");
+  var ONLY_DIGITS = new RegExp("^(?:" + DIGIT.source + ")+$", "u");     // str.isdigit()
+
+  // The same check as check_url() in src/model.py. The model would give a number for any text at all,
+  // so the page refuses text that is not a web link. Returns { url, problem, detail }: the normalised
+  // link and an empty problem, or an empty link and one of these words:
+  //   "empty"  "long"  "spaces"  "scheme" (detail: the scheme)  "kind"  "nohost"  "number"  "nolink"
+  function checkUrl(typed) {
+    function refuse(problem, detail) { return { url: "", problem: problem, detail: detail || "" }; }
+    var text = String(typed).replace(PY_STRIP, "");
+    if (!text) return refuse("empty");
+    if (length(text) > MODEL.maxUrlLength) return refuse("long");
+    if (PY_SPACE_INSIDE.test(text)) return refuse("spaces");
+    var scheme = TYPED_SCHEME.exec(text);
+    if (scheme && WEB_SCHEMES.indexOf(scheme[1].toLowerCase()) === -1) return refuse("scheme", scheme[1].toLowerCase());
+    if (OTHER_KIND.test(text)) return refuse("kind");
+    var url = normaliseUrl(text);
+    var host = parseUrl(url).host;
+    var bare = host.startsWith("www.") ? host.slice(4) : host;
+    if (!bare) return refuse("nohost");
+    if (isIpHost(bare)) {
+      if (ONLY_DIGITS.test(bare) && !scheme) return refuse("number");      // "42" would be read as an IP address
+    } else {
+      var labels = bare.split(".");
+      var ending = labels[labels.length - 1];
+      var endingIsFine = ending.startsWith("xn--") || (length(ending) >= 2 && ONLY_LETTERS.test(ending));
+      if (labels.length < 2 || !labels.every(Boolean) || !endingIsFine) return refuse("nolink");
+    }
+    return { url: url, problem: "", detail: "" };
+  }
+
   // ---------- the models ----------
 
   // P(phishing) from one of the two models in model.js ("main" or "all"), and what each feature added.
@@ -342,7 +442,10 @@
     normaliseUrl: normaliseUrl,
     parseUrl: parseUrl,
     extractFeatures: extractFeatures,
+    segments: segments,
+    checkUrl: checkUrl,
     score: score,
     threshold: MODEL.threshold,
+    scoreBands: MODEL.scoreBands,
   };
 })();

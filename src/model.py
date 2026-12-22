@@ -204,6 +204,22 @@ def give_or_take(scores) -> float:
     return float((high - low) / 2)
 
 
+SCORE_BAND_EDGES = (0.0, 0.2, 0.4, 0.6, 0.8, 1.0)
+
+
+def score_bands(labels, proba) -> list:
+    """How often each band of scores was phishing: the scores are cut at SCORE_BAND_EDGES, 1.0 belongs to the last band."""
+    labels, proba = np.asarray(labels), np.asarray(proba)
+    bands = []
+    for low, high in zip(SCORE_BAND_EDGES[:-1], SCORE_BAND_EDGES[1:]):
+        inside = (proba >= low) & ((proba < high) | (high == 1.0))
+        bands.append({
+            "from": low, "to": high, "urls": int(inside.sum()),
+            "phishing_share": round(float(labels[inside].mean()), 4) if inside.any() else None,
+        })
+    return bands
+
+
 # ---------------------------------------------------------------------------
 # Input check for the app
 # ---------------------------------------------------------------------------

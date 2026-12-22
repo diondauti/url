@@ -1,6 +1,7 @@
-"""Write the two data files that the "Try a link" box of the project website reads.
+"""Write the two data files that the link checker of the project website reads.
 
-    site/model.js      the two logistic regressions of the notebook, as plain numbers
+    site/model.js      the two logistic regressions of the notebook, as plain numbers, and how often each band
+                       of main-model scores was phishing on the held-out test set
     site/suffixes.js   the public suffix list bundled with tldextract
 
 The website scores a link in the browser with its own copy of the feature code (site/features.js).
@@ -34,7 +35,7 @@ from src.features import (  # noqa: E402
     _SUFFIX_LIST, BINARY_FEATURES, FEATURE_NAMES, HOST_FEATURES, LEGACY_TLDS, SUSPICIOUS_WORDS, feature_frame,
 )
 from src.model import (  # noqa: E402
-    LOGREG_ALPHA, RAW_CSV, THRESHOLD, load_fresh, load_working_set, make_classifier, split_by_domain,
+    LOGREG_ALPHA, MAX_URL_LENGTH, RAW_CSV, THRESHOLD, load_fresh, load_working_set, make_classifier, score_bands, split_by_domain,
 )
 
 SITE_DIR = ROOT / "site"
@@ -126,11 +127,18 @@ def main() -> int:
         "// Written by src/export_site.py. Do not edit by hand.\n"
         "// The two logistic regressions of the notebook as plain numbers. For each feature: its weight and, for counts,\n"
         "// lengths and ratios, the mean and scale of log(1 + value) in the training set. Flags (0 or 1) are used as they are.\n"
-        "// P(phishing) = 1 / (1 + exp(-(intercept + sum of weight * prepared value))). 1 = phishing, 0 = legitimate.",
+        "// P(phishing) = 1 / (1 + exp(-(intercept + sum of weight * prepared value))). 1 = phishing, 0 = legitimate.\n"
+        "// scoreBands: of the held-out test links whose main-model score fell in a band, the share that was phishing.\n"
+        "// maxUrlLength: the longest text the page accepts as one link, as in src/model.py.",
         "PHISH_MODEL",
         {
             "threshold": THRESHOLD,
             "trainedOn": f"{len(train_idx):,} PhiUSIIL URLs",
+            "maxUrlLength": MAX_URL_LENGTH,
+            "scoreBands": [
+                {"from": band["from"], "to": band["to"], "urls": band["urls"], "phishingShare": band["phishing_share"]}
+                for band in score_bands(y_test, apply_numbers(exported["main"], X_test))
+            ],
             "suspiciousWords": list(SUSPICIOUS_WORDS),
             "legacyTlds": sorted(LEGACY_TLDS),
             "main": exported["main"],
