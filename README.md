@@ -53,3 +53,13 @@ The feeds change daily, so the fresh test set grows if the script runs once a da
 ```
 
 Cron only runs while the computer is on. If a day is missed, run the script by hand. After collecting, commit the new files in `data/feeds/` so that the whole team has them.
+
+### Building the fresh test set
+
+`src/build_fresh.py` merges everything in `data/feeds/` into `data/processed/fresh_urls.csv` with the columns `url`, `label` (1 = phishing, 0 = legitimate), `source` and `date_collected`.
+
+```bash
+.venv/bin/python src/build_fresh.py
+```
+
+It normalises the URLs, removes duplicates (a URL collected on several days is kept once, with its first date), drops any URL that is listed as both phishing and legitimate, keeps at most 3 URLs per registered domain (chosen at random with a fixed seed, so the result is repeatable), and prints the class balance. Run it again after every collection. Section 10 of the notebook reads the file.
