@@ -41,6 +41,8 @@ PATH_FEATURES = [
     "has_query", "query_length", "n_query_params", "n_percent_encoded", "n_suspicious_words_path",
     "has_double_slash_path", "has_fragment",
 ]
+# Whole-URL features read the URL without its scheme, without a leading "www." and without a
+# lone trailing "/" (see _url_core). How a URL was written down is the job of FORMAT_FEATURES only.
 WHOLE_URL_FEATURES = ["url_length", "n_dots_url", "digit_ratio_url", "special_ratio_url", "url_entropy", "has_at_symbol"]
 FEATURE_NAMES = FORMAT_FEATURES + HOST_FEATURES + PATH_FEATURES + WHOLE_URL_FEATURES
 
@@ -206,11 +208,35 @@ def _count_words(text: str) -> int:
     return sum(text.count(word) for word in SUSPICIOUS_WORDS)
 
 
+def _url_core(text: str) -> str:
+    """A normalised URL without its scheme, without a leading "www." and without a lone trailing "/".
+
+    'https://www.example.com/' and 'http://example.com' both give 'example.com'. The whole-URL
+    features are computed on this string. If they read the full text, url_length would be 12
+    characters longer for every URL written as 'https://www.', and a model could tell how a URL
+    was written down from its length alone.
+    """
+    if not text:
+        return ""
+    rest = text.split("://", 1)[1]
+    cut = _authority_end(rest)
+    userinfo, at, hostport = rest[:cut].rpartition("@")
+    if hostport.startswith("www."):
+        hostport = hostport[4:]
+    tail = rest[cut:]
+    if tail.startswith("/") and (len(tail) == 1 or tail[1] in "?#"):
+        tail = tail[1:]                                    # "example.com/" has no path
+    return f"{userinfo}{at}{hostport}{tail}"
+
+
 def extract_features(url) -> dict:
     """Turn one URL string into numbers. Reads the text only; nothing is requested.
 
     Returns a dict with the keys of FEATURE_NAMES, in that order. Works for any input,
     including "" (all zeros), so it can be applied to a whole column.
+
+    Only is_https and has_www depend on the scheme and on a leading "www.". Every other
+    feature has the same value for 'https://www.example.com/a' and 'http://example.com/a'.
     """
     p = parse_url(url)
     text, host, path, query = p["url"], p["host"], p["path"], p["query"]
@@ -228,8 +254,9 @@ def extract_features(url) -> dict:
     tokens = _TOKEN_RE.findall(after_host)
     digits_after = sum(ch.isdigit() for ch in after_host)
 
-    digits_url = sum(ch.isdigit() for ch in text)
-    letters_url = sum(ch.isalpha() for ch in text)
+    core = _url_core(text)                                 # no scheme, no "www.", no lone trailing "/"
+    digits_url = sum(ch.isdigit() for ch in core)
+    letters_url = sum(ch.isalpha() for ch in core)
 
     return {
         # format
@@ -264,13 +291,13 @@ def extract_features(url) -> dict:
         "n_suspicious_words_path": _count_words(after_host.lower()),
         "has_double_slash_path": int("//" in path),
         "has_fragment": int(bool(p["fragment"])),
-        # whole URL
-        "url_length": len(text),
-        "n_dots_url": text.count("."),
-        "digit_ratio_url": _ratio(digits_url, len(text)),
-        "special_ratio_url": _ratio(len(text) - digits_url - letters_url, len(text)),
-        "url_entropy": _entropy(text),
-        "has_at_symbol": int("@" in text),
+        # whole URL, read without scheme and "www."
+        "url_length": len(core),
+        "n_dots_url": core.count("."),
+        "digit_ratio_url": _ratio(digits_url, len(core)),
+        "special_ratio_url": _ratio(len(core) - digits_url - letters_url, len(core)),
+        "url_entropy": _entropy(core),
+        "has_at_symbol": int("@" in core),
     }
 
 

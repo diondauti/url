@@ -158,8 +158,9 @@ def test_leading_www_sets_flag_only():
     with_www = extract_features("https://www.example.com/")
     without = extract_features("https://example.com/")
     assert with_www["has_www"] == 1 and without["has_www"] == 0
-    for name in HOST_FEATURES:                              # host features never see the "www."
-        assert with_www[name] == without[name], name
+    for name in FEATURE_NAMES:                              # no other feature sees the "www."
+        if name != "has_www":
+            assert with_www[name] == without[name], name
     assert with_www["n_subdomains"] == 0
     assert with_www["host_length"] == len("example.com")
 
@@ -272,9 +273,35 @@ def test_trailing_slash_is_not_a_path():
     with_slash = extract_features("https://example.com/")
     without = extract_features("https://example.com")
     assert with_slash["has_path"] == 0 and with_slash["path_length"] == 0 and with_slash["n_path_segments"] == 0
-    for name in FORMAT_FEATURES + HOST_FEATURES + PATH_FEATURES:     # only whole-URL features see the extra "/"
-        assert with_slash[name] == without[name], name
-    assert with_slash["url_length"] == without["url_length"] + 1
+    assert with_slash == without                             # no feature sees the lone "/"
+    assert extract_features("https://example.com/?a=1") == extract_features("https://example.com?a=1")
+
+
+# --- Only the format features see how the URL was written -------------------
+
+@pytest.mark.parametrize("plain", [
+    "http://example.com/login/index.php?user=a&next=%2Fhome#top",
+    "http://shop.example.co.uk",
+    "http://192.0.2.10:8080/update",
+    "http://xn--bcher-kva.example.net/a.b/c@d",
+])
+def test_scheme_and_www_change_the_format_features_only(plain):
+    rewritten = "https://www." + plain[len("http://"):]
+    before, after = extract_features(plain), extract_features(rewritten)
+    assert (before["is_https"], after["is_https"]) == (0, 1)
+    for name in FEATURE_NAMES:
+        if name not in FORMAT_FEATURES:
+            assert before[name] == after[name], name
+
+
+def test_whole_url_features_leave_out_scheme_and_www():
+    feats = extract_features("https://www.example.com/a/b.html?x=12")
+    core = "example.com/a/b.html?x=12"
+    assert feats["url_length"] == len(core)
+    assert feats["n_dots_url"] == core.count(".") == 2
+    assert feats["digit_ratio_url"] == pytest.approx(2 / len(core))
+    assert feats["special_ratio_url"] == pytest.approx(6 / len(core))      # . / / . ? =
+    assert extract_features("http://example.com")["url_length"] == extract_features("http://example.com")["host_length"]
 
 
 @pytest.mark.parametrize("junk", [
@@ -316,8 +343,8 @@ def test_feature_values_on_a_known_url():
     assert feats["is_https"] == 1 and feats["has_www"] == 1
     assert feats["host_length"] == 11 and feats["domain_length"] == 7 and feats["tld_length"] == 3
     assert feats["tld_is_legacy"] == 1 and feats["tld_is_country"] == 0
-    assert feats["url_length"] == len("https://www.example.com/")
-    assert feats["n_dots_url"] == 2
+    assert feats["url_length"] == len("example.com")        # scheme, "www." and the lone "/" are not counted
+    assert feats["n_dots_url"] == 1
     assert feats["host_entropy"] == pytest.approx(3.0958, abs=1e-3)
     assert extract_features("http://aaaa/")["host_entropy"] == 0.0
 
