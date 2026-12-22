@@ -4,11 +4,14 @@
 <meta charset="utf-8">
 <title>Poster: Phishing URL detection from URL text</title>
 <style>
-/* A1 portrait poster (594 x 841 mm). Plain HTML and CSS, no scripts, no external files.
-   Print it from a browser with "Save as PDF", paper size A1, margins none, background graphics on.
+/* A1 landscape poster (841 x 594 mm), in the layout the course asks for:
+   title band with the finding; left = question, data, approach; centre = main result with its range and
+   the baseline; right = one key figure; bottom = where it fails, what did not work, the takeaway.
+   Plain HTML and CSS, no scripts, no external files. Print it from a browser with "Save as PDF",
+   paper size A1 landscape, margins none, background graphics on.
    Every size is in rem, and 1rem is set once below, so the poster scales as a whole. */
 
-@page { size: 594mm 841mm; margin: 0; }
+@page { size: 841mm 594mm; margin: 0; }
 
 :root {
   --paper: #ffffff;
@@ -26,78 +29,79 @@
 }
 
 * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-html { font-size: 19pt; }
-body { margin: 0; background: #8a8f98; color: var(--ink); font-family: var(--text); line-height: 1.45; }
+html { font-size: 21pt; }
+body { margin: 0; background: #8a8f98; color: var(--ink); font-family: var(--text); line-height: 1.4; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+code { font-family: var(--mono); font-size: 0.88em; background: var(--wash); padding: 0.06em 0.28em; border-radius: 0.15em; }
 
 .poster {
-  width: 594mm; height: 841mm; margin: 0 auto; background: var(--paper); overflow: hidden;
-  padding: 24mm 28mm 18mm;
-  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; gap: 11mm;
+  width: 841mm; height: 594mm; margin: 0 auto; background: var(--paper); overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
 }
 
-h1, h2, h3, p, ul, ol, dl, figure { margin: 0; }
-code, .mono { font-family: var(--mono); font-size: 0.86em; }
-code { background: var(--wash); padding: 0.08em 0.3em; border-radius: 0.15em; }
+/* ---------- title band: the finding, as a sentence ---------- */
+.band { background: var(--ink); color: #fff; padding: 17mm 26mm 14mm; }
+.band h1 { font-size: 3.55rem; line-height: 1.1; letter-spacing: -0.015em; font-weight: 700; max-width: 31em; }
+.band p { margin-top: 0.9rem; font-size: 1.12rem; color: #c9d0da; }
 
-/* ---------- top ---------- */
-h1 { font-size: 4.67rem; line-height: 1.05; letter-spacing: -0.02em; font-weight: 700; }
-.answer { font-size: 1.75rem; line-height: 1.35; margin-top: 1.1rem; max-width: 66ch; }
-.byline { color: var(--ink-soft); margin-top: 0.8rem; font-size: 1.1rem; }
-
-.anatomy { margin-top: 1.9rem; }
-.anatomy ol { list-style: none; margin: 0; padding: 0; display: flex; }
-.anatomy li { display: flex; flex-direction: column; }
-.anatomy .piece { font-family: var(--mono); font-size: 2.53rem; line-height: 1.25; white-space: nowrap; color: var(--neutral); padding-bottom: 0.3rem; border-bottom: 0.3rem solid var(--rule); }
-.anatomy .read .piece { color: var(--ink); border-bottom-color: var(--main); }
-.anatomy .what { font-size: 0.95rem; line-height: 1.3; color: var(--ink-soft); padding: 0.55rem 0.8rem 0 0; width: 0; min-width: 100%; }
-.anatomy .what b { display: block; color: var(--ink); font-size: 1.05rem; }
-
-/* ---------- columns ---------- */
-.columns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16mm; border-top: 0.12rem solid var(--ink); padding-top: 9mm; min-height: 0; }
+/* ---------- the three columns ---------- */
+.columns { display: grid; grid-template-columns: 1fr 1.06fr 1.08fr; gap: 15mm; padding: 12mm 26mm 10mm; min-height: 0; }
 .columns > section { min-width: 0; }
-.columns > section > * + * { margin-top: 0.8rem; }
-h2 { font-size: 1.9rem; line-height: 1.15; letter-spacing: -0.01em; }
-h3 { font-size: 1.2rem; line-height: 1.2; margin-top: 1.5rem !important; }
-ul, ol { padding-left: 1.15rem; }
-li + li { margin-top: 0.3rem; }
-.note { color: var(--ink-soft); font-size: 0.88rem; }
+h2 { font-size: 1.05rem; font-weight: 700; color: var(--ink-soft); padding-bottom: 0.3rem; border-bottom: 0.1rem solid var(--ink); margin-bottom: 0.75rem; }
+.left h2:not(:first-child) { margin-top: 1.2rem; }
+.left p, .left li { font-size: 1.14rem; line-height: 1.36; }
+.left .question { font-size: 1.5rem; line-height: 1.28; font-weight: 700; }
+ul, ol { padding-left: 1.2rem; }
+li + li { margin-top: 0.38rem; }
 
-/* ---------- key numbers ---------- */
-.numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem 1.4rem; }
-.numbers div { border-top: 0.22rem solid var(--main); padding-top: 0.4rem; }
-.numbers dt { font-size: 0.88rem; color: var(--ink-soft); line-height: 1.25; }
-.numbers dd { margin: 0.1rem 0 0; font-size: 2.5rem; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+/* ---------- centre: the main result ---------- */
+.result .lead { font-size: 1.2rem; line-height: 1.35; }
+.result .score { display: flex; align-items: baseline; gap: 1.1rem; margin-top: 0.5rem; }
+.result .score b { font-size: 8.6rem; line-height: 0.95; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--main); }
+.result .score span { font-size: 2.1rem; line-height: 1.15; font-weight: 700; white-space: nowrap; }
+.result .score small { display: block; font-size: 1.05rem; font-weight: 400; color: var(--ink-soft); margin-top: 0.3rem; white-space: normal; }
+.compare { list-style: none; padding: 0; margin-top: 1.5rem; }
+.compare li { display: grid; grid-template-columns: 44% 1fr; gap: 0.9rem; align-items: center; margin: 0; padding: 0.5rem 0; border-top: 0.05rem solid var(--rule); }
+.compare .label { font-size: 1.12rem; line-height: 1.25; }
+.compare .label small { display: block; color: var(--ink-soft); font-size: 0.9rem; }
+.compare .bar { display: grid; grid-template-columns: 1fr 10.2rem; gap: 0.7rem; align-items: center; }
+.compare .track { height: 1.25rem; border-left: 0.07rem solid var(--neutral); }
+.compare .fill { display: block; height: 100%; min-width: 0.14rem; width: calc(var(--v) * 1%); background: var(--c, var(--neutral)); border-radius: 0 0.22rem 0.22rem 0; }
+.compare .value { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.compare .value small { font-weight: 400; font-size: 0.92rem; color: var(--ink-soft); }
+.c-main { --c: var(--main); } .c-all { --c: var(--all); }
+.result .gain { margin-top: 1.1rem; font-size: 1.3rem; line-height: 1.35; }
+.result .note { margin-top: 0.8rem; font-size: 0.98rem; line-height: 1.38; color: var(--ink-soft); }
 
-/* ---------- bar charts ---------- */
-.chart .title { font-weight: 700; line-height: 1.25; }
-.chart .sub { color: var(--ink-soft); font-size: 0.86rem; margin: 0.15rem 0 0.5rem; }
-.bars { list-style: none; margin: 0; padding: 0; }
-.bars li { display: grid; grid-template-columns: 46% 1fr 3.6rem; gap: 0.55rem; align-items: center; margin: 0; padding: 0.2rem 0; }
-.bars .label { font-size: 0.9rem; line-height: 1.2; }
-.bars .track { height: 0.85rem; border-left: 0.06rem solid var(--neutral); }
-.bars .fill { display: block; height: 100%; min-width: 0.12rem; width: calc(var(--v) * 1%); background: var(--c, var(--neutral)); border-radius: 0 0.2rem 0.2rem 0; }
-.bars .value { font-variant-numeric: tabular-nums; font-size: 0.9rem; text-align: right; }
-.bars .group { display: block; padding: 0.6rem 0 0.05rem; font-size: 0.9rem; font-weight: 700; }
-.bars .group:first-child { padding-top: 0; }
-.c-legit { --c: var(--legit); } .c-phish { --c: var(--phish); } .c-main { --c: var(--main); } .c-all { --c: var(--all); }
-.key { display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; margin: 0 0 0.45rem; padding: 0; list-style: none; font-size: 0.84rem; color: var(--ink-soft); }
-.key li { margin: 0; display: flex; align-items: center; gap: 0.35rem; }
-.key i { width: 0.75rem; height: 0.75rem; border-radius: 0.12rem; background: var(--c); }
+/* ---------- right: the key figure ---------- */
+.figure .title { font-size: 1.5rem; line-height: 1.25; font-weight: 700; }
+.figure .sub { font-size: 1.02rem; color: var(--ink-soft); margin-top: 0.45rem; }
+.key { display: flex; gap: 1.6rem; list-style: none; padding: 0; margin-top: 1rem; font-size: 1.05rem; }
+.key li { margin: 0; display: flex; align-items: center; gap: 0.45rem; }
+.key i { width: 0.95rem; height: 0.95rem; border-radius: 0.14rem; background: var(--c); }
+.plot { margin-top: 0.9rem; }
+.plot .group { font-size: 1.12rem; font-weight: 700; margin-top: 1.2rem; }
+.plot .row { display: grid; grid-template-columns: 9.2rem 1fr; gap: 0.7rem; align-items: center; margin-top: 0.6rem; }
+.plot .name { font-size: 1.05rem; line-height: 1.2; }
+.plot .track { position: relative; height: 2.6rem; border-left: 0.07rem solid var(--neutral);
+  background: repeating-linear-gradient(to right, transparent 0, transparent calc(25% - 0.05rem), var(--rule) calc(25% - 0.05rem), var(--rule) 25%); }
+.plot .fill { display: block; height: 100%; min-width: 0.16rem; width: calc(var(--v) * 1%); background: var(--c); border-radius: 0 0.25rem 0.25rem 0; }
+.plot .value { position: absolute; top: 50%; transform: translateY(-50%); left: calc(var(--v) * 1% + 0.55rem); font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plot .value small { font-weight: 400; font-size: 0.9rem; color: var(--ink-soft); }
+.plot .value.inside { left: auto; right: calc(100% - var(--v) * 1% + 0.55rem); color: #fff; }
+.plot .value.inside small { color: #fff; }
+.axis { display: grid; grid-template-columns: 9.2rem 1fr; gap: 0.7rem; margin-top: 0.35rem; font-size: 0.9rem; color: var(--ink-soft); }
+.axis .ticks { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.axis .ticks span { width: 0; display: flex; justify-content: center; white-space: nowrap; }
+.axis .name { grid-column: 2; text-align: center; margin-top: 0.15rem; }
+.figure .caption { margin-top: 1rem; font-size: 1.12rem; line-height: 1.38; }
 
-/* ---------- tables ---------- */
-table { border-collapse: collapse; width: 100%; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
-th, td { text-align: left; padding: 0.28rem 0.6rem 0.28rem 0; border-bottom: 0.05rem solid var(--rule); vertical-align: top; }
-thead th { border-bottom: 0.1rem solid var(--ink); }
-td.n, th.n { text-align: right; padding-right: 0; white-space: nowrap; }
-tr.chosen td { font-weight: 700; }
-
-/* ---------- conclusions ---------- */
-.conclusions { border-top: 0.12rem solid var(--ink); padding-top: 8mm; }
-.conclusions .three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16mm; margin-top: 0.7rem; font-size: 1.12rem; line-height: 1.4; }
-
-/* ---------- foot ---------- */
-.foot { border-top: 0.06rem solid var(--rule); padding-top: 6mm; display: grid; grid-template-columns: 2fr 1fr; gap: 16mm; color: var(--ink-soft); font-size: 0.82rem; line-height: 1.4; }
-.foot b { color: var(--ink); }
+/* ---------- bottom strip ---------- */
+.bottom { display: grid; grid-template-columns: 1.15fr 1.15fr 0.9fr; gap: 15mm; padding: 9mm 26mm 12mm; background: var(--wash); border-top: 0.1rem solid var(--ink); }
+.bottom section { min-width: 0; }
+.bottom p, .bottom li { font-size: 1.12rem; line-height: 1.38; }
+.bottom .takeaway p { font-size: 1.5rem; line-height: 1.28; font-weight: 700; }
+.bottom .takeaway .source { margin-top: 0.8rem; font-size: 0.86rem; font-weight: 400; color: var(--ink-soft); line-height: 1.35; }
 
 @media print { body { background: none; } }
 </style>
@@ -105,155 +109,97 @@ tr.chosen td { font-weight: 700; }
 <body>
 <div class="poster">
 
-<header>
-  <h1>Can you tell a phishing link by its text alone?</h1>
-  <p class="answer">Partly. A simple model that reads only the host name catches 67.4% of phishing links with 7.9% false alarms. The near-perfect score that the public dataset seems to promise (0.996 out of 1) is not real.</p>
-  <p class="byline">Dion, Isela and Klei. Final project for a machine learning course, 2026.</p>
-
-  <figure class="anatomy">
-    <ol>
-      <li><span class="piece">https://</span><span class="what"><b>Scheme</b>Not used: in the dataset, the scheme and <code>www.</code> give the answer away.</span></li>
-      <li><span class="piece">www.</span><span class="what"><b>www.</b>Not used.</span></li>
-      <li class="read"><span class="piece">shop.example.com</span><span class="what"><b>Host name</b>The only part our main model reads.</span></li>
-      <li><span class="piece">/account/login?next=home</span><span class="what"><b>Path and query</b>Not used: the dataset has no legitimate examples to learn from.</span></li>
-    </ol>
-  </figure>
+<header class="band">
+  <h1>The site name alone catches two in three phishing links. The near-perfect score of the model that reads the whole link was a shortcut in the data.</h1>
+  <p>Gone Phishing: Dion, Isela and Klei. Data: PhiUSIIL Phishing URL Dataset (UCI) and 5,030 links we collected ourselves. 5 January 2027.</p>
 </header>
 
 <div class="columns">
 
-  <section>
-    <h2>1. What we did</h2>
-    <p>The model gets one line of text, a link, and answers 1 (phishing) or 0 (legitimate). It never opens the link and never sees the page behind it. Phishing links are handled as text only: nothing in this project opens, requests or resolves one.</p>
-    <p>We used only methods from the course: no deep learning, no pretrained models.</p>
+  <section class="left">
+    <h2>Question</h2>
+    <p class="question">Can a model tell a phishing link from a legitimate one by reading only the text of the link, without opening it?</p>
 
-    <h3>Data</h3>
+    <h2>Data</h2>
     <ul>
-      <li><b>PhiUSIIL</b> dataset: 235,795 labelled links. We used a random 50,000: 40,000 to train, 10,000 held out for the test.</li>
-      <li><b>Our own collection</b>, 22 December 2026: 5,030 new links from two public phishing feeds and from the homepages of well-known websites.</li>
+      <li><b>PhiUSIIL</b>, a public dataset: 235,795 labelled links. We used a random 50,000: 40,000 to train, 10,000 held out for the test.</li>
+      <li><b>Our own collection</b>, 22 December 2026: 3,554 links from phishing feeds (text only, never opened) and 1,476 from well-known websites.</li>
     </ul>
 
-    <h3>35 features, computed from the text</h3>
-    <table>
-      <thead><tr><th>Part of the link</th><th class="n">Features</th></tr></thead>
-      <tbody>
-        <tr><td>Format: scheme and <code>www.</code></td><td class="n">2</td></tr>
-        <tr class="chosen"><td>Host name: length, subdomains, digits, hyphens, randomness, kind of ending</td><td class="n">15</td></tr>
-        <tr><td>Path and query</td><td class="n">12</td></tr>
-        <tr><td>The link as a whole</td><td class="n">6</td></tr>
-      </tbody>
-    </table>
-
-    <h3>Method</h3>
+    <h2>Approach</h2>
     <ol>
-      <li><b>Split by website.</b> All links of one registered domain go to the same side of the train/test split. A plain random split scores about 0.025 higher, and that difference is not real skill.</li>
-      <li><b>Explore</b> the training data: distributions, Bayes' rule, correlations, PCA and k-means.</li>
-      <li><b>Compare seven models</b> with grouped cross-validation, tune them, pick one.</li>
-      <li><b>Test once</b> on the held-out links.</li>
-      <li><b>Audit</b> what the models learned, then test again on our own links.</li>
+      <li>35 features from the text of each link. The final model reads the 15 about the site name.</li>
+      <li>Split by website: no site is on both sides.</li>
+      <li>Two baselines and six models, grouped 5-fold cross-validation, tuning. Keep the simplest of the best.</li>
+      <li>Test once. Range from 1,000 resampled test sets, whole websites drawn together.</li>
+      <li>Test again on the links we collected.</li>
     </ol>
   </section>
 
-  <section>
-    <h2>2. The score that was too good</h2>
-    <p>With all 35 features, every model scores between 0.98 and 1.00, even the simplest. A result like that is a warning, so we looked at how the links are written.</p>
+  <section class="result">
+    <h2>Main result</h2>
+    <p class="lead">Logistic regression on the 15 site-name features, on 10,000 test links from websites it had never seen:</p>
+    <p class="score"><b>0.76</b><span>F1 score,<br>give or take 0.12<small>catches 67.4% of phishing links, flags 7.9% of legitimate ones</small></span></p>
 
-    <figure class="chart">
-      <p class="title">Links written as <code>https://www.</code> plus a host name, nothing after it</p>
-      <p class="sub">Share of each class in the training data.</p>
-      <ul class="bars">
-        <li><span class="label">Legitimate links</span><span class="track"><span class="fill c-legit" style="--v:100.0"></span></span><span class="value">100.0%</span></li>
-        <li><span class="label">Phishing links</span><span class="track"><span class="fill c-phish" style="--v:1.1"></span></span><span class="value">1.1%</span></li>
-      </ul>
-    </figure>
+    <ul class="compare">
+      <li><span class="label">Baseline: always answer "legitimate"</span>
+        <span class="bar"><span class="track"><span class="fill" style="--v:0"></span></span><span class="value">0.00</span></span></li>
+      <li><span class="label">Baseline: one rule<small>phishing when the site name has a subdomain</small></span>
+        <span class="bar"><span class="track"><span class="fill" style="--v:71.0"></span></span><span class="value">0.71 <small>give or take 0.16</small></span></span></li>
+      <li><span class="label"><b>Our model</b></span>
+        <span class="bar"><span class="track"><span class="fill c-main" style="--v:76.0"></span></span><span class="value">0.76 <small>give or take 0.12</small></span></span></li>
+    </ul>
 
-    <p>Every legitimate link has the same shape. A model does not need to know anything about phishing: it only has to recognise how the legitimate list was written down. That is a <b>shortcut</b>.</p>
-
-    <figure class="chart">
-      <p class="title">How far the shortcut gets on the test links</p>
-      <p class="sub">F1 score for the phishing class. 1.0 would be perfect.</p>
-      <ul class="bars">
-        <li><span class="label">One-line rule: phishing unless written as <code>https://www.host</code></span><span class="track"><span class="fill" style="--v:99.5"></span></span><span class="value">0.995</span></li>
-        <li><span class="label">Model with 2 features: scheme and <code>www.</code></span><span class="track"><span class="fill" style="--v:98.7"></span></span><span class="value">0.987</span></li>
-        <li><span class="label">Model with all 35 features</span><span class="track"><span class="fill c-all" style="--v:99.6"></span></span><span class="value">0.996</span></li>
-        <li><span class="label">Model with the 15 host features</span><span class="track"><span class="fill c-main" style="--v:75.8"></span></span><span class="value">0.758</span></li>
-      </ul>
-    </figure>
-
-    <figure class="chart">
-      <p class="title">Legitimate test links the all-features model flags after a rewrite</p>
-      <p class="sub">5,000 legitimate test links. Same website in every row, only the way the link is written changes.</p>
-      <ul class="bars">
-        <li><span class="label">As collected</span><span class="track"><span class="fill c-all" style="--v:0.0"></span></span><span class="value">0.0%</span></li>
-        <li><span class="label"><code>www.</code> removed</span><span class="track"><span class="fill c-all" style="--v:100.0"></span></span><span class="value">100.0%</span></li>
-        <li><span class="label"><code>http://</code> instead of <code>https://</code></span><span class="track"><span class="fill c-all" style="--v:100.0"></span></span><span class="value">100.0%</span></li>
-        <li><span class="label">A path added</span><span class="track"><span class="fill c-all" style="--v:100.0"></span></span><span class="value">100.0%</span></li>
-      </ul>
-    </figure>
-
-    <p>The main model flags 7.8% in every row, because it never reads the scheme, the <code>www.</code> or the path.</p>
-    <p>It works the other way too. Rewritten as <code>https://www.host</code>, phishing links slip past the all-features model: it catches 40.8% of them instead of 99.3%.</p>
+    <p class="gain">The model beats the one-rule baseline by <b>0.05 F1, give or take 0.05</b>. It is ahead in all of the 1,000 resampled test sets (middle 95%: 0.021 to 0.115).</p>
+    <p class="note">The ranges are wide because five hosting services hold 35.2% of the phishing links in the test set. Resampling single links instead of whole websites would say give or take 0.01, which is too confident.</p>
   </section>
 
-  <section>
-    <h2>3. The model we trust</h2>
-    <p>The host name is the one part of a link that varies freely in both classes. The main model is a logistic regression on the 15 host features, fixed before any model was trained.</p>
-
-    <dl class="numbers">
-      <div><dt>Phishing links caught</dt><dd>67.4%</dd></div>
-      <div><dt>False alarms</dt><dd>7.9%</dd></div>
-      <div><dt>F1 score</dt><dd>0.758</dd></div>
-      <div><dt>ROC AUC</dt><dd>0.850</dd></div>
-    </dl>
-    <p class="note">Held-out test set: 10,000 links from domains the model never saw.</p>
-
-    <table>
-      <thead><tr><th>F1, grouped cross-validation</th><th class="n">Host</th><th class="n">All 35</th></tr></thead>
-      <tbody>
-        <tr><td>Gradient boosting</td><td class="n">0.751</td><td class="n">0.996</td></tr>
-        <tr class="chosen"><td>Logistic regression (chosen)</td><td class="n">0.746</td><td class="n">0.996</td></tr>
-        <tr><td>k-nearest neighbours</td><td class="n">0.742</td><td class="n">0.983</td></tr>
-        <tr><td>Random forest</td><td class="n">0.738</td><td class="n">0.995</td></tr>
-        <tr><td>Decision tree</td><td class="n">0.725</td><td class="n">0.994</td></tr>
-        <tr><td>Naive Bayes</td><td class="n">0.568</td><td class="n">0.995</td></tr>
-      </tbody>
-    </table>
-    <p class="note">The tuned models differ by less than the spread between folds (0.023), so we chose the simplest.</p>
-
-    <h3>On links collected today</h3>
-    <figure class="chart">
-      <p class="sub">5,030 links from other sources: 3,554 phishing, 1,476 legitimate.</p>
-      <ul class="key">
-        <li class="c-main"><i></i>Main model</li>
-        <li class="c-all"><i></i>All-features model</li>
-      </ul>
-      <ul class="bars">
-        <li class="group">Legitimate links flagged (false alarms)</li>
-        <li><span class="label">Main model</span><span class="track"><span class="fill c-main" style="--v:14.3"></span></span><span class="value">14.3%</span></li>
-        <li><span class="label">All-features model</span><span class="track"><span class="fill c-all" style="--v:91.1"></span></span><span class="value">91.1%</span></li>
-        <li class="group">Phishing links caught (recall)</li>
-        <li><span class="label">Main model</span><span class="track"><span class="fill c-main" style="--v:79.0"></span></span><span class="value">79.0%</span></li>
-        <li><span class="label">All-features model</span><span class="track"><span class="fill c-all" style="--v:99.2"></span></span><span class="value">99.2%</span></li>
-      </ul>
-    </figure>
-    <p>On the new links the main model's false alarms rise from 7.9% to 14.3%. The all-features model flags nearly every legitimate link.</p>
+  <section class="figure">
+    <h2>Key figure</h2>
+    <p class="title">The model that reads the whole link flags nine in ten legitimate links once the links come from somewhere else.</p>
+    <p class="sub">Legitimate links flagged as phishing (false alarms). Shorter is better.</p>
+    <ul class="key">
+      <li class="c-main"><i></i>Our model, site name only</li>
+      <li class="c-all"><i></i>All 35 features</li>
+    </ul>
+    <div class="plot">
+      <p class="group">Test set of the dataset, 5,729 legitimate links</p>
+      <div class="row"><span class="name">Our model</span><span class="track"><span class="fill c-main" style="--v:7.9"></span><span class="value" style="--v:7.9">7.9%</span></span></div>
+      <div class="row"><span class="name">All features</span><span class="track"><span class="fill c-all" style="--v:0.0"></span><span class="value" style="--v:0.0">0.0%</span></span></div>
+      <p class="group">Links we collected, 1,476 legitimate links</p>
+      <div class="row"><span class="name">Our model</span><span class="track"><span class="fill c-main" style="--v:14.3"></span><span class="value" style="--v:14.3">14.3% <small>give or take 2.6 points</small></span></span></div>
+      <div class="row"><span class="name">All features</span><span class="track"><span class="fill c-all" style="--v:91.1"></span><span class="value inside" style="--v:91.1">91.1% <small>give or take 1.5 points</small></span></span></div>
+    </div>
+    <div class="axis">
+      <span></span><span class="ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></span>
+      <span class="name">share of legitimate links flagged as phishing</span>
+    </div>
+    <p class="caption">In the dataset every legitimate link is written as <code>https://www.</code> plus a site name, with nothing after it. The all-features model learned that way of writing, not phishing.</p>
   </section>
 
 </div>
 
-<section class="conclusions">
-  <h2>What we conclude</h2>
-  <div class="three">
-    <p><b>The host name alone carries real signal.</b> The main model still works on new links from other sources, where the all-features model flags almost every link.</p>
-    <p><b>A near-perfect score can come from how the data was written down.</b> Check what a model has learned before believing its score.</p>
-    <p><b>Limits.</b> The main model ignores the path, misses about a third of phishing links, and our own links come from a single day.</p>
-  </div>
-</section>
-
-<footer class="foot">
-  <p><b>Data.</b> PhiUSIIL Phishing URL Dataset, Prasad and Chandra, UCI Machine Learning Repository (CC BY 4.0). OpenPhish community feed. Phishing.Database (MIT). Tranco list of popular domains, Le Pochat and others, NDSS 2019.</p>
-  <p><b>Reproduce.</b> One notebook, four Python modules and 99 tests. The notebook runs in about 9 minutes.</p>
-</footer>
+<div class="bottom">
+  <section>
+    <h2>Where it fails</h2>
+    <ul>
+      <li><b>Legitimate sites with a subdomain.</b> The model flagged every one in the test set: 0.0% of the 5,278 legitimate links it let through have a subdomain.</li>
+      <li><b>Phishing on a plain site name.</b> 99.9% of the 1,392 phishing links it missed have no subdomain. Many sit on ordinary sites with a country ending.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>What did not work</h2>
+    <ul>
+      <li><b>Using all 35 features.</b> F1 0.996 on the dataset, 91.1% false alarms on our own links.</li>
+      <li><b>Bigger models.</b> After tuning, all five models score between 0.743 and 0.753 in cross-validation. That is less than the spread between folds (0.023), so we kept the simplest.</li>
+    </ul>
+  </section>
+  <section class="takeaway">
+    <h2>Takeaway</h2>
+    <p>Before you believe a score, test the model on data that was collected in another way.</p>
+    <p class="source">PhiUSIIL: Prasad and Chandra, UCI Machine Learning Repository, CC BY 4.0. Notebook, app and 145 tests: github.com/diondauti/url</p>
+  </section>
+</div>
 
 </div>
 </body>

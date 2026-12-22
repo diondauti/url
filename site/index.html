@@ -50,7 +50,7 @@
     <li><strong>Data.</strong> The PhiUSIIL dataset has 235,795 labelled links. We worked with a random 50,000 of them: 40,000 for training and 10,000 held out for the final test.</li>
     <li><strong>Features.</strong> Each link becomes 35 numbers that we compute from its text: 2 about the format (scheme and <code>www.</code>), 15 about the host name, 12 about the path and 6 about the link as a whole. Examples are the length of the host, the number of subdomains, digits and hyphens, and how random the letters look.</li>
     <li><strong>A fair split.</strong> Links from the same website look alike. All links of one registered domain go to the same side of the train/test split, so the model is never tested on a site it has already seen. With an ordinary random split the F1 score comes out about 0.025 higher, and that difference is not real skill.</li>
-    <li><strong>Seven models</strong> compared with cross-validation, then tuned, then tested once on the held-out links.</li>
+    <li><strong>Two baselines and six models</strong> compared with cross-validation, then tuned, then tested once on the held-out links.</li>
     <li><strong>An audit</strong> of what the models really learned, and a second test on links we collected ourselves.</li>
   </ol>
   <p class="note">Phishing links are handled as text only. Nothing in this project opens, requests or resolves one.</p>
@@ -75,7 +75,7 @@
     <figcaption>How far the shortcut gets on the held-out test links</figcaption>
     <p class="sub">F1 score for the phishing class. 1.0 would be perfect.</p>
     <ul class="bars">
-      <li><span class="label">One-line rule: phishing unless written as <code>https://www.host</code></span><span class="track"><span class="fill" style="--v:99.5"></span></span><span class="value">0.995</span></li>
+      <li><span class="label">One-line rule: phishing unless written as <code>https://www.host</code></span><span class="track"><span class="fill" style="--v:70.8"></span></span><span class="value">0.708</span></li>
       <li><span class="label">Model with 2 features: scheme and <code>www.</code></span><span class="track"><span class="fill" style="--v:98.7"></span></span><span class="value">0.987</span></li>
       <li><span class="label">Model with all 35 features</span><span class="track"><span class="fill c-all" style="--v:99.6"></span></span><span class="value">0.996</span></li>
       <li><span class="label">Model with the 15 host features</span><span class="track"><span class="fill c-main" style="--v:75.8"></span></span><span class="value">0.758</span></li>
@@ -121,10 +121,12 @@
     <div><dt>ROC AUC</dt><dd>0.850</dd></div>
   </dl>
   <p class="note">Held-out test set: 10,000 links from domains the model never saw.</p>
+  <p><b>How sure is that score?</b> F1 0.758, give or take 0.119. We scored the same predictions on 1,000 resampled test sets, drawing whole websites together, and report half the width of the middle 95%. The range is wide because five hosting services hold 35.2% of the phishing links in the test set.</p>
+  <p><b>What does it have to beat?</b> A model that always answers "legitimate" catches nothing (F1 0). A single rule, "phishing when the host name has a subdomain", scores 0.708, give or take 0.164. Our model beats that rule by 0.050, give or take 0.047. On the links we collected ourselves the gap is larger: the rule catches 39.7% of phishing links, the model 79.0%.</p>
 
   <div class="table-wrap">
     <table>
-      <caption>The same seven models on the two sets of features (F1, cross-validation grouped by domain)</caption>
+      <caption>The same models on the two sets of features (F1, cross-validation grouped by domain)</caption>
       <thead>
         <tr><th>Model</th><th class="n">15 host features</th><th class="n">All 35 features</th></tr>
       </thead>
@@ -296,20 +298,26 @@
 <pre><code>python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m pytest
-.venv/bin/jupyter nbconvert --to notebook --execute --inplace phishing_url_detection.ipynb</code></pre>
-  <p>The first run downloads the dataset. The notebook takes about 9 minutes on a 16-core computer.</p>
+.venv/bin/jupyter nbconvert --to notebook --execute --inplace notebook.ipynb
+.venv/bin/python train.py
+.venv/bin/streamlit run app.py</code></pre>
+  <p>The dataset is part of the repository, so nothing is downloaded. The notebook takes about 10 minutes on a 16-core computer. <code>train.py</code> rebuilds the final model in a few seconds, and the last line opens the app in a browser.</p>
 
   <div class="table-wrap">
     <table>
       <caption>What is in the repository</caption>
       <thead><tr><th>File</th><th>What it does</th></tr></thead>
       <tbody>
-        <tr><td><code>phishing_url_detection.ipynb</code></td><td>The full analysis in 11 sections, saved with its results</td></tr>
+        <tr><td><code>notebook.ipynb</code></td><td>The data contract and the full analysis in 11 sections, saved with its results</td></tr>
+        <tr><td><code>train.py</code></td><td>Rebuilds the final model from the saved dataset and writes <code>model.joblib</code></td></tr>
+        <tr><td><code>app.py</code></td><td>The web app: type a link, see the score, how far to trust it, and the reasons</td></tr>
+        <tr><td><code>data/raw/</code></td><td>The dataset, saved in the repository</td></tr>
         <tr><td><code>src/features.py</code></td><td>Splits a link into its parts and computes the 35 features</td></tr>
         <tr><td><code>src/collect.py</code></td><td>Collects new phishing and legitimate links every day</td></tr>
         <tr><td><code>src/build_fresh.py</code></td><td>Merges the collected files into the new test set</td></tr>
+        <tr><td><code>src/model.py</code></td><td>The model as one pipeline from link text to score, shared by <code>train.py</code>, the app and this page</td></tr>
         <tr><td><code>src/export_site.py</code></td><td>Writes the numbers of the two models for the "Try a link" box on this page</td></tr>
-        <tr><td><code>tests/</code></td><td>99 automatic tests, none of which needs the network</td></tr>
+        <tr><td><code>tests/</code></td><td>145 automatic tests, none of which needs the network</td></tr>
       </tbody>
     </table>
   </div>
