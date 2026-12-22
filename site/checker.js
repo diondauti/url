@@ -38,6 +38,8 @@
   var LISTED_REST = 60;     // and that the list shows
   var WIDE = 560;           // the plate is at least this wide, in pixels, when the link is drawn on one line
   var LABEL_GAP = 10;       // pixels between two labels on the same row
+  // The drawing is sized with the cqi unit. A browser from before 2023 does not know it and gets the list.
+  var CAN_DRAW = Boolean(window.CSS && window.CSS.supports && window.CSS.supports("width", "1cqi"));
   var WAYS = [
     function (host) { return "https://www." + host; },
     function (host) { return "http://www." + host; },
@@ -209,7 +211,7 @@
     var advance = parseFloat(style.getPropertyValue("--advance")) || 0.56;
     var characters = Number(drawing.style.getPropertyValue("--n")) || 1;
 
-    var stacked = width < WIDE || width / (characters * advance) < smallest;
+    var stacked = !CAN_DRAW || width < WIDE || width / (characters * advance) < smallest;
     plate.classList.toggle("stacked", stacked);
     if (stacked) return;
     if (drawing.scrollWidth > width + 1) {         // characters that the mono font does not hold are wider

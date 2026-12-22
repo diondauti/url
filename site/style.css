@@ -237,16 +237,25 @@ h1 { font-weight: 300; font-size: clamp(2.75rem, 1.4rem + 6vw, 4.75rem); line-he
   font-variant-ligatures: none;
   white-space: nowrap;
 }
-.seg { display: flex; flex-direction: column; padding-top: var(--dim); }
+/* Browsers from before 2023 do not know the cqi unit. There the number and its mark are placed with
+   "left", and checker.js shows the parts of the link as the list instead of the drawing. */
+@supports not (width: 1cqi) {
+  .scale-value { position: relative; left: calc(var(--p) * 1%); transform: translateX(calc(var(--p) * -1%)); transition: none; }
+  .scale-mark { left: calc(var(--p) * 1%); transform: none; transition: none; }
+}
+/* A label hangs under its part without taking part in its width, so a short part with a long label
+   ("m." with "1 subdomain") does not push the letters of the link apart. checker.js moves labels
+   that would touch a neighbour down a row. */
+.seg { position: relative; display: flex; flex-direction: column; padding-top: var(--dim); padding-bottom: calc(var(--label) * 1.3 + 0.3125rem); }
 .seg-text { white-space: pre; }
 .seg.read .seg-text { font-weight: 500; }
 .seg.unread .seg-text { color: var(--pencil); }
 .seg-bracket { height: 0.4375rem; margin: 0.5rem 3px 0; border: solid var(--ink); border-width: 0 1px 1px; }
 .seg.unread .seg-bracket { border-color: transparent; }
 .seg-label {
-  position: relative; align-self: center; margin-top: 0.3125rem;
+  position: absolute; left: 50%; bottom: 0;
   font: 400 var(--label)/1.3 var(--sans); white-space: nowrap;
-  transform: translate(var(--shift, 0px), calc(var(--row, 0) * var(--label) * 1.6));
+  transform: translate(calc(-50% + var(--shift, 0px)), calc(var(--row, 0) * var(--label) * 1.6));
 }
 .seg.unread .seg-label { color: var(--pencil); }
 .seg-label::before {                       /* the leader of a label that had to move down a row */
