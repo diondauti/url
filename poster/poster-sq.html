@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<title>Poster: zbulimi i URL-ve phishing nga teksti i URL-së</title>
+<style>
+/* A1 portrait poster (594 x 841 mm). Plain HTML and CSS, no scripts, no external files.
+   Print it from a browser with "Save as PDF", paper size A1, margins none, background graphics on.
+   Every size is in rem, and 1rem is set once below, so the poster scales as a whole. */
+
+@page { size: 594mm 841mm; margin: 0; }
+
+:root {
+  --paper: #ffffff;
+  --ink: #1c2330;
+  --ink-soft: #586273;
+  --rule: #dfe3e9;
+  --wash: #f3f5f8;
+  --legit: #257de0;
+  --phish: #f47230;
+  --main: #6a4ce2;
+  --all: #00b894;
+  --neutral: #9aa3b0;
+  --text: Charter, "Bitstream Charter", "Iowan Old Style", "Palatino Linotype", "Noto Serif", Georgia, serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html { font-size: 19pt; }
+body { margin: 0; background: #8a8f98; color: var(--ink); font-family: var(--text); line-height: 1.45; }
+
+.poster {
+  width: 594mm; height: 841mm; margin: 0 auto; background: var(--paper); overflow: hidden;
+  padding: 24mm 28mm 18mm;
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; gap: 11mm;
+}
+
+h1, h2, h3, p, ul, ol, dl, figure { margin: 0; }
+code, .mono { font-family: var(--mono); font-size: 0.86em; }
+code { background: var(--wash); padding: 0.08em 0.3em; border-radius: 0.15em; }
+
+/* ---------- top ---------- */
+h1 { font-size: 4.67rem; line-height: 1.05; letter-spacing: -0.02em; font-weight: 700; }
+.answer { font-size: 1.75rem; line-height: 1.35; margin-top: 1.1rem; max-width: 66ch; }
+.byline { color: var(--ink-soft); margin-top: 0.8rem; font-size: 1.1rem; }
+
+.anatomy { margin-top: 1.9rem; }
+.anatomy ol { list-style: none; margin: 0; padding: 0; display: flex; }
+.anatomy li { display: flex; flex-direction: column; }
+.anatomy .piece { font-family: var(--mono); font-size: 2.53rem; line-height: 1.25; white-space: nowrap; color: var(--neutral); padding-bottom: 0.3rem; border-bottom: 0.3rem solid var(--rule); }
+.anatomy .read .piece { color: var(--ink); border-bottom-color: var(--main); }
+.anatomy .what { font-size: 0.95rem; line-height: 1.3; color: var(--ink-soft); padding: 0.55rem 0.8rem 0 0; width: 0; min-width: 100%; }
+.anatomy .what b { display: block; color: var(--ink); font-size: 1.05rem; }
+
+/* ---------- columns ---------- */
+.columns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16mm; border-top: 0.12rem solid var(--ink); padding-top: 9mm; min-height: 0; }
+.columns > section { min-width: 0; }
+.columns > section > * + * { margin-top: 0.8rem; }
+h2 { font-size: 1.9rem; line-height: 1.15; letter-spacing: -0.01em; }
+h3 { font-size: 1.2rem; line-height: 1.2; margin-top: 1.5rem !important; }
+ul, ol { padding-left: 1.15rem; }
+li + li { margin-top: 0.3rem; }
+.note { color: var(--ink-soft); font-size: 0.88rem; }
+
+/* ---------- key numbers ---------- */
+.numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem 1.4rem; }
+.numbers div { border-top: 0.22rem solid var(--main); padding-top: 0.4rem; }
+.numbers dt { font-size: 0.88rem; color: var(--ink-soft); line-height: 1.25; }
+.numbers dd { margin: 0.1rem 0 0; font-size: 2.5rem; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+
+/* ---------- bar charts ---------- */
+.chart .title { font-weight: 700; line-height: 1.25; }
+.chart .sub { color: var(--ink-soft); font-size: 0.86rem; margin: 0.15rem 0 0.5rem; }
+.bars { list-style: none; margin: 0; padding: 0; }
+.bars li { display: grid; grid-template-columns: 46% 1fr 3.6rem; gap: 0.55rem; align-items: center; margin: 0; padding: 0.2rem 0; }
+.bars .label { font-size: 0.9rem; line-height: 1.2; }
+.bars .track { height: 0.85rem; border-left: 0.06rem solid var(--neutral); }
+.bars .fill { display: block; height: 100%; min-width: 0.12rem; width: calc(var(--v) * 1%); background: var(--c, var(--neutral)); border-radius: 0 0.2rem 0.2rem 0; }
+.bars .value { font-variant-numeric: tabular-nums; font-size: 0.9rem; text-align: right; }
+.bars .group { display: block; padding: 0.6rem 0 0.05rem; font-size: 0.9rem; font-weight: 700; }
+.bars .group:first-child { padding-top: 0; }
+.c-legit { --c: var(--legit); } .c-phish { --c: var(--phish); } .c-main { --c: var(--main); } .c-all { --c: var(--all); }
+.key { display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; margin: 0 0 0.45rem; padding: 0; list-style: none; font-size: 0.84rem; color: var(--ink-soft); }
+.key li { margin: 0; display: flex; align-items: center; gap: 0.35rem; }
+.key i { width: 0.75rem; height: 0.75rem; border-radius: 0.12rem; background: var(--c); }
+
+/* ---------- tables ---------- */
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 0.28rem 0.6rem 0.28rem 0; border-bottom: 0.05rem solid var(--rule); vertical-align: top; }
+thead th { border-bottom: 0.1rem solid var(--ink); }
+td.n, th.n { text-align: right; padding-right: 0; white-space: nowrap; }
+tr.chosen td { font-weight: 700; }
+
+/* ---------- conclusions ---------- */
+.conclusions { border-top: 0.12rem solid var(--ink); padding-top: 8mm; }
+.conclusions .three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16mm; margin-top: 0.7rem; font-size: 1.12rem; line-height: 1.4; }
+
+/* ---------- foot ---------- */
+.foot { border-top: 0.06rem solid var(--rule); padding-top: 6mm; display: grid; grid-template-columns: 2fr 1fr; gap: 16mm; color: var(--ink-soft); font-size: 0.82rem; line-height: 1.4; }
+.foot b { color: var(--ink); }
+
+@media print { body { background: none; } }
+</style>
+</head>
+<body>
+<div class="poster">
+
+<header>
+  <h1>A dallohet një URL phishing vetëm nga teksti i saj?</h1>
+  <p class="answer">Pjesërisht. Një model i thjeshtë që lexon vetëm emrin e hostit kap 67.4% të URL-ve phishing me 7.9% alarme të rreme. Rezultati pothuajse i përsosur që duket se premton dataseti publik (0.996 nga 1) nuk është i vërtetë.</p>
+  <!-- TEAM: zëvendësoni rreshtin tjetër me tre emrat, lëndën dhe vitin. -->
+  <p class="byline">Ekipi: shtoni këtu tre emrat. Lënda: shtoni këtu emrin e lëndës.</p>
+
+  <figure class="anatomy">
+    <ol>
+      <li><span class="piece">https://</span><span class="what"><b>Skema</b>Nuk përdoret: në dataset, skema dhe <code>www.</code> e zbulojnë përgjigjen.</span></li>
+      <li><span class="piece">www.</span><span class="what"><b>www.</b>Nuk përdoret.</span></li>
+      <li class="read"><span class="piece">shop.example.com</span><span class="what"><b>Emri i hostit</b>E vetmja pjesë që lexon modeli ynë kryesor.</span></li>
+      <li><span class="piece">/account/login?next=home</span><span class="what"><b>Path dhe query</b>Nuk përdoren: dataseti nuk ka shembuj legjitimë nga të cilët të mësojë.</span></li>
+    </ol>
+  </figure>
+</header>
+
+<div class="columns">
+
+  <section>
+    <h2>1. Çfarë bëmë</h2>
+    <p>Modeli merr një rresht teksti, një URL, dhe përgjigjet 1 (phishing) ose 0 (legjitime). Nuk e hap kurrë URL-në dhe nuk e sheh faqen pas saj. URL-të phishing trajtohen vetëm si tekst: asgjë në këtë projekt nuk hap, nuk kërkon dhe nuk zgjidh një të tillë.</p>
+    <p>Përdorëm vetëm metoda të lëndës: pa deep learning, pa modele të paratrajnuara.</p>
+
+    <h3>Të dhënat</h3>
+    <ul>
+      <li>Dataseti <b>PhiUSIIL</b>: 235,795 URL të etiketuara. Përdorëm 50,000 të zgjedhura rastësisht: 40,000 për trajnim, 10,000 të mbajtura mënjanë për testin.</li>
+      <li><b>Mbledhja jonë</b>, 22 dhjetor 2026: 5,030 URL të reja nga dy burime publike phishing dhe nga faqet kryesore të sajteve të njohura.</li>
+    </ul>
+
+    <h3>35 veçori, të llogaritura nga teksti</h3>
+    <table>
+      <thead><tr><th>Pjesa e URL-së</th><th class="n">Veçori</th></tr></thead>
+      <tbody>
+        <tr><td>Formati: skema dhe <code>www.</code></td><td class="n">2</td></tr>
+        <tr class="chosen"><td>Emri i hostit: gjatësia, nëndomenet, shifrat, vizat, rastësia, lloji i mbaresës</td><td class="n">15</td></tr>
+        <tr><td>Path dhe query</td><td class="n">12</td></tr>
+        <tr><td>URL-ja si e tërë</td><td class="n">6</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Metoda</h3>
+    <ol>
+      <li><b>Ndarje sipas sajtit.</b> Të gjitha URL-të e një domeni të regjistruar shkojnë në të njëjtën anë të ndarjes trajnim/test. Me ndarje të zakonshme rastësore F1 del rreth 0.025 më i lartë, dhe ajo diferencë nuk është aftësi e vërtetë.</li>
+      <li><b>Eksplorim</b> i të dhënave të trajnimit: shpërndarje, rregulla e Bayes-it, korrelacione, PCA dhe k-means.</li>
+      <li><b>Krahasim i shtatë modeleve</b> me validim të kryqëzuar të grupuar, tuning, zgjedhje e njërit.</li>
+      <li><b>Një test i vetëm</b> në URL-të e mbajtura mënjanë.</li>
+      <li><b>Auditim</b> i asaj që mësuan modelet, pastaj test përsëri në URL-të tona.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>2. Rezultati që ishte tepër i mirë</h2>
+    <p>Me të 35 veçoritë, çdo model merr midis 0.98 dhe 1.00, edhe më i thjeshti. Një rezultat i tillë është paralajmërim, prandaj pamë si janë shkruar URL-të.</p>
+
+    <figure class="chart">
+      <p class="title">URL të shkruara si <code>https://www.</code> plus emri i hostit, pa asgjë pas tij</p>
+      <p class="sub">Pjesa e secilës klasë në të dhënat e trajnimit.</p>
+      <ul class="bars">
+        <li><span class="label">URL legjitime</span><span class="track"><span class="fill c-legit" style="--v:100.0"></span></span><span class="value">100.0%</span></li>
+        <li><span class="label">URL phishing</span><span class="track"><span class="fill c-phish" style="--v:1.1"></span></span><span class="value">1.1%</span></li>
+      </ul>
+    </figure>
+
+    <p>Çdo URL legjitime ka të njëjtën formë. Një model nuk ka nevojë të dijë asgjë për phishing-un: i mjafton të njohë mënyrën si është shkruar lista legjitime. Kjo është një <b>shkurtore</b>.</p>
+
+    <figure class="chart">
+      <p class="title">Sa larg arrin shkurtorja në URL-të e testit</p>
+      <p class="sub">F1 për klasën phishing. 1.0 do të ishte e përsosur.</p>
+      <ul class="bars">
+        <li><span class="label">Rregull me një rresht: phishing, përveç nëse shkruhet si <code>https://www.host</code></span><span class="track"><span class="fill" style="--v:99.5"></span></span><span class="value">0.995</span></li>
+        <li><span class="label">Model me 2 veçori: skema dhe <code>www.</code></span><span class="track"><span class="fill" style="--v:98.7"></span></span><span class="value">0.987</span></li>
+        <li><span class="label">Model me të 35 veçoritë</span><span class="track"><span class="fill c-all" style="--v:99.6"></span></span><span class="value">0.996</span></li>
+        <li><span class="label">Model me 15 veçoritë e hostit</span><span class="track"><span class="fill c-main" style="--v:75.8"></span></span><span class="value">0.758</span></li>
+      </ul>
+    </figure>
+
+    <figure class="chart">
+      <p class="title">URL legjitime të testit që modeli me të gjitha veçoritë i shënon pas një rishkrimi</p>
+      <p class="sub">5,000 URL legjitime të testit. I njëjti sajt në çdo rresht, ndryshon vetëm mënyra si shkruhet URL-ja.</p>
+      <ul class="bars">
+        <li><span class="label">Siç u mblodhën</span><span class="track"><span class="fill c-all" style="--v:0.0"></span></span><span class="value">0.0%</span></li>
+        <li><span class="label"><code>www.</code> e hequr</span><span class="track"><span class="fill c-all" style="--v:100.0"></span></span><span class="value">100.0%</span></li>
+        <li><span class="label"><code>http://</code> në vend të <code>https://</code></span><span class="track"><span class="fill c-all" style="--v:100.0"></span></span><span class="value">100.0%</span></li>
+        <li><span class="label">Me një path të shtuar</span><span class="track"><span class="fill c-all" style="--v:100.0"></span></span><span class="value">100.0%</span></li>
+      </ul>
+    </figure>
+
+    <p>Modeli kryesor shënon 7.8% në çdo rresht, sepse nuk e lexon kurrë skemën, <code>www.</code> apo path-in.</p>
+    <p>Vlen edhe në anën tjetër. Të rishkruara si <code>https://www.host</code>, URL-të phishing i shpëtojnë modelit me të gjitha veçoritë: ai kap 40.8% të tyre në vend të 99.3%.</p>
+  </section>
+
+  <section>
+    <h2>3. Modeli të cilit i besojmë</h2>
+    <p>Emri i hostit është e vetmja pjesë e URL-së që ndryshon lirshëm në të dyja klasat. Modeli kryesor është një regresion logjistik mbi 15 veçoritë e hostit, i fiksuar para se të trajnohej ndonjë model.</p>
+
+    <dl class="numbers">
+      <div><dt>URL phishing të kapura</dt><dd>67.4%</dd></div>
+      <div><dt>Alarme të rreme</dt><dd>7.9%</dd></div>
+      <div><dt>F1</dt><dd>0.758</dd></div>
+      <div><dt>ROC AUC</dt><dd>0.850</dd></div>
+    </dl>
+    <p class="note">Testi i mbajtur mënjanë: 10,000 URL nga domene që modeli nuk i ka parë kurrë.</p>
+
+    <table>
+      <thead><tr><th>F1, validim i kryqëzuar i grupuar</th><th class="n">Host</th><th class="n">Të 35</th></tr></thead>
+      <tbody>
+        <tr><td>Gradient boosting</td><td class="n">0.751</td><td class="n">0.996</td></tr>
+        <tr class="chosen"><td>Regresion logjistik (i zgjedhur)</td><td class="n">0.746</td><td class="n">0.996</td></tr>
+        <tr><td>k fqinjët më të afërt</td><td class="n">0.742</td><td class="n">0.983</td></tr>
+        <tr><td>Random forest</td><td class="n">0.738</td><td class="n">0.995</td></tr>
+        <tr><td>Pemë vendimi</td><td class="n">0.725</td><td class="n">0.994</td></tr>
+        <tr><td>Naive Bayes</td><td class="n">0.568</td><td class="n">0.995</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Pas tuning-ut modelet ndryshojnë më pak se luhatja midis fold-eve (0.023), prandaj zgjodhëm më të thjeshtin.</p>
+
+    <h3>Në URL të mbledhura sot</h3>
+    <figure class="chart">
+      <p class="sub">5,030 URL nga burime të tjera: 3,554 phishing, 1,476 legjitime.</p>
+      <ul class="key">
+        <li class="c-main"><i></i>Modeli kryesor</li>
+        <li class="c-all"><i></i>Modeli me të gjitha veçoritë</li>
+      </ul>
+      <ul class="bars">
+        <li class="group">URL legjitime të shënuara (alarme të rreme)</li>
+        <li><span class="label">Modeli kryesor</span><span class="track"><span class="fill c-main" style="--v:14.3"></span></span><span class="value">14.3%</span></li>
+        <li><span class="label">Të gjitha veçoritë</span><span class="track"><span class="fill c-all" style="--v:91.1"></span></span><span class="value">91.1%</span></li>
+        <li class="group">URL phishing të kapura (recall)</li>
+        <li><span class="label">Modeli kryesor</span><span class="track"><span class="fill c-main" style="--v:79.0"></span></span><span class="value">79.0%</span></li>
+        <li><span class="label">Të gjitha veçoritë</span><span class="track"><span class="fill c-all" style="--v:99.2"></span></span><span class="value">99.2%</span></li>
+      </ul>
+    </figure>
+    <p>Në URL-të e reja alarmet e rreme të modelit kryesor rriten nga 7.9% në 14.3%. Modeli me të gjitha veçoritë shënon pothuajse çdo URL legjitime.</p>
+  </section>
+
+</div>
+
+<section class="conclusions">
+  <h2>Çfarë përfundojmë</h2>
+  <div class="three">
+    <p><b>Vetëm emri i hostit mban sinjal të vërtetë.</b> Modeli kryesor punon ende në URL të reja nga burime të tjera, ku modeli me të gjitha veçoritë shënon pothuajse çdo URL.</p>
+    <p><b>Një rezultat pothuajse i përsosur mund të vijë nga mënyra si janë shkruar të dhënat.</b> Kontrollo çfarë ka mësuar modeli para se t'i besosh rezultatit.</p>
+    <p><b>Kufizimet.</b> Modeli kryesor shpërfill path-in, nuk kap rreth një të tretën e URL-ve phishing, dhe URL-të tona vijnë nga një ditë e vetme.</p>
+  </div>
+</section>
+
+<footer class="foot">
+  <p><b>Të dhënat.</b> PhiUSIIL Phishing URL Dataset, Prasad dhe Chandra, UCI Machine Learning Repository (CC BY 4.0). Feed-i publik i OpenPhish. Phishing.Database (MIT). Lista Tranco e domeneve më të njohura, Le Pochat dhe të tjerë, NDSS 2019.</p>
+  <p><b>Riprodhimi.</b> Një notebook, tre module Python dhe 89 teste. Notebook-u ekzekutohet për rreth 9 minuta.</p>
+</footer>
+
+</div>
+</body>
+</html>

@@ -36,12 +36,12 @@ data/raw/                      PhiUSIIL download and Tranco cache (not committed
 data/feeds/                    collected URL lists, one file per source per day
 data/processed/fresh_urls.csv  the fresh test set read by section 10
 requirements.txt               Python packages
-site/                          a short project website: open site/index.html in a browser (plain HTML and CSS, no scripts)
-poster/                        the A1 poster: poster.pdf to print, poster.html to edit
+site/                          a short project website: open site/index.html (English) or site/index-sq.html (Albanian) in a browser; plain HTML and CSS, no scripts
+poster/                        the A1 poster: poster.pdf (English) and poster-sq.pdf (Albanian) to print, the two .html files to edit
 SHPJEGIMI_I_PROJEKTIT.md       the whole project explained in Albanian
 ```
 
-The website, the poster and the Albanian explanation show the numbers of the notebook run of 2026-12-22. They are not updated automatically: after a new run with different results, edit the numbers in those files by hand. To make the poster PDF again, open `poster/poster.html` in a browser and print it to PDF with paper size A1, no margins and background graphics on.
+The website, the poster and the Albanian explanation show the numbers of the notebook run of 2026-12-22. They are not updated automatically: after a new run with different results, edit the numbers in those files by hand. To make a poster PDF again, open `poster/poster.html` or `poster/poster-sq.html` in a browser and print it to PDF with paper size A1, no margins and background graphics on.
 
 Notebook sections: 1 Setup, 2 Data, 3 Features from the URL text, 4 Train/test split grouped by domain, 5 Exploratory analysis and probability, 6 PCA and clustering, 7 Models, 8 Bias/variance, tuning and the held-out test, 9 Shortcut audit, 10 Fresh test set, 11 Conclusions.
 
