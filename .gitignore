@@ -1,0 +1,20 @@
+# Virtual environment
+.venv/
+venv/
+
+# Raw dataset downloads (re-created by the notebook, see README)
+data/raw/*
+!data/raw/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

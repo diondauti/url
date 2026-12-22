@@ -1,0 +1,12 @@
+pandas
+numpy
+scikit-learn>=1.4
+matplotlib
+seaborn
+jupyter
+ucimlrepo
+requests
+beautifulsoup4
+tranco
+tldextract
+pytest
