@@ -4,6 +4,51 @@ Final project for the machine learning course, by Dion, Isela and Klei.
 
 **Project website:** <https://diondauti.github.io/url/site/> (English) and <https://diondauti.github.io/url/site/index-sq.html> (Albanian). It explains the project in plain words and has a box where you can type a link and see what the models say.
 
+**Course track:** A, *Ship a model*, of the [final project](https://evisp.github.io/ml-handbook/projects/final-project/). Team name: Gone Phishing.
+
+## Where to find what the course asks for
+
+| What | Where |
+|---|---|
+| Proposal (team, track, question, data, target, baseline, demo, biggest risk) | [PROPOSAL.md](PROPOSAL.md) |
+| Data contract | top of [notebook.ipynb](notebook.ipynb), before section 1 |
+| Cached data | [data/raw/phiusiil.csv.gz](data/raw/) and [data/processed/fresh_urls.csv](data/processed/fresh_urls.csv); everything runs with the network off |
+| Baseline | two of them, scored like the models: sections 7.1, 7.2 and 8.5 of the notebook |
+| At least two models, tuned with cross-validation | sections 7 and 8.3: six models, grouped 5-fold cross-validation |
+| Test set once, with a range | section 8.5; section 10 for the links we collected ourselves |
+| Where it fails | section 8.5 (six failure cases with the reasons), sections 9 and 10 |
+| Final model as one saved pipeline | [train.py](train.py) writes [model.joblib](model.joblib) |
+| The app | [app.py](app.py) (Streamlit) |
+| Poster | [poster/poster.pdf](poster/poster.pdf) (English), [poster/poster-sq.pdf](poster/poster-sq.pdf) (Albanian) |
+| Answers to the five questions of presentation day | [QUESTIONS.md](QUESTIONS.md) |
+
+## Result
+
+Held-out test set: 10,000 links from websites the models never saw. "Give or take" is half the width of the middle 95% of 1,000 resampled test sets, with whole websites drawn together (notebook, section 8.5).
+
+| | F1 | Phishing caught | Legitimate links flagged |
+|---|---|---|---|
+| Baseline: always answer "legitimate" | 0.000 | 0.0% | 0.0% |
+| Baseline: one rule, "phishing when the host name has a subdomain" | 0.708 give or take 0.164 | 56.8% | 2.8% |
+| **Main model** (logistic regression on 15 host features) | **0.758 give or take 0.119** | 67.4% | 7.9% |
+
+The main model beats the one-rule baseline by 0.050 F1, give or take 0.047. It is ahead in all 1,000 resampled test sets.
+
+On the 5,030 links we collected ourselves the main model catches 79.0% of phishing links (give or take 1.6 points) and flags 14.3% of legitimate links (give or take 2.6 points). The model that reads all 35 features scores F1 0.996 on the dataset and flags 91.1% of the legitimate links we collected.
+
+## Run the app
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python train.py            # about 20 seconds: rebuilds model.joblib from data/raw
+.venv/bin/streamlit run app.py
+```
+
+The app opens in the browser. Type a link and it shows the chance that the link is phishing, how far to trust that number, and which facts about the site name pushed the score up or down. A slider moves the alarm threshold and shows what it would catch and flag on the test set. The app loads the saved model and never trains. It reads the text of the link only: it does not open, request or look up the link.
+
+`model.joblib` is committed, so the app also starts without the `train.py` step. Run that step anyway after installing: a model saved by one version of scikit-learn may not load in another, and `train.py` writes a file that fits the installed version.
+
 ## Project question
 
 **Can a model tell a phishing URL from a legitimate one by reading only the text of the URL?**
@@ -24,28 +69,37 @@ Two follow-up questions shape the notebook:
 
 **Methods.** Only methods from the course: pandas, plotting, probability, web scraping, APIs, data preparation, classic, linear and tree-based models, bias/variance and tuning, clustering and PCA. No deep learning, no pretrained models, no text embeddings.
 
-**Safety rule: phishing URLs are text only.** Nothing in this repository requests, opens or resolves a phishing URL. Wherever the notebook prints one, it is defanged (`hxxps://example[.]com`). The only network calls are: downloading the dataset, downloading the phishing list files, downloading the Tranco list, and polite visits to the homepages of well-known legitimate sites.
+**Safety rule: phishing URLs are text only.** Nothing in this repository requests, opens or resolves a phishing URL. Wherever the notebook prints one, it is defanged (`hxxps://example[.]com`). The dataset is saved in the repository, so the notebook, `train.py` and the app need no network. The only network calls are in `src/collect.py`: downloading the phishing list files, downloading the Tranco list, and polite visits to the homepages of well-known legitimate sites. (If `data/raw/phiusiil.csv.gz` is deleted, the notebook downloads the dataset again.)
 
 ## What is in the repository
 
 ```
-phishing_url_detection.ipynb   the analysis, sections 1 to 11, saved with its outputs
+notebook.ipynb                 the data contract and the analysis, sections 1 to 11, saved with its outputs
+train.py                       rebuilds the final model from data/raw and saves it
+model.joblib                   the final model: one scikit-learn Pipeline, URL text in, P(phishing) out
+model_all_features.joblib      the all-features model, which the app shows as a warning example
+model_info.json                the test scores with their ranges, as the app shows them; written by train.py
+app.py                         the web app (Streamlit)
+.streamlit/config.toml         app settings: light theme, usage statistics off
 src/features.py                URL parsing and the 35 features computed from the URL text (2 format, 15 host, 12 path, 6 whole-URL)
+src/model.py                   the model pipeline, the data loading and split, and the scores with a range; shared by train.py, app.py and src/export_site.py
 src/collect.py                 daily collection of fresh phishing and legitimate URLs
 src/build_fresh.py             merges the collected files into the fresh test set
 src/export_site.py             writes the two models as plain numbers for the "Try a link" box of the website
-tests/                         pytest tests for the four modules and for the website's scripts (no network needed)
-data/raw/                      PhiUSIIL download and Tranco cache (not committed)
+tests/                         pytest tests for the modules, the saved model, the app and the website's scripts (no network needed)
+data/raw/phiusiil.csv.gz       the PhiUSIIL dataset as UCI serves it, compressed (16 MB)
 data/feeds/                    collected URL lists, one file per source per day
 data/processed/fresh_urls.csv  the fresh test set read by section 10
 requirements.txt               Python packages
 site/                          the project website (online at the address above); to view it locally, open site/index.html (English) or site/index-sq.html (Albanian) in a browser
-poster/                        the A1 poster: poster.pdf (English) and poster-sq.pdf (Albanian) to print, the two .html files to edit
+poster/                        the poster, one A1 landscape page: poster.pdf (English) and poster-sq.pdf (Albanian) to print, the two .html files to edit
+PROPOSAL.md                    the one-page proposal
+QUESTIONS.md                   the five questions of presentation day, with our answers
 ```
 
-The website and the poster show the numbers of the notebook run of 2026-12-22. They are not updated automatically: after a new run with different results, edit the numbers in those files by hand. To make a poster PDF again, open `poster/poster.html` or `poster/poster-sq.html` in a browser and print it to PDF with paper size A1, no margins and background graphics on.
+The website and the poster show the numbers of the notebook run of 2026-12-22. They are not updated automatically: after a new run with different results, edit the numbers in those files by hand. To make a poster PDF again, open `poster/poster.html` or `poster/poster-sq.html` in a browser and print it to PDF with paper size A1, landscape, no margins and background graphics on. The poster follows the layout the course gives for Project 4: the finding as the title, then question, data and approach on the left, the main result with its range and the baseline in the centre, one key figure on the right, and where it fails, what did not work and the takeaway at the bottom.
 
-The website is plain HTML and CSS. Its one interactive part is the "Try a link" box: type a link, and the page computes the features and shows what the two models say. This runs in the browser and follows the safety rule: the typed link is handled as text, nothing is sent anywhere and nothing is opened. The files behind it:
+The website is an extra next to the app: the same model, explained in plain words, on a page that needs no Python. It is plain HTML and CSS. Its one interactive part is the "Try a link" box: type a link, and the page computes the features and shows what the two models say. This runs in the browser and follows the safety rule: the typed link is handled as text, nothing is sent anywhere and nothing is opened. The files behind it:
 
 ```
 site/features.js   the feature code of src/features.py, written again in JavaScript
@@ -54,15 +108,15 @@ site/model.js      the weights of the two logistic regressions; written by src/e
 site/suffixes.js   the public suffix list that tldextract uses; written by src/export_site.py
 ```
 
-`src/export_site.py` fits the two models again in the same way as the notebook and prints their scores, which match sections 8.4, 9.1 and 10 (for example 2,879 phishing URLs caught and 451 false alarms for the main model on the held-out test set). `tests/test_site.py` checks that the JavaScript feature code gives the same numbers as the Python one; that test needs Node.js and is skipped without it. We also compared the two on every URL of PhiUSIIL and of our collected files (243,659 different strings): the features and the probabilities were the same for all of them. Run `.venv/bin/python src/export_site.py` again after a notebook run that changes the selected model. `site/suffixes.js` holds the [Public Suffix List](https://publicsuffix.org), which is under the Mozilla Public License 2.0.
+`src/export_site.py` fits the two models again with the code that `train.py` uses and prints their scores, which match sections 8.5, 9 and 10 (for example 2,879 phishing URLs caught and 451 false alarms for the main model on the held-out test set). `tests/test_site.py` checks that the JavaScript feature code gives the same numbers as the Python one; that test needs Node.js and is skipped without it. `tests/test_model.py` checks that the weights in `site/model.js` are the weights of `model.joblib`, so the website and the app give the same score for the same link. We also compared the two on every URL of PhiUSIIL and of our collected files (243,659 different strings): the features and the probabilities were the same for all of them. Run `.venv/bin/python src/export_site.py` again after a notebook run that changes the selected model. `site/suffixes.js` holds the [Public Suffix List](https://publicsuffix.org), which is under the Mozilla Public License 2.0.
 
-Notebook sections: 1 Setup, 2 Data, 3 Features from the URL text, 4 Train/test split grouped by domain, 5 Exploratory analysis and probability, 6 PCA and clustering, 7 Models, 8 Bias/variance, tuning and the held-out test, 9 Shortcut audit, 10 Fresh test set, 11 Conclusions.
+Notebook sections: the data contract, then 1 Setup, 2 Data, 3 Features from the URL text, 4 Train/test split grouped by domain, 5 Exploratory analysis and probability, 6 PCA and clustering, 7 Models, 8 Bias/variance, tuning and the held-out test, 9 Shortcut audit, 10 Fresh test set, 11 Conclusions.
 
 ## Data sources
 
 | Source | Used for | Licence or terms | Collected |
 |---|---|---|---|
-| [PhiUSIIL Phishing URL Dataset](https://archive.ics.uci.edu/dataset/967), UCI Machine Learning Repository, id 967 | training, cross-validation and the held-out test (sections 2 to 9) | Creative Commons Attribution 4.0 (CC BY 4.0), as stated on the UCI page | Donated to UCI on 2024-03-03. Downloaded for this project on 2026-12-22. |
+| [PhiUSIIL Phishing URL Dataset](https://archive.ics.uci.edu/dataset/967), UCI Machine Learning Repository, id 967 | training, cross-validation and the held-out test (sections 2 to 9) | Creative Commons Attribution 4.0 (CC BY 4.0), as stated on the UCI page | Donated to UCI on 2024-03-03. Downloaded for this project on 2026-12-22 and saved in the repository as `data/raw/phiusiil.csv.gz`. |
 | [OpenPhish](https://openphish.com) community feed, `https://openphish.com/feed.txt` | phishing URLs in the fresh test set | [OpenPhish Terms of Use](https://openphish.com/terms.html): personal, academic or independent research only, no commercial use, and the information may not be passed on to third parties without written permission | 2026-12-22: 300 URLs |
 | [Phishing.Database](https://github.com/Phishing-Database/Phishing.Database), lists `phishing-links-NEW-today.txt` and `phishing-links-ACTIVE.txt` from `https://phish.co.za/latest/` | phishing URLs in the fresh test set | MIT licence (LICENSE file of the project) | 2026-12-22: 24 URLs (new today) and a random 5,000 of the 60,665 listed as active |
 | [Tranco](https://tranco-list.eu) list of popular domains, list id `79Z6X`, top 10,000 | choosing well-known sites at random (300 per run by default); their homepage URLs and same-site links are the legitimate URLs in the fresh test set | The Tranco site states no single licence for the list. It is built from provider lists with their own terms (Majestic CC BY 3.0, Chrome UX Report CC BY-SA 4.0, Cloudflare Radar CC BY-NC 4.0, Cisco Umbrella free of charge, Farsight), so we treat it as research use only and cite the paper. | List generated 2026-12-21. Homepages visited 2026-12-22 in two runs (300 and 700 randomly chosen sites): 155 and 395 homepages could be read, 2,913 URLs from 532 registered domains kept. |
@@ -98,24 +152,26 @@ On Windows, use `.venv\Scripts\` in place of `.venv/bin/`.
 **3. Run the notebook.**
 
 ```bash
-.venv/bin/jupyter nbconvert --to notebook --execute --inplace phishing_url_detection.ipynb --ExecutePreprocessor.timeout=7200
+.venv/bin/jupyter nbconvert --to notebook --execute --inplace notebook.ipynb --ExecutePreprocessor.timeout=7200
 ```
 
-- The first run downloads PhiUSIIL through the `ucimlrepo` API (about 59 MB as CSV) into `data/raw/phiusiil.csv`. Later runs read that file and need no network.
+- The notebook reads the dataset from `data/raw/phiusiil.csv.gz` and needs no network. The committed run was made with the network blocked. Only if that file is missing does the notebook download PhiUSIIL again through the `ucimlrepo` API.
 - The notebook must be started from the repository root, because it reads `data/` and imports `src/` relative to the current folder. In JupyterLab or VS Code, open the repository folder first.
-- Runtime: about 9 minutes with the default `SAMPLE_SIZE = 50_000` on a 16-core machine. Most of that is cross-validation and tuning, which use all cores, so expect it to take longer on a laptop with fewer cores.
+- Runtime: about 10 minutes with the default `SAMPLE_SIZE = 50_000` on a 16-core machine. Most of that is cross-validation and tuning, which use all cores, so expect it to take longer on a laptop with fewer cores.
 - `SAMPLE_SIZE` in the settings cell of section 1 sets how many PhiUSIIL URLs are used (50,000 by default, `None` for all of them). The learning curves in section 8.2 are flat well before 50,000. We ran the notebook once with `SAMPLE_SIZE = None` (235,370 URLs after cleaning) to check: it took about 72 minutes on the same machine, at most (other jobs were running at the same time), selected the same main model, and its scores stayed within one fold standard deviation of the 50,000-URL run (cross-validated F1 0.743 against 0.746, test F1 0.771 against 0.758, false alarms on the fresh test set 14.3% in both). So more URLs add runtime and do not change the conclusions. `RANDOM_STATE = 42` fixes every random choice, so a rerun on the same data gives the same numbers.
 - `USE_GRADIENT_BOOSTING` in the same cell leaves gradient boosting out of the model comparison when set to `False`.
 - Section 10 reads the committed `data/processed/fresh_urls.csv`. If that file is missing, the section prints a message and the rest of the notebook still runs.
 
-**4. Optional: collect more fresh URLs and rebuild the fresh test set.** See the next two sections. The collected lists change every day, so a new collection will not reproduce the committed fresh test set; it extends it.
+**4. Rebuild the saved model and start the app.** See [Run the app](#run-the-app) above. `train.py` prints the test scores of the model it saves; they are the scores of section 8.5 (2,879 phishing URLs caught and 451 false alarms on the held-out test set).
+
+**5. Optional: collect more fresh URLs and rebuild the fresh test set.** See the next two sections. The collected lists change every day, so a new collection will not reproduce the committed fresh test set; it extends it.
 
 ```bash
 .venv/bin/python src/collect.py       # about 30 minutes
 .venv/bin/python src/build_fresh.py
 ```
 
-Package versions of the committed run: pandas 3.1.2, numpy 2.5.5, scikit-learn 1.10.0, matplotlib 3.11.2, seaborn 0.13.2, tldextract 5.4.0, tranco 0.8.1, ucimlrepo 0.0.7.
+Package versions of the committed run: pandas 3.1.2, numpy 2.5.5, scikit-learn 1.10.0, matplotlib 3.11.2, seaborn 0.13.2, tldextract 5.4.0, tranco 0.8.1, ucimlrepo 0.0.7, joblib 1.6.0, streamlit 1.69.0.
 
 ## Work split
 
@@ -125,7 +181,7 @@ Three roles, one per team member. Each person is responsible for the code, the n
 |---|---|---|---|
 | Data | Isela | 2 Data: PhiUSIIL; 10 Fresh test set (collection and description of the data) | `src/collect.py`, `src/build_fresh.py`, their tests, `data/feeds/`, the data sources table above |
 | Features and unsupervised | Klei | 3 Features from the URL text; 5 Exploratory analysis and probability; 6 PCA and clustering | `src/features.py`, `tests/test_features.py` |
-| Models and evaluation | Dion | 4 Train/test split grouped by domain; 7 Models; 8 Bias/variance, tuning and the held-out test; 9 Shortcut audit; 10 Fresh test set (scoring) | the modelling cells of the notebook |
+| Models and evaluation | Dion | 4 Train/test split grouped by domain; 7 Models; 8 Bias/variance, tuning and the held-out test; 9 Shortcut audit; 10 Fresh test set (scoring) | the modelling cells of the notebook, `src/model.py`, `train.py`, `app.py` and their tests |
 
 Section 11 (Conclusions) and this README are written together.
 
