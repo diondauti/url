@@ -1,6 +1,6 @@
 # Phishing URL detection
 
-Final project for the machine learning course, by a team of three.
+Final project for the machine learning course, by Dion, Isela and Klei.
 
 ## Project question
 
