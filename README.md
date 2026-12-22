@@ -13,6 +13,11 @@ Two follow-up questions shape the notebook:
 1. Does the model learn something about phishing, or only how the dataset happens to write its URLs? Section 9 of the notebook (the shortcut audit) tests this.
 2. Does it still work on URLs collected today from other sources? Section 10 tests this on a fresh test set that we collect ourselves.
 
+**Two models.** In PhiUSIIL every legitimate URL is written the same way: `https://www.` plus a host name, with nothing after it. A model that may read the scheme, the `www.` or the path can therefore separate the classes without learning anything about phishing. So the notebook trains two models and compares them throughout:
+
+- the **main model** reads only the host name (15 features);
+- the **all-features model** reads all 35 features and is kept as a warning example of the shortcut.
+
 **Label convention: `1` = phishing, `0` = legitimate**, everywhere in this repository. The PhiUSIIL dataset uses the opposite; the notebook flips it once in section 2 and checks the flip.
 
 **Methods.** Only methods from the course: pandas, plotting, probability, web scraping, APIs, data preparation, classic, linear and tree-based models, bias/variance and tuning, clustering and PCA. No deep learning, no pretrained models, no text embeddings.
@@ -23,7 +28,7 @@ Two follow-up questions shape the notebook:
 
 ```
 phishing_url_detection.ipynb   the analysis, sections 1 to 11, saved with its outputs
-src/features.py                URL parsing and the 35 features computed from the URL text
+src/features.py                URL parsing and the 35 features computed from the URL text (2 format, 15 host, 12 path, 6 whole-URL)
 src/collect.py                 daily collection of fresh phishing and legitimate URLs
 src/build_fresh.py             merges the collected files into the fresh test set
 tests/                         pytest tests for the three modules (no network needed)
@@ -31,7 +36,12 @@ data/raw/                      PhiUSIIL download and Tranco cache (not committed
 data/feeds/                    collected URL lists, one file per source per day
 data/processed/fresh_urls.csv  the fresh test set read by section 10
 requirements.txt               Python packages
+site/                          a short project website: open site/index.html in a browser (plain HTML and CSS, no scripts)
+poster/                        the A1 poster: poster.pdf to print, poster.html to edit
+SHPJEGIMI_I_PROJEKTIT.md       the whole project explained in Albanian
 ```
+
+The website, the poster and the Albanian explanation show the numbers of the notebook run of 2026-12-22. They are not updated automatically: after a new run with different results, edit the numbers in those files by hand. To make the poster PDF again, open `poster/poster.html` in a browser and print it to PDF with paper size A1, no margins and background graphics on.
 
 Notebook sections: 1 Setup, 2 Data, 3 Features from the URL text, 4 Train/test split grouped by domain, 5 Exploratory analysis and probability, 6 PCA and clustering, 7 Models, 8 Bias/variance, tuning and the held-out test, 9 Shortcut audit, 10 Fresh test set, 11 Conclusions.
 
@@ -42,7 +52,7 @@ Notebook sections: 1 Setup, 2 Data, 3 Features from the URL text, 4 Train/test s
 | [PhiUSIIL Phishing URL Dataset](https://archive.ics.uci.edu/dataset/967), UCI Machine Learning Repository, id 967 | training, cross-validation and the held-out test (sections 2 to 9) | Creative Commons Attribution 4.0 (CC BY 4.0), as stated on the UCI page | Donated to UCI on 2024-03-03. Downloaded for this project on 2026-12-22. |
 | [OpenPhish](https://openphish.com) community feed, `https://openphish.com/feed.txt` | phishing URLs in the fresh test set | [OpenPhish Terms of Use](https://openphish.com/terms.html): personal, academic or independent research only, no commercial use, and the information may not be passed on to third parties without written permission | 2026-12-22: 300 URLs |
 | [Phishing.Database](https://github.com/Phishing-Database/Phishing.Database), lists `phishing-links-NEW-today.txt` and `phishing-links-ACTIVE.txt` from `https://phish.co.za/latest/` | phishing URLs in the fresh test set | MIT licence (LICENSE file of the project) | 2026-12-22: 24 URLs (new today) and a random 5,000 of the 60,665 listed as active |
-| [Tranco](https://tranco-list.eu) list of popular domains, list id `79Z6X`, top 10,000 | choosing 300 well-known sites; their homepage URLs and same-site links are the legitimate URLs in the fresh test set | The Tranco site states no single licence for the list. It is built from provider lists with their own terms (Majestic CC BY 3.0, Chrome UX Report CC BY-SA 4.0, Cloudflare Radar CC BY-NC 4.0, Cisco Umbrella free of charge, Farsight), so we treat it as research use only and cite the paper. | List generated 2026-12-21. Homepages visited 2026-12-22: 155 of 300 could be read, 825 URLs kept. |
+| [Tranco](https://tranco-list.eu) list of popular domains, list id `79Z6X`, top 10,000 | choosing well-known sites at random (300 per run by default); their homepage URLs and same-site links are the legitimate URLs in the fresh test set | The Tranco site states no single licence for the list. It is built from provider lists with their own terms (Majestic CC BY 3.0, Chrome UX Report CC BY-SA 4.0, Cloudflare Radar CC BY-NC 4.0, Cisco Umbrella free of charge, Farsight), so we treat it as research use only and cite the paper. | List generated 2026-12-21. Homepages visited 2026-12-22 in two runs (300 and 700 randomly chosen sites): 155 and 395 homepages could be read, 2,913 URLs from 532 registered domains kept. |
 
 Notes on the sources:
 
@@ -51,7 +61,7 @@ Notes on the sources:
 - **Tranco.** Cite as: Le Pochat, V., Van Goethem, T., Tajalizadehkhoob, S., Korczyński, M. and Joosen, W. (2019), "Tranco: A Research-Oriented Top Sites Ranking Hardened Against Manipulation", NDSS 2019. The list used is permanently available at <https://tranco-list.eu/list/79Z6X>.
 - **The legitimate pages themselves.** Only the homepage of each sampled site was requested, once, after its `robots.txt` allowed it. We keep URLs (the homepage and up to 5 links to the same site), never page content.
 - Every collection run is recorded in `data/feeds/collection_log.csv` (date, source, number of URLs, and the reason for anything skipped).
-- The fresh test set built from these files has 3,980 URLs: 3,554 phishing and 426 legitimate, all collected on 2026-12-22. It grows with every extra day of collection.
+- The fresh test set built from these files has 5,030 URLs: 3,554 phishing and 1,476 legitimate, all collected on 2026-12-22. It grows with every extra day of collection.
 
 ## How to reproduce
 
@@ -80,8 +90,9 @@ On Windows, use `.venv\Scripts\` in place of `.venv/bin/`.
 
 - The first run downloads PhiUSIIL through the `ucimlrepo` API (about 59 MB as CSV) into `data/raw/phiusiil.csv`. Later runs read that file and need no network.
 - The notebook must be started from the repository root, because it reads `data/` and imports `src/` relative to the current folder. In JupyterLab or VS Code, open the repository folder first.
-- Runtime: about 7.5 minutes with the default `SAMPLE_SIZE = 50_000` on a 16-core machine. Most of that is cross-validation and tuning, which use all cores, so expect it to take longer on a laptop with fewer cores.
-- `SAMPLE_SIZE` in the settings cell of section 1 sets how many PhiUSIIL URLs are used (50,000 by default, `None` for all of them). `RANDOM_STATE = 42` fixes every random choice, so a rerun on the same data gives the same numbers.
+- Runtime: about 9 minutes with the default `SAMPLE_SIZE = 50_000` on a 16-core machine. Most of that is cross-validation and tuning, which use all cores, so expect it to take longer on a laptop with fewer cores.
+- `SAMPLE_SIZE` in the settings cell of section 1 sets how many PhiUSIIL URLs are used (50,000 by default, `None` for all of them). The learning curves in section 8.2 are flat well before 50,000, so more URLs add runtime and no accuracy. `RANDOM_STATE = 42` fixes every random choice, so a rerun on the same data gives the same numbers.
+- `USE_GRADIENT_BOOSTING` in the same cell leaves gradient boosting out of the model comparison when set to `False`.
 - Section 10 reads the committed `data/processed/fresh_urls.csv`. If that file is missing, the section prints a message and the rest of the notebook still runs.
 
 **4. Optional: collect more fresh URLs and rebuild the fresh test set.** See the next two sections. The collected lists change every day, so a new collection will not reproduce the committed fresh test set; it extends it.

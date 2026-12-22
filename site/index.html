@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phishing URL detection from URL text</title>
+<meta name="description" content="A machine learning course project: can a model tell a phishing link from a legitimate one by reading only the text of the link?">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <nav aria-label="Sections">
+    <a class="project" href="#top">Phishing URL detection</a>
+    <a href="#shortcut">The shortcut</a>
+    <a href="#model">The model</a>
+    <a href="#fresh">New links</a>
+    <a href="#limits">Limits</a>
+    <a href="#run">Run it</a>
+  </nav>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <h1>Can you tell a phishing link by its text alone?</h1>
+  <p class="lede">Partly. A simple model that reads only the host name catches 67.4% of phishing links and raises a false alarm on 7.9% of legitimate ones. The near-perfect score that the public dataset seems to promise (0.996 out of 1) is not real, and this page shows why.</p>
+
+  <figure class="anatomy">
+    <ol>
+      <li><span class="piece">https://</span><span class="what"><b>Scheme</b>Not used. In the dataset, the scheme and <code>www.</code> give the answer away.</span></li>
+      <li><span class="piece">www.</span><span class="what"><b>www.</b>Not used.</span></li>
+      <li class="read"><span class="piece">shop.example.com</span><span class="what"><b>Host name</b>The only part our main model reads.</span></li>
+      <li><span class="piece">/account/login?next=home</span><span class="what"><b>Path and query</b>Not used. The dataset has no legitimate examples to learn from.</span></li>
+    </ol>
+    <figcaption>The four parts of a link. The model never opens a link, never looks anything up, and never sees the page behind it. It gets this one line of text and answers 1 (phishing) or 0 (legitimate).</figcaption>
+  </figure>
+</section>
+
+<section id="method">
+  <h2>What we did</h2>
+  <p>This is the final project of a machine learning course, made by a team of three. We used only methods from the course: pandas, plotting, probability, data collection from the web, classic, linear and tree-based models, tuning, clustering and PCA. No deep learning and no pretrained models.</p>
+  <ol>
+    <li><strong>Data.</strong> The PhiUSIIL dataset has 235,795 labelled links. We worked with a random 50,000 of them: 40,000 for training and 10,000 held out for the final test.</li>
+    <li><strong>Features.</strong> Each link becomes 35 numbers that we compute from its text: 2 about the format (scheme and <code>www.</code>), 15 about the host name, 12 about the path and 6 about the link as a whole. Examples are the length of the host, the number of subdomains, digits and hyphens, and how random the letters look.</li>
+    <li><strong>A fair split.</strong> Links from the same website look alike. All links of one registered domain go to the same side of the train/test split, so the model is never tested on a site it has already seen. With an ordinary random split the F1 score comes out about 0.025 higher, and that difference is not real skill.</li>
+    <li><strong>Seven models</strong> compared with cross-validation, then tuned, then tested once on the held-out links.</li>
+    <li><strong>An audit</strong> of what the models really learned, and a second test on links we collected ourselves.</li>
+  </ol>
+  <p class="note">Phishing links are handled as text only. Nothing in this project opens, requests or resolves one.</p>
+</section>
+
+<section id="shortcut">
+  <h2>The score that was too good</h2>
+  <p>With all 35 features, every model scores between 0.98 and 1.00 on this dataset, even the simplest ones. A result like that is a warning, so we looked at how the links are written.</p>
+
+  <figure class="chart">
+    <figcaption>Links written as <code>https://www.</code> plus a host name, with nothing after it</figcaption>
+    <p class="sub">Share of each class in the training data.</p>
+    <ul class="bars">
+      <li><span class="label">Legitimate links</span><span class="track"><span class="fill c-legit" style="--v:100.0"></span></span><span class="value">100.0%</span></li>
+      <li><span class="label">Phishing links</span><span class="track"><span class="fill c-phish" style="--v:1.1"></span></span><span class="value">1.1%</span></li>
+    </ul>
+  </figure>
+
+  <p>Every legitimate link in the dataset has the same shape. So a model does not need to know anything about phishing. It only has to recognise how the legitimate list was written down. That is a <strong>shortcut</strong>: it works inside this dataset and fails everywhere else.</p>
+
+  <figure class="chart">
+    <figcaption>How far the shortcut gets on the held-out test links</figcaption>
+    <p class="sub">F1 score for the phishing class. 1.0 would be perfect.</p>
+    <ul class="bars">
+      <li><span class="label">One-line rule: phishing unless written as <code>https://www.host</code></span><span class="track"><span class="fill" style="--v:99.5"></span></span><span class="value">0.995</span></li>
+      <li><span class="label">Model with 2 features: scheme and <code>www.</code></span><span class="track"><span class="fill" style="--v:98.7"></span></span><span class="value">0.987</span></li>
+      <li><span class="label">Model with all 35 features</span><span class="track"><span class="fill c-all" style="--v:99.6"></span></span><span class="value">0.996</span></li>
+      <li><span class="label">Model with the 15 host features</span><span class="track"><span class="fill c-main" style="--v:75.8"></span></span><span class="value">0.758</span></li>
+    </ul>
+  </figure>
+
+  <p>A rule that fits in one line does as well as the full model. To check that the full model really leans on the format, we rewrote test links without changing which website they point to, and scored them again.</p>
+
+  <figure class="chart">
+    <figcaption>Legitimate test links flagged as phishing after a rewrite</figcaption>
+    <p class="sub">5,000 legitimate test links. The website is the same in every row, only the way the link is written changes.</p>
+    <ul class="key">
+      <li class="c-all"><i></i>All-features model</li>
+      <li class="c-main"><i></i>Main model (host name only)</li>
+    </ul>
+    <ul class="bars">
+      <li class="group">As collected</li>
+      <li><span class="label">All-features model</span><span class="track"><span class="fill c-all" style="--v:0.0"></span></span><span class="value">0.0%</span></li>
+      <li><span class="label">Main model</span><span class="track"><span class="fill c-main" style="--v:7.8"></span></span><span class="value">7.8%</span></li>
+      <li class="group"><code>www.</code> removed</li>
+      <li><span class="label">All-features model</span><span class="track"><span class="fill c-all" style="--v:100.0"></span></span><span class="value">100.0%</span></li>
+      <li><span class="label">Main model</span><span class="track"><span class="fill c-main" style="--v:7.8"></span></span><span class="value">7.8%</span></li>
+      <li class="group"><code>http://</code> instead of <code>https://</code></li>
+      <li><span class="label">All-features model</span><span class="track"><span class="fill c-all" style="--v:100.0"></span></span><span class="value">100.0%</span></li>
+      <li><span class="label">Main model</span><span class="track"><span class="fill c-main" style="--v:7.8"></span></span><span class="value">7.8%</span></li>
+      <li class="group">A path added, such as <code>/about/contact.html</code></li>
+      <li><span class="label">All-features model</span><span class="track"><span class="fill c-all" style="--v:100.0"></span></span><span class="value">100.0%</span></li>
+      <li><span class="label">Main model</span><span class="track"><span class="fill c-main" style="--v:7.8"></span></span><span class="value">7.8%</span></li>
+    </ul>
+  </figure>
+
+  <p>The all-features model calls a legitimate site phishing as soon as its link is written differently. It works the other way too: when phishing links are rewritten as <code>https://www.host</code>, the share it catches falls from 99.3% to 40.8%. The main model never reads the scheme, the <code>www.</code> or the path, so its answers cannot move.</p>
+</section>
+
+<section id="model">
+  <h2>The model we trust</h2>
+  <p>The host name is the one part of a link that varies freely in both classes. Our main model is a logistic regression on the 15 host features. This decision was made on the training data, before any model was trained.</p>
+
+  <dl class="numbers">
+    <div><dt>Phishing links caught (recall)</dt><dd>67.4%</dd></div>
+    <div><dt>Legitimate links flagged (false alarms)</dt><dd>7.9%</dd></div>
+    <div><dt>F1 score</dt><dd>0.758</dd></div>
+    <div><dt>ROC AUC</dt><dd>0.850</dd></div>
+  </dl>
+  <p class="note">Held-out test set: 10,000 links from domains the model never saw.</p>
+
+  <div class="table-wrap">
+    <table>
+      <caption>The same seven models on the two sets of features (F1, cross-validation grouped by domain)</caption>
+      <thead>
+        <tr><th>Model</th><th class="n">15 host features</th><th class="n">All 35 features</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Gradient boosting</td><td class="n">0.751</td><td class="n">0.996</td></tr>
+        <tr class="chosen"><td>Logistic regression (chosen)</td><td class="n">0.746</td><td class="n">0.996</td></tr>
+        <tr><td>k-nearest neighbours</td><td class="n">0.742</td><td class="n">0.983</td></tr>
+        <tr><td>Random forest</td><td class="n">0.738</td><td class="n">0.995</td></tr>
+        <tr><td>Decision tree</td><td class="n">0.725</td><td class="n">0.994</td></tr>
+        <tr><td>Naive Bayes</td><td class="n">0.568</td><td class="n">0.995</td></tr>
+        <tr><td>Baseline: always answer "legitimate"</td><td class="n">0.000</td><td class="n">0.000</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Why logistic regression</h3>
+  <p>After tuning, the five tuned models score between 0.743 and 0.753. The scores of one model differ by about 0.023 from fold to fold, so the models cannot be told apart. When that happens our rule picks the simplest one, which is also the easiest to explain: one weight per feature.</p>
+
+  <h3>What the model looks at</h3>
+  <p>The features it depends on most are the number of subdomains, the kind of ending the host has (an old one such as <code>.com</code>, or a country code), and the digits and hyphens in the host name.</p>
+</section>
+
+<section id="fresh">
+  <h2>On links collected today</h2>
+  <p>A test set that comes from the same dataset shares its quirks. So we collected our own: phishing links from two public feeds (stored as text, never opened), and legitimate links from the homepages of well-known websites, visited politely and only where <code>robots.txt</code> allows it.</p>
+  <p>The result is 5,030 links collected on 22 December 2026: 3,554 phishing, and 1,476 legitimate from 531 websites.</p>
+
+  <figure class="chart">
+    <figcaption>What each model flags on the new links</figcaption>
+    <p class="sub">A useful model has a short bar in the first group and a long bar in the second.</p>
+    <ul class="key">
+      <li class="c-main"><i></i>Main model (host name only)</li>
+      <li class="c-all"><i></i>All-features model</li>
+    </ul>
+    <ul class="bars">
+      <li class="group">Legitimate links flagged as phishing (false alarms)</li>
+      <li><span class="label">Main model</span><span class="track"><span class="fill c-main" style="--v:14.3"></span></span><span class="value">14.3%</span></li>
+      <li><span class="label">All-features model</span><span class="track"><span class="fill c-all" style="--v:91.1"></span></span><span class="value">91.1%</span></li>
+      <li class="group">Phishing links caught (recall)</li>
+      <li><span class="label">Main model</span><span class="track"><span class="fill c-main" style="--v:79.0"></span></span><span class="value">79.0%</span></li>
+      <li><span class="label">All-features model</span><span class="track"><span class="fill c-all" style="--v:99.2"></span></span><span class="value">99.2%</span></li>
+    </ul>
+  </figure>
+
+  <p>The main model holds up on the new links. It catches 79.0% of the phishing links, and its false alarms rise from 7.9% on the dataset to 14.3%. The all-features model flags almost everything, legitimate or not, because real websites are not all written as <code>https://www.host</code>.</p>
+
+  <div class="table-wrap">
+    <table>
+      <caption>The same comparison in numbers</caption>
+      <thead>
+        <tr><th>Model</th><th class="n">False alarms</th><th class="n">Recall</th><th class="n">Balanced accuracy</th><th class="n">ROC AUC</th></tr>
+      </thead>
+      <tbody>
+        <tr class="chosen"><td>Main model (host name only)</td><td class="n">14.3%</td><td class="n">79.0%</td><td class="n">0.823</td><td class="n">0.873</td></tr>
+        <tr><td>All-features model</td><td class="n">91.1%</td><td class="n">99.2%</td><td class="n">0.541</td><td class="n">0.925</td></tr>
+        <tr><td>Host and path features</td><td class="n">85.0%</td><td class="n">95.1%</td><td class="n">0.551</td><td class="n">0.599</td></tr>
+        <tr><td>Flag every link</td><td class="n">100.0%</td><td class="n">100.0%</td><td class="n">0.500</td><td class="n">0.500</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="note">The all-features model keeps a high ROC AUC because it still gives phishing links higher scores than legitimate ones. But almost all of its scores land above the cut-off of 0.5, so in practice it flags nearly every link.</p>
+
+  <h3>Why we did not add the path</h3>
+  <p>Adding the 12 path features raises the score on the dataset (F1 0.817 instead of 0.758). On the new links the same model flags 85.0% of legitimate ones. The dataset has no legitimate link with a path, so the model learns that any path means phishing.</p>
+
+  <h3>Why this section does not report F1</h3>
+  <p>70.7% of the new links are phishing. On a set like that, a rule that flags every link gets an F1 of 0.828 without knowing anything. False alarms, recall, balanced accuracy and ROC AUC do not depend on the mix of the two classes.</p>
+</section>
+
+<section id="limits">
+  <h2>Limits</h2>
+  <ul>
+    <li>The main model ignores everything after the host name, where a phishing link often carries its clearest evidence.</li>
+    <li>It misses about a third of the phishing links in the dataset, and it flags 7.9% of legitimate links there and 14.3% of our new ones. It can serve as a quick first filter, not as protection on its own.</li>
+    <li>The new links were collected on a single day, and the legitimate ones come from very popular websites only.</li>
+    <li>Almost half of the popular websites we tried (450 of 1,000) could not be read, mostly because their <code>robots.txt</code> could not be fetched or did not allow it. The legitimate sample is therefore not fully random.</li>
+    <li>We take the labels of the dataset as they are.</li>
+  </ul>
+</section>
+
+<section id="run">
+  <h2>Run it yourself</h2>
+  <p>Everything is in the project repository. From its root folder, with Python 3.12:</p>
+<pre><code>python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pytest
+.venv/bin/jupyter nbconvert --to notebook --execute --inplace phishing_url_detection.ipynb</code></pre>
+  <p>The first run downloads the dataset. The notebook takes about 9 minutes on a 16-core computer.</p>
+
+  <div class="table-wrap">
+    <table>
+      <caption>What is in the repository</caption>
+      <thead><tr><th>File</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>phishing_url_detection.ipynb</code></td><td>The full analysis in 11 sections, saved with its results</td></tr>
+        <tr><td><code>src/features.py</code></td><td>Splits a link into its parts and computes the 35 features</td></tr>
+        <tr><td><code>src/collect.py</code></td><td>Collects new phishing and legitimate links every day</td></tr>
+        <tr><td><code>src/build_fresh.py</code></td><td>Merges the collected files into the new test set</td></tr>
+        <tr><td><code>tests/</code></td><td>89 automatic tests, none of which needs the network</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Data sources</h3>
+  <ul>
+    <li><a href="https://archive.ics.uci.edu/dataset/967">PhiUSIIL Phishing URL Dataset</a>, Prasad and Chandra, UCI Machine Learning Repository. Licence: CC BY 4.0.</li>
+    <li><a href="https://openphish.com">OpenPhish</a> community feed. Research use under its terms of use.</li>
+    <li><a href="https://github.com/Phishing-Database/Phishing.Database">Phishing.Database</a>. MIT licence.</li>
+    <li><a href="https://tranco-list.eu">Tranco</a> list of popular domains, Le Pochat and others, NDSS 2019.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div>
+    <!-- TEAM: replace the next line with the three names and the course. -->
+    <p>Team: add the three names here. Course: add the course name here.</p>
+    <p>Numbers on this page come from the notebook run of 22 December 2026 on 50,000 links.</p>
+  </div>
+</footer>
+
+</body>
+</html>
