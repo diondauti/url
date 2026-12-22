@@ -6,6 +6,10 @@
 <title>Phishing URL detection from URL text</title>
 <meta name="description" content="A machine learning course project: can a model tell a phishing link from a legitimate one by reading only the text of the link?">
 <link rel="stylesheet" href="style.css">
+<script defer src="model.js"></script>
+<script defer src="suffixes.js"></script>
+<script defer src="features.js"></script>
+<script defer src="try.js"></script>
 </head>
 <body>
 
@@ -14,6 +18,7 @@
     <a class="project" href="#top">Phishing URL detection</a>
     <a href="#shortcut">The shortcut</a>
     <a href="#model">The model</a>
+    <a href="#try">Try it</a>
     <a href="#fresh">New links</a>
     <a href="#limits">Limits</a>
     <a href="#run">Run it</a>
@@ -142,6 +147,90 @@
   <p>The features it depends on most are the number of subdomains, the kind of ending the host has (an old one such as <code>.com</code>, or a country code), and the digits and hyphens in the host name.</p>
 </section>
 
+<section id="try">
+  <h2>Try a link</h2>
+  <p>Type or paste any link. The page splits it into its parts and both models score it here, in your browser. Nothing you type is sent anywhere, and the link is never opened.</p>
+  <noscript><p class="note">This part of the page needs JavaScript. The rest of the page works without it.</p></noscript>
+
+  <div class="try-tool" hidden>
+    <label for="try-url">A link</label>
+    <input id="try-url" type="text" inputmode="url" value="https://www.python.org" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <ul class="try-examples">
+      <li>Examples:</li>
+      <li><button type="button" data-url="https://www.python.org">a plain homepage</button></li>
+      <li><button type="button" data-url="https://www.python.org/downloads/">a page inside the same site</button></li>
+      <li><button type="button" data-url="https://docs.python.org/3/">a site with a subdomain</button></li>
+      <li><button type="button" data-url="http://secure-login.account-update.example.com/verify">a made-up suspicious host</button></li>
+    </ul>
+    <p class="note try-hint" hidden>Type a link to see what the models say.</p>
+
+    <div class="try-result">
+      <figure class="anatomy live">
+        <ol>
+          <li><span class="piece" data-piece="scheme"></span><span class="what" data-scheme-name>scheme</span></li>
+          <li><span class="piece" data-piece="www"></span><span class="what">www.</span></li>
+          <li class="read"><span class="piece" data-piece="host"></span><span class="what">host name</span></li>
+          <li><span class="piece" data-piece="rest"></span><span class="what">path and query</span></li>
+        </ol>
+      </figure>
+
+      <figure class="chart">
+        <figcaption>Probability of phishing, according to each model</figcaption>
+        <p class="sub">At 50% or more, the model answers phishing.</p>
+        <ul class="bars scores" aria-live="polite">
+          <li><span class="label">Main model (host name only)</span><span class="track"><span class="fill c-main" data-bar="main"></span></span><span class="value" data-value="main"></span><span data-verdict="main"></span></li>
+          <li><span class="label">All-features model</span><span class="track"><span class="fill c-all" data-bar="all"></span></span><span class="value" data-value="all"></span><span data-verdict="all"></span></li>
+        </ul>
+      </figure>
+
+      <figure class="chart">
+        <figcaption>What moved the main model</figcaption>
+        <p class="sub">The six host features with the largest effect on this link, out of 15. A bar to the right pushes the score towards phishing, a bar to the left towards legitimate.</p>
+        <p class="pushes-axis"><span class="c-legit"><i></i>towards legitimate</span><span class="c-phish">towards phishing<i></i></span></p>
+        <ul class="pushes" data-pushes></ul>
+      </figure>
+
+      <div class="table-wrap">
+        <table class="ways">
+          <caption>The same website written four ways</caption>
+          <thead><tr><th>Written as</th><th class="n">Main model</th><th class="n">All-features model</th></tr></thead>
+          <tbody data-ways></tbody>
+        </table>
+      </div>
+      <p class="note">The main model gives the same number in every row, because it never reads the scheme, the <code>www.</code> or the path. The all-features model learned that a legitimate link looks like the first row.</p>
+    </div>
+  </div>
+
+  <p class="note">This is a course project, not a security tool. The main model misses about a third of the phishing links in the dataset and flags 7.9% of the legitimate ones. A subdomain other than <code>www.</code> raises its score a lot, so a legitimate address such as <code>docs.python.org</code> is flagged: in the training data only 2.7% of the legitimate links have one, against 54.0% of the phishing links.</p>
+  <script type="application/json" id="try-text">
+{
+ "phishing": "phishing",
+ "legitimate": "legitimate",
+ "yes": "yes",
+ "no": "no",
+ "scheme": "scheme",
+ "schemeAdded": "scheme (added)",
+ "features": {
+  "host_length": "Length of the host name",
+  "domain_length": "Length of the name before the ending",
+  "tld_length": "Length of the ending, such as com or co.uk",
+  "n_subdomains": "Subdomains",
+  "longest_host_label": "Longest part between two dots",
+  "n_hyphens_host": "Hyphens",
+  "n_digits_host": "Digits",
+  "digit_ratio_host": "Share of digits",
+  "host_entropy": "How mixed the characters are (entropy)",
+  "n_suspicious_words_host": "Words such as login or secure",
+  "host_is_ip": "The host is an IP address",
+  "has_port": "A port number is written",
+  "has_punycode": "Punycode (xn--)",
+  "tld_is_legacy": "Old ending, such as .com or .org",
+  "tld_is_country": "The ending is a country code"
+ }
+}
+  </script>
+</section>
+
 <section id="fresh">
   <h2>On links collected today</h2>
   <p>A test set that comes from the same dataset shares its quirks. So we collected our own: phishing links from two public feeds (stored as text, never opened), and legitimate links from the homepages of well-known websites, visited politely and only where <code>robots.txt</code> allows it.</p>
@@ -219,7 +308,8 @@
         <tr><td><code>src/features.py</code></td><td>Splits a link into its parts and computes the 35 features</td></tr>
         <tr><td><code>src/collect.py</code></td><td>Collects new phishing and legitimate links every day</td></tr>
         <tr><td><code>src/build_fresh.py</code></td><td>Merges the collected files into the new test set</td></tr>
-        <tr><td><code>tests/</code></td><td>89 automatic tests, none of which needs the network</td></tr>
+        <tr><td><code>src/export_site.py</code></td><td>Writes the numbers of the two models for the "Try a link" box on this page</td></tr>
+        <tr><td><code>tests/</code></td><td>99 automatic tests, none of which needs the network</td></tr>
       </tbody>
     </table>
   </div>

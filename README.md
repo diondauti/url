@@ -31,16 +31,28 @@ phishing_url_detection.ipynb   the analysis, sections 1 to 11, saved with its ou
 src/features.py                URL parsing and the 35 features computed from the URL text (2 format, 15 host, 12 path, 6 whole-URL)
 src/collect.py                 daily collection of fresh phishing and legitimate URLs
 src/build_fresh.py             merges the collected files into the fresh test set
-tests/                         pytest tests for the three modules (no network needed)
+src/export_site.py             writes the two models as plain numbers for the "Try a link" box of the website
+tests/                         pytest tests for the four modules and for the website's scripts (no network needed)
 data/raw/                      PhiUSIIL download and Tranco cache (not committed)
 data/feeds/                    collected URL lists, one file per source per day
 data/processed/fresh_urls.csv  the fresh test set read by section 10
 requirements.txt               Python packages
-site/                          a short project website: open site/index.html (English) or site/index-sq.html (Albanian) in a browser; plain HTML and CSS, no scripts
+site/                          a short project website: open site/index.html (English) or site/index-sq.html (Albanian) in a browser
 poster/                        the A1 poster: poster.pdf (English) and poster-sq.pdf (Albanian) to print, the two .html files to edit
 ```
 
 The website and the poster show the numbers of the notebook run of 2026-12-22. They are not updated automatically: after a new run with different results, edit the numbers in those files by hand. To make a poster PDF again, open `poster/poster.html` or `poster/poster-sq.html` in a browser and print it to PDF with paper size A1, no margins and background graphics on.
+
+The website is plain HTML and CSS. Its one interactive part is the "Try a link" box: type a link, and the page computes the features and shows what the two models say. This runs in the browser and follows the safety rule: the typed link is handled as text, nothing is sent anywhere and nothing is opened. The files behind it:
+
+```
+site/features.js   the feature code of src/features.py, written again in JavaScript
+site/try.js        reads the input box and draws the result
+site/model.js      the weights of the two logistic regressions; written by src/export_site.py
+site/suffixes.js   the public suffix list that tldextract uses; written by src/export_site.py
+```
+
+`src/export_site.py` fits the two models again in the same way as the notebook and prints their scores, which match sections 8.4, 9.1 and 10 (for example 2,879 phishing URLs caught and 451 false alarms for the main model on the held-out test set). `tests/test_site.py` checks that the JavaScript feature code gives the same numbers as the Python one; that test needs Node.js and is skipped without it. We also compared the two on every URL of PhiUSIIL and of our collected files (243,659 different strings): the features and the probabilities were the same for all of them. Run `.venv/bin/python src/export_site.py` again after a notebook run that changes the selected model. `site/suffixes.js` holds the [Public Suffix List](https://publicsuffix.org), which is under the Mozilla Public License 2.0.
 
 Notebook sections: 1 Setup, 2 Data, 3 Features from the URL text, 4 Train/test split grouped by domain, 5 Exploratory analysis and probability, 6 PCA and clustering, 7 Models, 8 Bias/variance, tuning and the held-out test, 9 Shortcut audit, 10 Fresh test set, 11 Conclusions.
 

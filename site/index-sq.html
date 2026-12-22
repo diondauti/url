@@ -6,6 +6,10 @@
 <title>Zbulimi i URL-ve phishing nga teksti i URL-së</title>
 <meta name="description" content="Projekt i një lënde të machine learning: a mund një model të dallojë një URL phishing nga një legjitime duke lexuar vetëm tekstin e URL-së?">
 <link rel="stylesheet" href="style.css">
+<script defer src="model.js"></script>
+<script defer src="suffixes.js"></script>
+<script defer src="features.js"></script>
+<script defer src="try.js"></script>
 </head>
 <body>
 
@@ -14,6 +18,7 @@
     <a class="project" href="#top">Zbulimi i URL-ve phishing</a>
     <a href="#shortcut">Shkurtorja</a>
     <a href="#model">Modeli</a>
+    <a href="#try">Provoje</a>
     <a href="#fresh">URL të reja</a>
     <a href="#limits">Kufizimet</a>
     <a href="#run">Ekzekutimi</a>
@@ -142,6 +147,90 @@
   <p>Veçoritë nga të cilat varet më shumë janë numri i nëndomeneve, lloji i mbaresës së hostit (një e vjetër si <code>.com</code>, ose një kod shteti), dhe shifrat e vizat në emrin e hostit.</p>
 </section>
 
+<section id="try">
+  <h2>Provo një URL</h2>
+  <p>Shkruani ose ngjitni çfarëdo URL-je. Faqja e ndan në pjesët e saj dhe të dy modelet e vlerësojnë këtu, në shfletuesin tuaj. Asgjë nga ajo që shkruani nuk dërgohet askund, dhe URL-ja nuk hapet kurrë.</p>
+  <noscript><p class="note">Kjo pjesë e faqes kërkon JavaScript. Pjesa tjetër e faqes punon pa të.</p></noscript>
+
+  <div class="try-tool" hidden>
+    <label for="try-url">Një URL</label>
+    <input id="try-url" type="text" inputmode="url" value="https://www.python.org" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <ul class="try-examples">
+      <li>Shembuj:</li>
+      <li><button type="button" data-url="https://www.python.org">një faqe kryesore e thjeshtë</button></li>
+      <li><button type="button" data-url="https://www.python.org/downloads/">një faqe brenda të njëjtit sajt</button></li>
+      <li><button type="button" data-url="https://docs.python.org/3/">një sajt me nëndomen</button></li>
+      <li><button type="button" data-url="http://secure-login.account-update.example.com/verify">një host i dyshimtë i sajuar</button></li>
+    </ul>
+    <p class="note try-hint" hidden>Shkruani një URL për të parë çfarë thonë modelet.</p>
+
+    <div class="try-result">
+      <figure class="anatomy live">
+        <ol>
+          <li><span class="piece" data-piece="scheme"></span><span class="what" data-scheme-name>skema</span></li>
+          <li><span class="piece" data-piece="www"></span><span class="what">www.</span></li>
+          <li class="read"><span class="piece" data-piece="host"></span><span class="what">emri i hostit</span></li>
+          <li><span class="piece" data-piece="rest"></span><span class="what">path dhe query</span></li>
+        </ol>
+      </figure>
+
+      <figure class="chart">
+        <figcaption>Probabiliteti i phishing-ut sipas secilit model</figcaption>
+        <p class="sub">Me 50% e lart, modeli përgjigjet phishing.</p>
+        <ul class="bars scores" aria-live="polite">
+          <li><span class="label">Modeli kryesor (vetëm emri i hostit)</span><span class="track"><span class="fill c-main" data-bar="main"></span></span><span class="value" data-value="main"></span><span data-verdict="main"></span></li>
+          <li><span class="label">Modeli me të gjitha veçoritë</span><span class="track"><span class="fill c-all" data-bar="all"></span></span><span class="value" data-value="all"></span><span data-verdict="all"></span></li>
+        </ul>
+      </figure>
+
+      <figure class="chart">
+        <figcaption>Çfarë e lëvizi modelin kryesor</figcaption>
+        <p class="sub">Gjashtë veçoritë e hostit me ndikimin më të madh për këtë URL, nga 15 gjithsej. Shiriti djathtas e shtyn rezultatin drejt phishing-ut, shiriti majtas drejt legjitimes.</p>
+        <p class="pushes-axis"><span class="c-legit"><i></i>drejt legjitimes</span><span class="c-phish">drejt phishing-ut<i></i></span></p>
+        <ul class="pushes" data-pushes></ul>
+      </figure>
+
+      <div class="table-wrap">
+        <table class="ways">
+          <caption>I njëjti sajt i shkruar në katër mënyra</caption>
+          <thead><tr><th>E shkruar si</th><th class="n">Modeli kryesor</th><th class="n">Modeli me të gjitha veçoritë</th></tr></thead>
+          <tbody data-ways></tbody>
+        </table>
+      </div>
+      <p class="note">Modeli kryesor jep të njëjtin numër në çdo rresht, sepse nuk e lexon kurrë skemën, <code>www.</code> apo path-in. Modeli me të gjitha veçoritë ka mësuar se një URL legjitime duket si rreshti i parë.</p>
+    </div>
+  </div>
+
+  <p class="note">Ky është projekt lënde, jo mjet sigurie. Modeli kryesor nuk kap rreth një të tretën e URL-ve phishing të datasetit dhe shënon 7.9% të atyre legjitime. Një nëndomen tjetër përveç <code>www.</code> e rrit shumë rezultatin e tij, prandaj një adresë legjitime si <code>docs.python.org</code> shënohet si phishing: në të dhënat e trajnimit vetëm 2.7% e URL-ve legjitime kanë një të tillë, kundrejt 54.0% të URL-ve phishing.</p>
+  <script type="application/json" id="try-text">
+{
+ "phishing": "phishing",
+ "legitimate": "legjitime",
+ "yes": "po",
+ "no": "jo",
+ "scheme": "skema",
+ "schemeAdded": "skema (e shtuar)",
+ "features": {
+  "host_length": "Gjatësia e emrit të hostit",
+  "domain_length": "Gjatësia e emrit para mbaresës",
+  "tld_length": "Gjatësia e mbaresës, si com ose co.uk",
+  "n_subdomains": "Nëndomene",
+  "longest_host_label": "Pjesa më e gjatë mes dy pikave",
+  "n_hyphens_host": "Viza",
+  "n_digits_host": "Shifra",
+  "digit_ratio_host": "Pjesa e shifrave",
+  "host_entropy": "Sa të përziera janë shkronjat (entropia)",
+  "n_suspicious_words_host": "Fjalë si login ose secure",
+  "host_is_ip": "Hosti është adresë IP",
+  "has_port": "Është shkruar një port",
+  "has_punycode": "Punycode (xn--)",
+  "tld_is_legacy": "Mbaresë e vjetër, si .com ose .org",
+  "tld_is_country": "Mbaresa është kod shteti"
+ }
+}
+  </script>
+</section>
+
 <section id="fresh">
   <h2>Në URL të mbledhura sot</h2>
   <p>Një test që vjen nga i njëjti dataset ka të njëjtat veçanti si ai. Prandaj mblodhëm të dhënat tona: URL phishing nga dy burime publike (të ruajtura si tekst, të pahapura kurrë) dhe URL legjitime nga faqet kryesore të sajteve të njohura, të vizituara me kujdes dhe vetëm aty ku <code>robots.txt</code> e lejon.</p>
@@ -219,7 +308,8 @@
         <tr><td><code>src/features.py</code></td><td>Ndan URL-në në pjesë dhe llogarit 35 veçoritë</td></tr>
         <tr><td><code>src/collect.py</code></td><td>Mbledh çdo ditë URL të reja phishing dhe legjitime</td></tr>
         <tr><td><code>src/build_fresh.py</code></td><td>Bashkon skedarët e mbledhur në grupin e ri të testimit</td></tr>
-        <tr><td><code>tests/</code></td><td>89 teste automatike, asnjëri nuk kërkon internet</td></tr>
+        <tr><td><code>src/export_site.py</code></td><td>Shkruan numrat e dy modeleve për kutinë "Provo një URL" në këtë faqe</td></tr>
+        <tr><td><code>tests/</code></td><td>99 teste automatike, asnjëri nuk kërkon internet</td></tr>
       </tbody>
     </table>
   </div>

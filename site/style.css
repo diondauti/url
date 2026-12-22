@@ -1,5 +1,6 @@
 /* Phishing URL detection: project site.
-   Plain CSS, no framework, no JavaScript, no external files.
+   Plain CSS, no framework, no external files. The only scripts on the site belong to the
+   "Try a link" box (try.js); every other part of the page works without JavaScript.
    The four data colours are the ones the notebook uses in every chart. */
 
 :root {
@@ -129,6 +130,86 @@ li { margin-bottom: 0.35rem; }
 @media (max-width: 34rem) {
   .bars li { grid-template-columns: 1fr 3.75rem; }
   .bars .label { grid-column: 1 / -1; }
+}
+
+/* ---------- "Try a link": type a link, see what the two models say ---------- */
+
+.try-tool { max-width: var(--measure); margin-top: 1.5rem; }
+.try-tool[hidden], .try-result[hidden] { display: none; }
+.try-tool label { display: block; font-weight: 700; margin-bottom: 0.35rem; }
+.try-tool input {
+  display: block;
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--neutral);
+  border-radius: 6px;
+  padding: 0.7rem 0.8rem;
+}
+.try-tool input:focus-visible, .try-tool button:focus-visible { outline: 3px solid var(--main); outline-offset: 2px; }
+
+.try-examples { list-style: none; margin: 0.6rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; font-size: 0.9rem; color: var(--ink-soft); }
+.try-examples li { margin: 0; }
+.try-examples button {
+  font: inherit;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  padding: 0.15rem 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--main);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.try-examples button:hover { text-decoration-color: var(--ink); }
+.try-hint { margin-top: 1.25rem; }
+
+/* the typed link, cut into the same four pieces as the link at the top of the page */
+.anatomy.live { margin-top: 1.75rem; }
+.anatomy.live ol { flex-direction: row; flex-wrap: wrap; gap: 0.9rem 0; }
+.anatomy.live li { min-width: 0; max-width: 100%; }
+.anatomy.live li[hidden] { display: none; }
+.anatomy.live .piece { font-size: clamp(1rem, 2.3vw, 1.3rem); white-space: normal; overflow-wrap: anywhere; align-self: stretch; border-bottom-width: 4px; }
+.anatomy.live .what { width: auto; min-width: 0; white-space: nowrap; padding-top: 0.35rem; }
+
+/* the two answers: one more column for the word "phishing" or "legitimate" */
+.bars.scores li { grid-template-columns: minmax(8rem, 13rem) minmax(4rem, 1fr) 3.75rem 6.25rem; }
+.bars.scores .track { position: relative; border-left: 0; background: var(--wash); }
+.bars.scores .track::after { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: var(--ink); }
+.verdict { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.93rem; white-space: nowrap; }
+.verdict i, .pushes-axis i { width: 0.7rem; height: 0.7rem; border-radius: 2px; background: var(--c); flex: none; }
+
+/* what moved the main model: bars to the left (legitimate) or to the right (phishing) of a middle line */
+.pushes { list-style: none; margin: 0; padding: 0; }
+.pushes li, .pushes-axis { display: grid; grid-template-columns: minmax(8rem, 15rem) 2.75rem minmax(6rem, 1fr); gap: 0.75rem; align-items: center; margin: 0; padding: 0.3rem 0; }
+.pushes .label { font-size: 0.93rem; line-height: 1.3; }
+.pushes .value { font-size: 0.93rem; font-variant-numeric: tabular-nums; text-align: right; color: var(--ink-soft); }
+.pushes .track { position: relative; height: 1rem; }
+.pushes .track::before { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: var(--neutral); }
+.pushes .fill { position: absolute; top: 0; bottom: 0; min-width: 2px; width: calc(var(--v) * 0.5%); background: var(--c); }
+.pushes .up .fill { left: 50%; --c: var(--phish); border-radius: 0 4px 4px 0; }
+.pushes .down .fill { right: 50%; --c: var(--legit); border-radius: 4px 0 0 4px; }
+.pushes-axis { font-size: 0.82rem; color: var(--ink-soft); padding-bottom: 0.1rem; }
+.pushes-axis span { display: flex; align-items: center; gap: 0.4rem; }
+.pushes-axis span:first-child { grid-column: 3; grid-row: 1; justify-self: start; }
+.pushes-axis span:last-child { grid-column: 3; grid-row: 1; justify-self: end; }
+
+.ways td.mono { overflow-wrap: anywhere; font-size: 0.8rem; }
+.ways .verdict { font-size: inherit; min-width: 5.9rem; margin-left: 0.6rem; }
+
+@media (max-width: 34rem) {
+  .bars.scores li { grid-template-columns: 1fr 3.75rem 6.25rem; }
+  .pushes li { grid-template-columns: 1fr 2.75rem; }
+  .pushes .track { grid-column: 1 / -1; }
+  .pushes-axis { grid-template-columns: 1fr; }
+  .pushes-axis span:first-child, .pushes-axis span:last-child { grid-column: 1; }
+  .ways { table-layout: fixed; }
+  .ways th:first-child { width: 42%; }
+  .ways td.n { white-space: normal; }
+  .ways .verdict { min-width: 0; margin-left: 0; }
 }
 
 /* ---------- tables ---------- */
