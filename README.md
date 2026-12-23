@@ -71,6 +71,8 @@ The app opens in the browser. Type a link and it shows the chance that the link 
 
 **Can a model tell a phishing URL from a legitimate one by reading only the text of the URL?**
 
+**For whom:** someone who receives a suspicious link by e-mail or text message and wants to check it before clicking, without opening it.
+
 The model never sees the page behind the URL, its DNS records or its age. It gets one string, such as `https://www.example.com/login`, and predicts `1` (phishing) or `0` (legitimate).
 
 Three follow-up questions shape the notebook:

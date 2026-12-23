@@ -33,7 +33,7 @@ What speaks for it:
 - No URL and no label is missing. Repeated rows are removed: 425 in PhiUSIIL and 19,950 in the second dataset (sections 2 and 11.1). The label flip of PhiUSIIL is checked against the class sizes on the UCI page.
 - Every feature is computed by our own code from the URL text, with tests. Nothing is looked up, so the same features exist when somebody types a new link.
 - The splits are grouped by registered domain: 0 domains are shared between training and test, also after the two datasets are put together (sections 4 and 11.2).
-- The model is also tested on 5,030 links we collected ourselves, and on 9,128 older links of a third dataset that no model learned from.
+- The model is also tested on 5,030 links we collected ourselves, and scored on 9,128 older links of a third dataset that no model learned from. That third dataset was used to choose between candidate models (section 11.3), so its score is not a clean test.
 
 Where it should not be trusted, and what we did about it:
 
@@ -73,7 +73,7 @@ One thing the second dataset fixed, to show next to it: `docs.python.org` got 80
 
 - **False alarms.** On links from everyday use, expect about 1 legitimate link in 13 to be flagged (7.9%). It is much worse for two kinds of legitimate link: those with a newer ending such as `.dev` or `.app` (all 53 that we collected were flagged), and those with a subdomain (37.9% flagged).
 - **Misses.** It misses more than 1 phishing link in 4 on our own URLs (27.8%) and about 4 in 10 on PhiUSIIL's test links (39.1%). A phishing page on an ordinary-looking host name gets a low score.
-- **Older links.** On 9,128 links collected in 2020 it caught only 37.8% of the phishing links (11.7).
+- **Older links.** On 9,128 links collected in 2020 it caught only 37.8% of the phishing links (11.7). These links were used to choose the model, so on older links it has not seen the figure may be lower still.
 - **It is easy to get around.** It reads the host name only. Someone who knows that can put a phishing page on a plain-looking domain.
 - **One weight rests on 41 links.** A host name in punycode (`xn--`) is flagged almost always. All 41 such links in the training data were phishing, so a legitimate website with such a name is flagged too.
 - **The results move from source to source.** It flagged 6.7%, 7.9% and 20.6% of the legitimate links in three test sets. We cannot promise a number for links from somewhere else.

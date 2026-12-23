@@ -6,7 +6,7 @@ One page, following the template of the [final project](https://evisp.github.io/
 |---|---|
 | **Team** | Gone Phishing: Dion, Isela and Klei |
 | **Track** | A, *Ship a model* |
-| **Question** | Can a model tell a phishing URL from a legitimate one by reading only the text of the URL, without opening it? |
+| **Question** | Can a model tell a phishing URL from a legitimate one by reading only the text of the URL, without opening it, so that someone who receives a suspicious link by e-mail or text message can check it before clicking? |
 | **Data** | [PhiUSIIL Phishing URL Dataset](https://archive.ics.uci.edu/dataset/967), UCI Machine Learning Repository. Licence: CC BY 4.0. 235,795 rows. One row is one URL with its label and 54 ready-made columns that we do not use. A set of 5,030 URLs that we collected ourselves from public phishing feeds and well-known websites is used for testing only. Added after the proposal: a second public dataset to learn from ([Phishing URL dataset](https://doi.org/10.17632/3jddhy2f6s.1), Mendeley Data, CC BY 4.0, 149,726 rows) and a third one that is used only to compare models ([Web page phishing detection](https://doi.org/10.17632/c2gw7fy2j4.3), Mendeley Data, CC BY 4.0, 11,430 rows). |
 | **Target** | `label`: is the URL phishing? We use `1` = phishing, `0` = legitimate. The dataset has it the other way round and we flip it once. |
 | **Baseline** | Two simple guesses, scored like every model. Always answer "legitimate": right 57% of the time, catches no phishing, F1 0. One rule, "phishing when the host name has a subdomain": F1 0.71 on the test set. |
