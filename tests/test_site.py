@@ -1,8 +1,9 @@
-"""Tests for the link checker of the website (site/*.js and the two pages). Nothing touches the network.
+"""Tests for the website (site/*.js and the two pages). Nothing touches the network.
 
 The website has its own copy of the feature code and of the input check, written in JavaScript
 (site/features.js). These tests check that it gives the same answers as src/features.py and
 src/model.py, that the data files written by src/export_site.py still belong to the current code,
+that the pages hold every word and every place their two scripts (checker.js and page.js) ask for,
 and that the pages load nothing from anywhere else. The comparison runs the JavaScript with
 Node.js and is skipped on a computer that does not have it.
 
@@ -26,11 +27,12 @@ from src import export_site  # noqa: E402
 from src.features import (  # noqa: E402
     BINARY_FEATURES, FEATURE_NAMES, HOST_FEATURES, LEGACY_TLDS, SUSPICIOUS_WORDS, extract_features, feature_frame, normalise_url,
 )
-from src.model import FEATURE_SETS, MAX_URL_LENGTH, SHIPPED_FEATURES, check_url  # noqa: E402
+from src.model import FEATURE_SETS, MAX_URL_LENGTH, SHIPPED_FEATURES, THRESHOLD, check_url, load_fresh  # noqa: E402
 
 SITE = ROOT / "site"
 PAGES = ["index.html", "index-sq.html"]
-SCRIPTS = ["model.js", "suffixes.js", "features.js", "checker.js"]      # in the order the pages load them
+# In the order the pages load them. page.js comes before checker.js so that it hears the checker's first answer.
+SCRIPTS = ["model.js", "suffixes.js", "features.js", "scores.js", "page.js", "checker.js"]
 
 # Made-up links that cover the branches of the feature code. None of them is a real phishing link.
 URLS = [
@@ -78,8 +80,8 @@ REMARKS = [
 # The kinds of segment that site/features.js cuts a link into.
 SEGMENT_KINDS = {"scheme", "userinfo", "www", "subdomain", "domain", "suffix", "ip", "port", "dots", "rest"}
 
-# Loads the site's scripts the way a page does and prints what the page would compute:
-# for every link the features, the scores and the segments, and for every typed text the verdict of the input check.
+# Loads the site's scripts the way a page does and prints what the page would compute: for every link
+# the features, the scores, the segments and the marks, and for every typed text the verdict of the input check.
 NODE_SCRIPT = """
 const fs = require("fs"), path = require("path"), vm = require("vm");
 globalThis.window = globalThis;
@@ -96,6 +98,7 @@ const links = given.urls.map(url => {
     features: names.map(name => read.features[name]),
     pieces: read.pieces,
     segments: page.segments(url),
+    marks: page.hostMarks(url),
     main: page.score("main", read.features).probability,
     first: page.score("first", read.features).probability,
     all: page.score("all", read.features).probability,
@@ -115,9 +118,23 @@ def page_text(page: str) -> str:
     return (SITE / page).read_text(encoding="utf-8")
 
 
+def words_of(html: str, block: str) -> dict:
+    return json.loads(re.search(rf'(?s)<script type="application/json" id="{block}">(.*?)</script>', html).group(1))
+
+
 def checker_words(html: str) -> dict:
     """The sentences that site/checker.js shows, which each page carries in its own language."""
-    return json.loads(re.search(r'(?s)<script type="application/json" id="checker-text">(.*?)</script>', html).group(1))
+    return words_of(html, "checker-text")
+
+
+def page_words(html: str) -> dict:
+    """The sentences that site/page.js shows."""
+    return words_of(html, "page-text")
+
+
+def asked_for(code: str) -> tuple:
+    """What a script asks its page for by name: the sentences (TEXT.group.key) and the elements ([data-...])."""
+    return re.findall(r"TEXT\.(\w+)(?:\.(\w+))?", code), set(re.findall(r"\[(data-[a-z-]+)\]", code))
 
 
 def shape(value):
@@ -194,6 +211,59 @@ def test_suffix_file_holds_the_rules_of_the_feature_code():
     rules = " ".join(json.loads(line.rstrip(" +")) for line in text.splitlines() if line.startswith('"')).split()
     assert rules == export_site.suffix_rules()
     assert {"com", "co.uk", "*.ck", "!www.ck", "рф", "xn--p1ai"} <= set(rules)
+
+
+def test_score_counts_put_a_score_on_the_step_that_an_alarm_level_starts_at():
+    """The figure with the alarm level says "a level of 50% flags these links". That holds only if a
+    score that lies exactly on a level is counted in the step above it, as the model itself does (>=)."""
+    steps = export_site.SCORE_STEPS
+    assert steps == 50 and THRESHOLD * steps == 25           # the level of the model is the lower end of a step
+    labels = [0, 0, 0, 1, 1, 1, 1, 1]
+    scores = [0.0, 0.0199, 0.5, 0.02, 0.4999, 0.5, 0.98, 1.0]
+    counts = export_site.score_counts(labels, scores)
+    assert len(counts["legitimate"]) == len(counts["phishing"]) == steps
+    assert {step: n for step, n in enumerate(counts["legitimate"]) if n} == {0: 2, 25: 1}
+    assert {step: n for step, n in enumerate(counts["phishing"]) if n} == {1: 1, 24: 1, 25: 1, 49: 2}
+    for level in range(steps):                               # for every level: the steps from it upwards are what it flags
+        flagged = [score >= level / steps for score in scores]
+        assert sum(counts["phishing"][level:]) == sum(hit and label == 1 for hit, label in zip(flagged, labels)), level
+        assert sum(counts["legitimate"][level:]) == sum(hit and label == 0 for hit, label in zip(flagged, labels)), level
+    # The highest level has no step above it, so a score of exactly 1 (kept in the last step) is not counted there.
+    # src/export_site.py refuses to write the file if a collected link scored exactly 1.
+
+
+def site_scores() -> dict:
+    return json.loads(js_value("PHISH_SCORES", (SITE / "scores.js").read_text(encoding="utf-8")))
+
+
+def test_scores_file_agrees_with_the_results_of_the_saved_model():
+    """At the level of the model, the figure has to show the numbers that the notebook and the pages give."""
+    scores = site_scores()
+    steps = export_site.SCORE_STEPS
+    assert scores["step"] == 1 / steps
+    assert len(scores["legitimate"]) == len(scores["phishing"]) == steps
+    assert all(isinstance(n, int) and n >= 0 for n in scores["legitimate"] + scores["phishing"])
+    info_file = ROOT / "model_info.json"
+    if not info_file.exists():
+        pytest.skip("train.py has not been run")
+    saved = json.loads(info_file.read_text(encoding="utf-8"))["fresh"]["main"]
+    level = round(THRESHOLD * steps)
+    assert sum(scores["phishing"][level:]) == saved["TP"] and sum(scores["phishing"][:level]) == saved["FN"]
+    assert sum(scores["legitimate"][level:]) == saved["FP"] and sum(scores["legitimate"][:level]) == saved["TN"]
+    for page in PAGES:              # what the page shows before the script has run is what the script will show
+        html = page_text(page)
+        assert re.search(r"data-caught>([^<]+)<", html).group(1) == f"{saved['TP'] / (saved['TP'] + saved['FN']):.1%}", page
+        assert re.search(r"data-flagged>([^<]+)<", html).group(1) == f"{saved['FP'] / (saved['FP'] + saved['TN']):.1%}", page
+
+
+def test_scores_file_holds_the_collected_links_as_the_model_of_the_page_scores_them(model):
+    fresh = load_fresh()
+    if fresh is None:
+        pytest.skip("data/processed/fresh_urls.csv is not there")
+    proba = export_site.apply_numbers(model["main"], feature_frame(fresh["url"]))
+    counts = export_site.score_counts(fresh["label"], proba)
+    scores = site_scores()
+    assert counts == {"legitimate": scores["legitimate"], "phishing": scores["phishing"]}, "run `python src/export_site.py`"
 
 
 # ----------------------------------------------------------------------------- the feature code in the browser
@@ -292,6 +362,47 @@ def test_the_segments_are_the_parts_that_the_host_features_measure(browser_rows)
     assert checked >= 40
 
 
+def test_the_marks_on_the_host_name_are_what_the_features_counted(browser_rows):
+    """Pointing at a measurement marks letters of the link. That is only honest if the marked letters
+    are the ones the feature counted. Checked for every link that the page accepts."""
+    checked = 0
+    met = set()
+    for url, row in zip(URLS, browser_rows):
+        if not check_url(url)[0]:
+            continue
+        checked += 1
+        features = extract_features(url)
+        marks = row["marks"]
+        host = marks["host"]
+
+        def cut(pair):
+            return host[pair[0]:pair[1]] if pair else ""
+
+        assert marks["length"] == len(host) == features["host_length"], url
+        assert marks["isIp"] == bool(features["host_is_ip"]), url
+        assert len(marks["digits"]) == features["n_digits_host"] and all(host[place].isdigit() for place in marks["digits"]), url
+        assert len(marks["hyphens"]) == features["n_hyphens_host"] and all(host[place] == "-" for place in marks["hyphens"]), url
+        assert len(marks["words"]) == features["n_suspicious_words_host"], url
+        assert all(cut(pair) in SUSPICIOUS_WORDS for pair in marks["words"]), url
+        assert all(first[1] <= second[0] for first, second in zip(marks["words"], marks["words"][1:])), url     # no letter is counted twice
+        assert len(cut(marks["longest"])) == features["longest_host_label"], url
+        assert bool(marks["punycode"]) == bool(features["has_punycode"]) and all(cut(pair) == "xn--" for pair in marks["punycode"]), url
+        assert len(marks["subdomains"]) == features["n_subdomains"], url
+        assert len(cut(marks["domain"])) == features["domain_length"], url
+        assert len(cut(marks["suffix"])) == features["tld_length"], url
+        last = cut(marks["lastLabel"])
+        assert (last in LEGACY_TLDS) == bool(features["tld_is_legacy"]), url
+        assert (len(last) == 2 and last.isalpha()) == bool(features["tld_is_country"]), url
+        if not marks["isIp"]:                               # the parts lie side by side, with a dot between them
+            assert "." not in cut(marks["longest"]) and "." not in last, url
+            pieces = [cut(pair) for pair in marks["subdomains"]] + [cut(marks["domain"]), cut(marks["suffix"])]
+            assert ".".join(piece for piece in pieces if piece) == host, url      # a host can be an ending and nothing else, as in foo.ck
+        met |= {name for name in ("digits", "hyphens", "words", "punycode", "subdomains", "suffix", "lastLabel") if marks[name]}
+        met |= {"ip"} if marks["isIp"] else set()
+    assert checked >= 40
+    assert met == {"digits", "hyphens", "words", "punycode", "subdomains", "suffix", "lastLabel", "ip"}      # every kind of mark was met
+
+
 # ----------------------------------------------------------------------------- the two pages
 
 @pytest.mark.parametrize("page", PAGES)
@@ -305,11 +416,12 @@ def test_pages_load_the_scripts_and_hold_every_text_the_checker_shows(page):
     assert set(words["features"]) == set(SHIPPED_FEATURES)              # a name for every measurement the page can show
     assert set(words["problems"]) == {name for _, name in REMARKS}
     assert SEGMENT_KINDS | {"schemeAdded", "slash", "host"} <= set(words["parts"])
-    for group, key in re.findall(r"TEXT\.(\w+)(?:\.(\w+))?", code):      # every sentence the script asks for by name
+    sentences, hooks = asked_for(code)
+    for group, key in sentences:                                         # every sentence the script asks for by name
         assert group in words, group
         if key:
             assert key in words[group], (group, key)
-    for hook in set(re.findall(r"\[(data-[a-z-]+)\]", code)):            # and every element it looks up
+    for hook in hooks:                                                   # and every element it looks up
         assert f" {hook}" in html, hook
 
     # the blanks that the script fills in
@@ -318,8 +430,39 @@ def test_pages_load_the_scripts_and_hold_every_text_the_checker_shows(page):
     assert "{value}" in words["announce"] and "{verdict}" in words["announce"] and "{host}" in words["ways"]
     assert all(blank in words["before"] for blank in ("{host}", "{before}", "{beforeVerdict}", "{now}", "{nowVerdict}"))
     assert "not read" in words["parts"]["port"] or "nuk lexohet" in words["parts"]["port"]      # the page does not claim that the port is read
-    counted = words["more"] + words["labels"]["subdomain"] + words["labels"]["host"] + words["parts"]["subdomain"] + words["parts"]["host"]
-    assert len(counted) == 10 and all("{n}" in sentence for sentence in counted)
+    counted = (words["more"] + words["labels"]["subdomain"] + words["labels"]["host"] + words["parts"]["subdomain"] + words["parts"]["host"]
+               + words["trail"])
+    assert len(counted) == 12 and all("{n}" in sentence for sentence in counted)
+    assert all(blank in words["lit"] for blank in ("{name}", "{value}", "{push}"))
+    assert all(blank in sentence for sentence in words["trail"] for blank in ("{was}", "{now}"))
+
+
+@pytest.mark.parametrize("page", PAGES)
+def test_pages_hold_every_text_and_every_place_the_page_script_asks_for(page):
+    html = page_text(page)
+    words = page_words(html)
+    sentences, hooks = asked_for((SITE / "page.js").read_text(encoding="utf-8"))
+    assert {group for group, _ in sentences} == set(words)               # every sentence is used, and every one used is there
+    assert len(hooks) >= 12
+    for hook in hooks:
+        assert f" {hook}" in html, hook
+    for name, blanks in {"inline": ("{host}", "{value}", "{short}"), "level": ("{level}", "{caught}", "{flagged}"),
+                         "of": ("{n}", "{all}"), "here": ("{value}",)}.items():
+        assert all(blank in words[name] for blank in blanks), name
+    # The figure with the alarm level is drawn by the script, so the page keeps it out of sight until then.
+    assert re.search(r"<figure\b[^>]*\bdata-levels\b[^>]*\bhidden\b", html)
+    level = re.search(r'<input class="levels-slider" type="range" min="0" max="100" step="(\d+)" value="(\d+)"', html)
+    assert int(level.group(1)) == 100 // export_site.SCORE_STEPS          # one step of the slider is one step of scores.js
+    assert int(level.group(2)) == round(THRESHOLD * 100)                  # and it starts at the level of the model
+
+
+@pytest.mark.parametrize("page", PAGES)
+def test_changes_offered_by_the_pages_are_changes_the_checker_knows(page):
+    """ "Change one thing": every line of the list names a way of rewriting the host name in checker.js."""
+    code = (SITE / "checker.js").read_text(encoding="utf-8")
+    known = re.findall(r"(?m)^    (\w+): function \(parts\)", re.search(r"(?s)var EDITS = \{(.*?)\n  \};", code).group(1))
+    offered = re.findall(r'<button type="button" data-edit="([^"]+)"', page_text(page))
+    assert len(known) == 9 and offered == known
 
 
 def test_both_pages_are_the_same_page_in_two_languages():
@@ -327,8 +470,9 @@ def test_both_pages_are_the_same_page_in_two_languages():
     assert 'lang="en"' in english and 'lang="sq"' in albanian
     assert 'href="index-sq.html"' in english and 'href="index.html"' in albanian         # each one links to the other
     assert shape(checker_words(english)) == shape(checker_words(albanian))
+    assert shape(page_words(english)) == shape(page_words(albanian))
     for same in (r'\bid="([^"]+)"', r'data-url="([^"]+)"', r'<input id="link"[^>]*\bvalue="([^"]+)"', r'style="(--v:[^"]+)"',
-                 r'http-equiv="Content-Security-Policy" content="([^"]+)"'):
+                 r'data-edit="([^"]+)"', r'<script defer src="([^"]+)"', r'http-equiv="Content-Security-Policy" content="([^"]+)"'):
         assert re.findall(same, english) and re.findall(same, english) == re.findall(same, albanian), same
 
 
@@ -384,7 +528,27 @@ def test_stylesheet_loads_only_the_fonts_of_this_folder():
     assert (SITE / "fonts" / "LICENCE.txt").is_file()       # the fonts are passed on together with their licence
 
 
-@pytest.mark.parametrize("script", ["features.js", "checker.js"])
+def test_stylesheet_marks_letters_for_every_measurement_the_checker_can_point_at():
+    """Pointing at a measurement dims the host name and marks what was counted. A measurement without
+    a rule in the stylesheet would dim the host name and mark nothing."""
+    css = (SITE / "style.css").read_text(encoding="utf-8")
+    code = (SITE / "checker.js").read_text(encoding="utf-8")
+    assert set(re.findall(r'\.result\[data-lit="(\w+)"\]', css)) == set(SHIPPED_FEATURES)
+    given = set(re.findall(r'"(m-[a-z]+)"', code))                       # the names checker.js gives to letters
+    assert len(given) == 9 and given == set(re.findall(r"\.(m-[a-z]+)\b", css))
+
+
+def test_the_number_and_its_mark_on_the_scale_move_at_the_same_time():
+    """checker.js counts the number up while style.css slides its mark along the scale. Both hold the two times."""
+    css = (SITE / "style.css").read_text(encoding="utf-8")
+    code = (SITE / "checker.js").read_text(encoding="utf-8")
+    after = re.search(r"var ESTIMATE_AFTER = (\d+);", code).group(1)
+    takes = re.search(r"var ESTIMATE_TAKES = (\d+);", code).group(1)
+    assert f"transition-delay: calc(var(--k) * {after}ms); transition-duration: calc(var(--k) * {takes}ms)" in css
+    assert f"calc(var(--k) * {after}ms) backwards" in css               # the number of a page's first link appears at that moment
+
+
+@pytest.mark.parametrize("script", ["features.js", "checker.js", "page.js"])
 def test_scripts_never_request_or_open_anything(script):
     """The safety rule of the project holds on the website too: a typed link is text only."""
     code = (SITE / script).read_text(encoding="utf-8")

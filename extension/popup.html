@@ -68,25 +68,28 @@
         <figcaption>What the model read, and what it did not</figcaption>
         <div class="drawing-box"><div class="drawing" data-drawing aria-hidden="true"></div></div>
         <ol class="parts" role="list" data-parts></ol>
-        <p class="plate-key"><span class="read">Dark text</span> is what the model reads. <span class="unread">Grey text</span> is what it does not read.</p>
+        <p class="plate-key"><span class="plate-key-rest"><span class="read">Dark text</span> is what the model reads. <span class="unread">Grey text</span> is what it does not read.</span><span class="plate-key-lit" data-lit-note hidden></span></p>
       </figure>
 
       <div class="explain">
         <section class="pushes" aria-labelledby="pushes-title">
           <h2 id="pushes-title">What moved the estimate</h2>
-          <p class="sub">Measurements of the host name, the strongest first.</p>
+          <p class="sub">Measurements of the host name, the strongest first. Choose one to see what it counted in the link.</p>
           <ul class="key">
-            <li class="c-legit"><i></i>Bar to the left: towards legitimate</li>
-            <li class="c-phish"><i></i>Bar to the right: towards phishing</li>
+            <li class="c-legit"><i></i>Left: towards legitimate</li>
+            <li class="c-phish"><i></i>Right: towards phishing</li>
           </ul>
+          <p class="echo" data-echo aria-hidden="true"></p>
           <ol class="push-list" role="list" data-pushes></ol>
           <button type="button" class="text-button" data-more aria-expanded="false"></button>
         </section>
 
         <section class="trust" aria-labelledby="trust-title">
           <h2 id="trust-title">How far to trust it</h2>
-          <p class="band" data-band></p>
-          <p data-tested></p>
+          <div class="trust-notes">
+            <p class="band" data-band></p>
+            <p data-tested></p>
+          </div>
           <p class="caution">This is a course project, not a security tool. A link the model does not flag is not cleared.</p>
         </section>
       </div>
@@ -163,8 +166,10 @@
   "legitimate": "pushes towards legitimate",
   "none": "no push"
  },
+ "lit": "{name}: {value}, {push}",
+ "trail": ["As you gave it, the link scored {was}. After {n} change it scores {now}.", "As you gave it, the link scored {was}. After {n} changes it scores {now}."],
  "ways": "{host}, written four ways",
- "before": "For the link in the checker at the top of the page, {host}: the first model says {before} ({beforeVerdict}), and the model of this page says {now} ({nowVerdict}).",
+ "before": "For the link in the checker, {host}: the first model says {before} ({beforeVerdict}), and the model of this page says {now} ({nowVerdict}).",
  "features": {
   "host_length": "Length of the host name",
   "domain_length": "Length of the registered name",

@@ -2,7 +2,7 @@
 
 Final project for the machine learning course, by Dion, Isela and Klei.
 
-**Project website:** <https://diondauti.github.io/url/site/> (English) and <https://diondauti.github.io/url/site/index-sq.html> (Albanian). It opens with a link checker: type or paste any link, and the page shows the model's estimate, which part of the link the model read, and what moved the estimate. Below the checker the project is explained in plain words.
+**Project website:** <https://diondauti.github.io/url/site/> (English) and <https://diondauti.github.io/url/site/index-sq.html> (Albanian). It opens with a link checker: type or paste any link, and the page shows the model's estimate, which part of the link the model read, what moved the estimate, and what to do next. The link can then be changed one step at a time to watch the estimate follow. Below the checker the project is explained in plain words.
 
 **Browser extension:** the same link checker as a button in Google Chrome, in [extension/](extension/). Press the button and it scores the address of the tab you are on. Right-click a link and it scores the link without opening it. [EXTENSION.md](EXTENSION.md) says how to try it and how to publish it on the Chrome Web Store.
 
@@ -108,7 +108,7 @@ src/features.py                URL parsing and the 35 features computed from the
 src/model.py                   the model pipeline, the data loading and split, and the scores with a range; shared by train.py, app.py and src/export_site.py
 src/collect.py                 daily collection of fresh phishing and legitimate URLs
 src/build_fresh.py             merges the collected files into the fresh test set
-src/export_site.py             writes the three models as plain numbers for the link checker of the website
+src/export_site.py             writes the three models as plain numbers, and how the final model scored our collected links, for the website
 src/build_extension.py         puts the browser extension together from site/ and model_info.json, and packs it for the Chrome Web Store
 tests/                         pytest tests for the modules, the saved model, the app, the website's scripts and the browser extension (no network needed)
 tests/extension_in_chrome.js   checks the browser extension in a real Chrome; run by hand, not by pytest
@@ -133,10 +133,16 @@ The website is an extra next to the app: the same model on a page that needs no 
 
 - the model's estimate of the chance that the link is phishing, on a scale from 0% to 100%, and whether the model would flag it (50% or more);
 - the link drawn with its parts named: dark text is what the model reads (the host name), grey text is what it does not read (the scheme, a `www.`, a port, the path);
-- the measurements that moved the estimate most, and in which direction;
+- the measurements that moved the estimate most, and in which direction. Point at one, or move to it with the Tab key, and the letters it counted are marked in the link; a click keeps the marks;
+- "change one thing": nine ways to rewrite the host name by one step (add a subdomain, a hyphen or the word login, swap a letter for a digit, make the name longer, change the ending to .com, .al or .dev, use an IP address). The page answers for the new link, keeps a dashed line on the scale where the link scored as it was given, and one button brings that link back. The rewritten links are made up on the page and, like every link there, never opened;
+- what to do now: three pieces of advice, which depend on whether the model would flag the link;
 - how often test links with a similar score really were phishing.
 
-Below the checker the page explains how the model works, how good it is next to the one-rule baseline, the shortcut in the first dataset, what the second dataset changed, and where the model goes wrong. Two things in that part follow the link in the checker: a table shows the same host written four ways, scored by our model and by the model that reads the whole link, and a sentence gives the first model's estimate for it next to the final model's.
+The field stays at the top of the window while the page is read, and carries the estimate in short whenever the full answer is out of sight.
+
+Below the checker the page explains how the model works, how good it is next to the one-rule baseline, the shortcut in the first dataset, what the second dataset changed, where the model goes wrong, and what the browser extension is. One figure there can be moved: it shows where the 5,030 links we collected land on the scale, legitimate links above the line and phishing links below it, and dragging the alarm level away from 50% shows what another level would catch and what it would flag by mistake. Three things in that part follow the link in the checker: the figure marks where it scored, a table shows the same host written four ways, scored by our model and by the model that reads the whole link, and a sentence gives the first model's estimate for it next to the final model's.
+
+The page moves only when the reader did something or when the answer changed: a link that arrives whole is "read" once, letter by letter, before the estimate takes its place, and a chart draws itself when it first comes into view. A reader who asked the browser for less motion gets every answer at once. Without JavaScript the checker and the movable figure are left out, and the text and the other charts stay.
 
 The page is plain HTML, CSS and JavaScript, without a framework and without a build step. It follows the safety rule of the project: the typed link is handled as text, it is never opened, and nothing is sent anywhere. The page loads only its own files, fonts included, and a content security policy written into the page forbids every other request. Text that is not a web link is refused by the same rules as in the app (`check_url` in `src/model.py`). The files behind it:
 
@@ -145,15 +151,17 @@ site/index.html      the page in English
 site/index-sq.html   the page in Albanian
 site/privacy.html    what the browser extension reads and keeps: the privacy policy that the Chrome Web Store asks for
 site/privacy-sq.html the same page in Albanian
-site/style.css       the layout and the charts
-site/checker.js      reads the input field and draws the result
+site/style.css       the layout, the charts and the motion; shared with the browser extension
+site/checker.js      reads the input field, draws the result and rewrites the link for "change one thing"; shared with the browser extension
+site/page.js         what the page does around the checker: the short answer in the field, the figure with the alarm level, charts that draw when they come into view
 site/features.js     the feature code of src/features.py and the input check of src/model.py, written again in JavaScript
 site/model.js        the weights of the three logistic regressions and the score bands; written by src/export_site.py
 site/suffixes.js     the public suffix list that tldextract uses; written by src/export_site.py
+site/scores.js       how the final model scored the links we collected, counted in steps of two points; written by src/export_site.py
 site/fonts/          Ubuntu Sans and Ubuntu Sans Mono, cut down to the characters the page needs, with LICENCE.txt
 ```
 
-`src/export_site.py` fits the three models again with the code that `train.py` uses and prints their scores on every test set, which match sections 8.5, 9, 10 and 11.7 (for example, on the PhiUSIIL test set, 2,600 phishing URLs caught and 382 false alarms for the final model, and 2,879 and 451 for the first model). `tests/test_site.py` checks that the JavaScript gives the same features, the same probabilities and the same answer to "is this a link?" as the Python code, that the parts the page draws are the parts the features measure, and that the pages load nothing from another site; the comparison needs Node.js and is skipped without it. `tests/test_model.py` checks that the weights in `site/model.js` are the weights of the three saved models, so the website and the app give the same score for the same link. We also compared the two on every URL of the three datasets and of our collected files (380,623 different strings): the features, the probabilities of the three models and the answer of the input check were the same for all of them. Run `.venv/bin/python src/export_site.py` again after a notebook run that changes the selected model. `site/suffixes.js` holds the [Public Suffix List](https://publicsuffix.org), which is under the Mozilla Public License 2.0. The fonts in `site/fonts/` are changed copies of Ubuntu Sans and Ubuntu Sans Mono, under the Ubuntu Font Licence 1.0; `site/fonts/LICENCE.txt` says what was changed.
+`src/export_site.py` fits the three models again with the code that `train.py` uses and prints their scores on every test set, which match sections 8.5, 9, 10 and 11.7 (for example, on the PhiUSIIL test set, 2,600 phishing URLs caught and 382 false alarms for the final model, and 2,879 and 451 for the first model). `tests/test_site.py` checks that the JavaScript gives the same features, the same probabilities and the same answer to "is this a link?" as the Python code, that the parts the page draws are the parts the features measure, that the letters it marks for a measurement are the ones the feature counted, that the figure with the alarm level holds the scores of the saved model, and that the pages load nothing from another site; the comparison needs Node.js and is skipped without it. `tests/test_model.py` checks that the weights in `site/model.js` are the weights of the three saved models, so the website and the app give the same score for the same link. We also compared the two on every URL of the three datasets and of our collected files (380,623 different strings): the features, the probabilities of the three models and the answer of the input check were the same for all of them. Run `.venv/bin/python src/export_site.py` again after a notebook run that changes the selected model. `site/suffixes.js` holds the [Public Suffix List](https://publicsuffix.org), which is under the Mozilla Public License 2.0. The fonts in `site/fonts/` are changed copies of Ubuntu Sans and Ubuntu Sans Mono, under the Ubuntu Font Licence 1.0; `site/fonts/LICENCE.txt` says what was changed.
 
 **The browser extension** is that same checker as a Chrome extension. It has no model and no feature code of its own: `src/build_extension.py` copies `model.js`, `suffixes.js`, `features.js`, `checker.js` and the stylesheet from `site/`, writes the two scores that the popup quotes from `model_info.json`, and packs `extension/` into one zip file in `webstore/`. Only the part around the checker is new. The popup fills the field with the address of the tab when its button is pressed, and a right-click item hands a link over as text. The extension asks Chrome for two permissions, `activeTab` and `contextMenus`, and neither makes Chrome show a warning at installation. It follows the safety rule of the project: it makes no network request, the policy in its manifest forbids its pages every connection, and it keeps nothing but the language that was chosen. `tests/test_extension.py` checks this without a browser, and `tests/extension_in_chrome.js` checks it in a real Chrome. The extension is not in the Chrome Web Store yet: publishing needs a developer account, and [EXTENSION.md](EXTENSION.md) lists the steps. After the model is trained again, run `python src/export_site.py` and then `python src/build_extension.py`.
 

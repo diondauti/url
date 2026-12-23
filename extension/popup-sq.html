@@ -68,25 +68,28 @@
         <figcaption>Çfarë lexoi modeli, dhe çfarë nuk lexoi</figcaption>
         <div class="drawing-box"><div class="drawing" data-drawing aria-hidden="true"></div></div>
         <ol class="parts" role="list" data-parts></ol>
-        <p class="plate-key"><span class="read">Teksti i errët</span> është ajo që lexon modeli. <span class="unread">Teksti gri</span> është ajo që nuk e lexon.</p>
+        <p class="plate-key"><span class="plate-key-rest"><span class="read">Teksti i errët</span> është ajo që lexon modeli. <span class="unread">Teksti gri</span> është ajo që nuk e lexon.</span><span class="plate-key-lit" data-lit-note hidden></span></p>
       </figure>
 
       <div class="explain">
         <section class="pushes" aria-labelledby="pushes-title">
           <h2 id="pushes-title">Çfarë e lëvizi vlerësimin</h2>
-          <p class="sub">Matjet e emrit të hostit, më e forta e para.</p>
+          <p class="sub">Matjet e emrit të hostit, më e forta e para. Zgjidhni njërën për të parë çfarë numëroi te URL-ja.</p>
           <ul class="key">
-            <li class="c-legit"><i></i>Shiriti majtas: drejt legjitimes</li>
-            <li class="c-phish"><i></i>Shiriti djathtas: drejt phishing-ut</li>
+            <li class="c-legit"><i></i>Majtas: drejt legjitimes</li>
+            <li class="c-phish"><i></i>Djathtas: drejt phishing-ut</li>
           </ul>
+          <p class="echo" data-echo aria-hidden="true"></p>
           <ol class="push-list" role="list" data-pushes></ol>
           <button type="button" class="text-button" data-more aria-expanded="false"></button>
         </section>
 
         <section class="trust" aria-labelledby="trust-title">
           <h2 id="trust-title">Sa t&rsquo;i besohet</h2>
-          <p class="band" data-band></p>
-          <p data-tested></p>
+          <div class="trust-notes">
+            <p class="band" data-band></p>
+            <p data-tested></p>
+          </div>
           <p class="caution">Ky është projekt lënde, jo mjet sigurie. Një URL që modeli nuk e shënon nuk do të thotë se është e sigurt.</p>
         </section>
       </div>
@@ -163,8 +166,10 @@
   "legitimate": "shtyn drejt legjitimes",
   "none": "nuk shtyn"
  },
+ "lit": "{name}: {value}, {push}",
+ "trail": ["Siç e dhatë, URL-ja mori {was}. Pas {n} ndryshimi merr {now}.", "Siç e dhatë, URL-ja mori {was}. Pas {n} ndryshimesh merr {now}."],
  "ways": "{host}, i shkruar në katër mënyra",
- "before": "Për URL-në e kontrolluesit në krye të faqes, {host}: modeli i parë thotë {before} ({beforeVerdict}), dhe modeli i kësaj faqeje thotë {now} ({nowVerdict}).",
+ "before": "Për URL-në e kontrolluesit, {host}: modeli i parë thotë {before} ({beforeVerdict}), dhe modeli i kësaj faqeje thotë {now} ({nowVerdict}).",
  "features": {
   "host_length": "Gjatësia e emrit të hostit",
   "domain_length": "Gjatësia e emrit të regjistruar",

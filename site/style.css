@@ -1,16 +1,24 @@
-/* Gone Phishing: the project website. One stylesheet for both languages.
-   Plain CSS: no framework, no build step, and no file from another website.
+/* Gone Phishing: the project website. One stylesheet for both languages, shared with the browser
+   extension. Plain CSS: no framework, no build step, and no file from another website.
 
-   One type family in two cuts: Ubuntu Sans for text, Ubuntu Sans Mono for links.
+   Type. One family in three cuts: Ubuntu Sans for text, its narrow bold cut for the large lines,
+   and Ubuntu Sans Mono for links. Whatever is set in the mono cut is a link, or a piece of one.
+
    Colour is kept for data. The four data colours are the ones the notebook uses in every chart:
    blue for legitimate links, orange for phishing links, violet for our model, green for the model
    that reads the whole link. The first version of our model is drawn in the same violet as an
-   outline. Everything else is ink, pencil grey or paper. */
+   outline. Everything else is ink, pencil grey or paper.
+
+   Motion. Nothing moves unless the reader did something or the answer changed, with one exception:
+   the first link of a page is read out as a short sequence (see "the reading"). Every motion shows
+   a quantity changing: a place on the scale, the length of a bar, the letters being read. A reader
+   who asked the system for less motion gets every answer at once. */
 
 @font-face {
   font-family: "Ubuntu Sans derivative Web Subset";
   src: url("fonts/ubuntu-sans-web-subset.woff") format("woff");
-  font-weight: 300 700;
+  font-weight: 300 800;
+  font-stretch: 75% 100%;
   font-style: normal;
   font-display: swap;
 }
@@ -32,7 +40,6 @@
   --pencil: #6b7482;        /* what the model does not read: 4.7 to 1 on paper */
   --pencil-line: #8d96a4;   /* axes and ticks */
   --rule: #dfe3ea;
-  --grid: #eef1f5;
   --wash: #f4f6f9;
 
   --legit: #257de0;         /* legitimate links */
@@ -41,18 +48,28 @@
   --all: #00b894;           /* the model that reads the whole link */
   --base: #8d96a4;          /* the one-rule baseline */
 
+  /* The same two colours, thinned with paper: the two halves of the scale, the pen that marks
+     letters, and the bars of links that an alarm level does not flag. Ink on all of them. */
+  --legit-wash: #e8f1fc;
+  --phish-wash: #feeee5;
+  --legit-pen: #bcd8f6;
+  --phish-pen: #fbcdb4;
+  --legit-pale: #9dc4f1;
+  --phish-pale: #fac0a2;
+
   --sans: "Ubuntu Sans derivative Web Subset", "Ubuntu Sans", Ubuntu, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: "Ubuntu Sans Mono derivative Web Subset", "Ubuntu Sans Mono", "Ubuntu Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
   --gutter: clamp(1.25rem, 5vw, 3rem);
   --measure: 37.5rem;        /* about 70 characters of text to a line */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --bar: 4.75rem;            /* the height of the field that stays at the top of the window */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 1.5rem; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--bar) + 1rem); }
 
 body {
   margin: 0;
@@ -75,6 +92,7 @@ a:hover { text-decoration-thickness: 2px; }
 
 code, pre { font-family: var(--mono); font-size: 0.94em; font-variant-ligatures: none; }
 strong { font-weight: 600; }
+button { font: inherit; color: inherit; }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
@@ -89,11 +107,16 @@ strong { font-weight: 600; }
 
 .frame { max-width: 70rem; margin-inline: auto; padding-inline: var(--gutter); }
 
+/* The large lines of the page: the narrow bold cut. */
+h1, .part-body h2, .scale-value, .levels-read dd span {
+  font-family: var(--sans); font-stretch: 75%; font-weight: 750; letter-spacing: -0.005em;
+}
+
 /* ---------- the line at the top ---------- */
 
 .top .frame {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.75rem;
-  padding-block: 0.75rem; font-size: 0.9375rem;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.5rem;
+  padding-block: 0.5rem; font-size: 0.9375rem;
 }
 .wordmark { margin-right: auto; padding-block: 0.625rem; font-weight: 600; text-decoration: none; }
 .wordmark::before {
@@ -101,98 +124,146 @@ strong { font-weight: 600; }
   border-inline: 2px solid currentColor;
   background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
 }
-.top nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.top nav { display: flex; flex-wrap: wrap; gap: 0 1.375rem; }
 .top nav a, .language { padding-block: 0.625rem; color: var(--graphite); text-decoration: none; }
 .top nav a:hover, .language:hover, .wordmark:hover { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; }
 
-@media (max-width: 47.5em) {
+@media (max-width: 62em) {
   .top nav { order: 3; width: 100%; margin-top: -0.25rem; }
 }
 @media (max-width: 35em) {
   .top nav { display: none; }       /* on a phone the sections simply follow each other */
 }
 
-/* ---------- the checker ---------- */
+/* ---------- the question, and the field that stays with the reader ---------- */
 
-.check { padding-block: clamp(2rem, 6vw, 4.25rem) clamp(3.5rem, 8vw, 6rem); }
+.intro { padding-top: clamp(0.75rem, 3.5vh, 2.25rem); }
 
-h1 { font-weight: 300; font-size: clamp(2.75rem, 1.4rem + 6vw, 4.75rem); line-height: 1.02; letter-spacing: -0.025em; }
+h1 { font-size: clamp(2.75rem, min(9.4vw, 10vh), 6.5rem); line-height: 0.96; }
 
-.lede { max-width: 34em; margin-top: 1.25rem; font-size: clamp(1.125rem, 0.95rem + 0.8vw, 1.3125rem); line-height: 1.5; }
+.lede { max-width: 45em; margin-top: clamp(0.75rem, 2vh, 1.125rem); font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.1875rem); line-height: 1.5; }
 
 .notice { max-width: 34em; margin-top: 1.5rem; padding: 1rem 1.25rem; background: var(--wash); }
 
-.ask { margin-top: clamp(1.75rem, 4vw, 2.75rem); }
-.ask label { display: block; width: fit-content; margin-bottom: 0.5rem; font-size: 0.9375rem; color: var(--graphite); }
+/* The name of the field, and next to it what happens to the text that is typed into it. */
+.ask-label {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem;
+  margin-top: clamp(0.875rem, 2.5vh, 1.5rem); font-size: 0.9375rem; color: var(--graphite);
+}
+.ask-label label { color: var(--ink); font-weight: 600; }
+.ask label[for="link"] { display: block; width: fit-content; margin-bottom: 0.5rem; font-size: 0.9375rem; color: var(--graphite); }
+
+/* On the website the field is a child of <main> and stays at the top of the window all the way
+   down the page: every section can send a link to it, and its answer is never out of sight. */
+main > .ask { position: sticky; top: 0; z-index: 5; padding-block: 0.625rem; background: var(--paper); }
+main > .ask.stuck { box-shadow: 0 1px 0 var(--rule); }
 
 .field { position: relative; }
 .field input {
-  display: block; width: 100%;
-  height: clamp(3.5rem, 2.9rem + 2.4vw, 4.5rem);
-  padding: 0 5.75rem 0 clamp(1rem, 2vw, 1.375rem);
-  border: 1.5px solid var(--ink); border-radius: 10px;
+  display: block; width: 100%; height: 3.5rem;
+  padding: 0 5.75rem 0 1.375rem;
+  border: 2px solid var(--ink); border-radius: 1.75rem;
   background: var(--paper); color: var(--ink);
-  font: 400 clamp(1.0625rem, 0.8rem + 1.2vw, 1.625rem)/1.2 var(--mono);
+  font: 400 clamp(1.0625rem, 0.9rem + 0.7vw, 1.3125rem)/1.2 var(--mono);
   font-variant-ligatures: none;
   text-overflow: ellipsis;
 }
+.field input:focus-visible { outline-offset: 2px; }
 .clear {
   position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%);
-  min-height: 2.75rem; padding: 0 0.875rem; border: 0; border-radius: 6px;
-  background: none; color: var(--graphite); font: inherit; font-size: 0.9375rem; cursor: pointer;
+  min-height: 2.5rem; padding: 0 0.875rem; border: 0; border-radius: 1.25rem;
+  background: none; color: var(--graphite); font-size: 0.9375rem; cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 .clear:hover { background: var(--wash); color: var(--ink); }
 
-.problem { min-height: 1.5em; margin-top: 0.5rem; font-size: 0.9375rem; line-height: 1.5; }
+/* The answer in short, inside the field, once the full answer has scrolled away. page.js fills it. */
+.chip {
+  position: absolute; right: 5.5rem; top: 50%; transform: translateY(-50%);
+  display: flex; align-items: center; gap: 0.5rem;
+  height: 2.5rem; padding: 0 0.875rem 0 0.75rem; border: 0; border-radius: 1.25rem;
+  background: var(--legit-wash); font-size: 0.9375rem; white-space: nowrap; cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+.chip.flag { background: var(--phish-wash); }
+.chip::before { content: ""; flex: none; width: 0.625rem; height: 0.625rem; border: 2px solid var(--legit); border-radius: 50%; }
+.chip.flag::before { border: 0; border-radius: 0; background: var(--phish); }
+.chip-value { font-weight: 600; font-variant-numeric: tabular-nums; }
+.chip-words { color: var(--graphite); }
+.field:has(.chip:not([hidden])) input { padding-right: 17.5rem; }
+@media (max-width: 47.5em) {
+  .chip-words { display: none; }
+  .field:has(.chip:not([hidden])) input { padding-right: 11.5rem; }
+}
+
+/* ---------- the checker ---------- */
+
+.check { padding-block: 0 clamp(3.5rem, 8vw, 6rem); overflow-x: clip; }
+@supports not (overflow: clip) { .check { overflow-x: hidden; } }
+
+/* A remark about what was typed ("this is not a link") stands under the field, and stays with it. */
+.problem { font-size: 0.9375rem; line-height: 1.5; }
+.problem:not(:empty) { margin-top: 0.375rem; }
 
 .examples {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.375rem;
   padding: 0; list-style: none; font-size: 0.9375rem; color: var(--graphite);
 }
-.examples button, .text-button {
-  appearance: none; padding: 0.5rem 0; border: 0; background: none; color: var(--ink);
-  font: inherit; text-align: left; cursor: pointer;
+.examples button, .text-button, .lab-edits button {
+  appearance: none; padding: 0.375rem 0; border: 0; background: none; color: var(--ink);
+  text-align: left; cursor: pointer;
   text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em;
   text-decoration-color: var(--pencil-line);
   transition: text-decoration-color 0.15s ease;
 }
-.examples button:hover, .text-button:hover { text-decoration-color: currentColor; }
+.examples button:hover, .text-button:hover, .lab-edits button:hover { text-decoration-color: currentColor; }
 
-.result { margin-top: clamp(1.75rem, 4vw, 2.75rem); transition: opacity 0.18s ease; }
+.result { transition: opacity 0.18s ease; }
 .result.stale { opacity: 0.36; }
 
-.estimate h2, .pushes h2, .trust h2 { font-size: 1rem; font-weight: 600; line-height: 1.4; }
+.estimate { margin-top: clamp(1rem, 3vh, 1.75rem); }
+.estimate h2, .pushes h2, .todo h2, .trust h2, .lab h2 { font-size: 1rem; font-weight: 600; line-height: 1.4; }
 .estimate h2 span { font-weight: 400; color: var(--graphite); }
 
-/* The ruler. --p is the estimate, from 0 to 100; checker.js sets it. The number and its mark slide
-   along the scale: 1cqi is one hundredth of the scale's width. */
-.scale { --p: 50; container-type: inline-size; margin-top: 0.75rem; }
+/* The scale. --p is the estimate, from 0 to 100; checker.js sets it. The number and its mark slide
+   along the scale: 1cqi is one hundredth of the scale's width. Left of the middle the scale is the
+   blue of legitimate links, right of it the orange of phishing links, out to the edges of the
+   window. The solid bar runs from the middle to the estimate: the further from 50%, the longer. */
+.scale { --p: 50; --g: 50; container-type: inline-size; margin-top: 0.5rem; }
 .scale-value {
   width: max-content;
-  font-weight: 300; font-size: clamp(3.75rem, 2rem + 8vw, 6.5rem); line-height: 1;
-  letter-spacing: -0.035em; font-variant-numeric: tabular-nums;
+  font-size: clamp(3.5rem, min(2rem + 6vw, 11vh), 5.5rem); line-height: 0.92;
+  font-variant-numeric: tabular-nums;
   transform: translateX(calc(var(--p) * 1cqi - var(--p) * 1%));
   transition: transform 0.28s var(--ease);
 }
-.scale-axis { position: relative; height: 1.125rem; margin-top: 1rem; }
-.scale-fill { position: absolute; top: 0; width: 50%; height: 0.625rem; transition: transform 0.28s var(--ease); }
+.scale-axis { position: relative; height: 2.25rem; margin-top: 0.5rem; }
+.scale-axis::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -100vmax; right: -100vmax;
+  background: linear-gradient(90deg, var(--legit-wash) 50%, var(--phish-wash) 50%);
+}
+.scale-fill { position: absolute; top: 0; bottom: 0; width: 50%; transition: transform 0.28s var(--ease); }
 .scale-fill.to-legit { right: 50%; background: var(--legit); transform-origin: right center; transform: scaleX(calc(max(0, 50 - var(--p)) / 50)); }
 .scale-fill.to-phish { left: 50%; background: var(--phish); transform-origin: left center; transform: scaleX(calc(max(0, var(--p) - 50) / 50)); }
-.ticks { position: absolute; inset: 0.625rem 0 0; display: flex; justify-content: space-between; border-top: 1px solid var(--pencil-line); }
+.ticks { position: absolute; left: 0; right: 0; top: 100%; height: 0.4375rem; display: flex; justify-content: space-between; border-top: 1px solid var(--pencil-line); }
 .ticks i { width: 1px; background: var(--pencil-line); }
-.scale-half { position: absolute; left: 50%; top: -0.375rem; bottom: 0; width: 1.5px; margin-left: -0.75px; background: var(--ink); }
+.scale-half { position: absolute; left: 50%; top: -0.4375rem; bottom: -0.4375rem; width: 2px; margin-left: -1px; background: var(--ink); }
 .scale-mark {
-  position: absolute; left: 0; top: -0.75rem; width: 2px; height: 1.375rem; margin-left: -1px; background: var(--ink);
+  position: absolute; left: 0; top: -0.625rem; bottom: 0; width: 4px; margin-left: -2px; background: var(--ink);
   transform: translateX(calc(var(--p) * 1cqi));
   transition: transform 0.28s var(--ease);
 }
+/* Where the reader's own link scored, while they change things in it. */
+.scale-ghost {
+  position: absolute; left: 0; top: -0.3125rem; bottom: 0; width: 0; margin-left: -1px; border-left: 2px dashed var(--ink);
+  transform: translateX(calc(var(--g) * 1cqi));
+}
 .scale-ends {
-  display: grid; grid-template-columns: 1fr auto 1fr; margin-top: 0.375rem; padding: 0; list-style: none;
+  display: grid; grid-template-columns: 1fr auto 1fr; margin-top: 0.625rem; padding: 0; list-style: none;
   font-size: 0.875rem; color: var(--graphite);
 }
 .scale-ends li:last-child { text-align: right; }
-.scale-ends i, .key i { display: inline-block; width: 0.625rem; height: 0.625rem; margin-right: 0.45rem; }
+.scale-ends i, .key i, .levels-read i { display: inline-block; width: 0.625rem; height: 0.625rem; margin-right: 0.45rem; }
 .scale-ends li:last-child i { margin: 0 0 0 0.45rem; }
 
 /* swatches: the colour sits in a small square next to the words, never in the words */
@@ -201,37 +272,37 @@ h1 { font-weight: 300; font-size: clamp(2.75rem, 1.4rem + 6vw, 4.75rem); line-he
 .c-main i { background: var(--main); }
 .c-all i { background: var(--all); }
 
+/* The verdict, and after it on the same line, where there is room, the rule it follows. */
 .verdict {
-  display: flex; align-items: baseline; gap: 0.625rem; margin-top: 1.5rem;
+  display: inline-flex; align-items: baseline; gap: 0.625rem; margin: clamp(0.75rem, 2vh, 1.25rem) 1rem 0 0;
   font-weight: 600; font-size: clamp(1.125rem, 1rem + 0.6vw, 1.375rem); line-height: 1.35;
 }
 .verdict i, .tag i { flex: none; display: inline-block; width: 0.6875rem; height: 0.6875rem; }
 .flag i { background: var(--phish); }
 .pass i { border: 2px solid var(--legit); border-radius: 50%; }
-.rule-note { margin-top: 0.25rem; font-size: 0.9375rem; color: var(--graphite); }
+.rule-note { display: inline-block; font-size: 0.9375rem; color: var(--graphite); }
 
 /* ---------- the drawing of the link ---------- */
 
-.plate {
-  margin-top: clamp(2rem, 5vw, 3rem);
-  padding: clamp(1rem, 2.4vw, 1.5rem) clamp(1rem, 3vw, 2rem) clamp(1rem, 2.4vw, 1.5rem);
-  border: 1px solid var(--rule);
-  background-color: var(--paper);
-  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 1.5rem 1.5rem;
-  background-position: -1px -1px;
-}
-.plate figcaption { font-size: 0.9375rem; color: var(--graphite); }
-.plate-key { margin-top: 1.25rem; font-size: 0.875rem; color: var(--graphite); }
-.plate-key .read { color: var(--ink); font-weight: 600; }
+.plate { margin-top: clamp(1.25rem, 3.5vh, 2.25rem); }
+.plate figcaption { font-size: 1rem; font-weight: 600; line-height: 1.4; }
+.plate-key { min-height: 1.6em; margin-top: 0.875rem; font-size: 0.875rem; color: var(--graphite); }
+.plate-key .read, .plate-key-lit { color: var(--ink); font-weight: 600; }
 .plate-key .unread { color: var(--pencil); }
+.result[data-lit] .plate-key-rest { display: none; }
 
-/* The link on one line, as large as the plate allows. A character of the mono font is 0.56em wide,
+/* The link on one line, as large as the page allows. A character of the mono font is 0.56em wide,
    so --n characters fit when the size is the width divided by (n x 0.56). checker.js sets --n, and
    reads --min and --advance to know when the link is too long to draw on one line. */
-.drawing-box { container-type: inline-size; margin-top: 1rem; }
+/* The box is as tall as the largest drawing, with room for a second row of labels, so that what lies
+   under it does not move when the link changes. A smaller drawing sits in the middle of the box. */
+.drawing-box {
+  --min: 17px; --max: 4.5rem; --advance: 0.56; --dim: 2.125rem; --label: 0.84375rem;
+  container-type: inline-size; display: flex; align-items: center; margin-top: 0.375rem;
+  min-height: calc(var(--dim) + var(--max) * 1.2 + 1.125rem + var(--label) * 2.9);
+}
 .drawing {
-  --min: 17px; --max: 52px; --advance: 0.56; --dim: 2.25rem; --label: 0.84375rem; --rows: 0;
+  --rows: 0;
   display: flex; align-items: flex-start;
   padding-bottom: calc(var(--rows) * var(--label) * 1.6);
   font: 400 clamp(var(--min), calc(99.6cqi / (var(--n, 30) * var(--advance))), var(--max))/1.2 var(--mono);
@@ -243,6 +314,7 @@ h1 { font-weight: 300; font-size: clamp(2.75rem, 1.4rem + 6vw, 4.75rem); line-he
 @supports not (width: 1cqi) {
   .scale-value { position: relative; left: calc(var(--p) * 1%); transform: translateX(calc(var(--p) * -1%)); transition: none; }
   .scale-mark { left: calc(var(--p) * 1%); transform: none; transition: none; }
+  .scale-ghost { left: calc(var(--g) * 1%); transform: none; }
 }
 /* A label hangs under its part without taking part in its width, so a short part with a long label
    ("m." with "1 subdomain") does not push the letters of the link apart. checker.js moves labels
@@ -251,7 +323,7 @@ h1 { font-weight: 300; font-size: clamp(2.75rem, 1.4rem + 6vw, 4.75rem); line-he
 .seg-text { white-space: pre; }
 .seg.read .seg-text { font-weight: 500; }
 .seg.unread .seg-text { color: var(--pencil); }
-.seg-bracket { height: 0.4375rem; margin: 0.5rem 3px 0; border: solid var(--ink); border-width: 0 1px 1px; }
+.seg-bracket { height: 0.4375rem; margin: 0.375rem 3px 0; border: solid var(--ink); border-width: 0 1.5px 1.5px; transform-origin: left center; }
 .seg.unread .seg-bracket { border-color: transparent; }
 .seg-label {
   position: absolute; left: 50%; bottom: 0;
@@ -269,11 +341,11 @@ h1 { font-weight: 300; font-size: clamp(2.75rem, 1.4rem + 6vw, 4.75rem); line-he
 .host-parts { display: flex; }
 .host-dim { position: relative; height: var(--dim); }
 .host-dim::after {
-  content: ""; position: absolute; left: 3px; right: 3px; bottom: 0.375rem; height: 0.4375rem;
-  border: solid var(--ink); border-width: 1.5px 1.5px 0;
+  content: ""; position: absolute; left: 3px; right: 3px; bottom: 0.3125rem; height: 0.4375rem;
+  border: solid var(--ink); border-width: 1.5px 1.5px 0; transform-origin: left center;
 }
 .host-dim-label {
-  position: absolute; left: 50%; bottom: 1.0625rem;
+  position: absolute; left: 50%; bottom: 0.9375rem;
   font: 600 var(--label)/1.2 var(--sans); white-space: nowrap;
   transform: translateX(calc(-50% + var(--shift, 0px)));
 }
@@ -284,8 +356,8 @@ h1 { font-weight: 300; font-size: clamp(2.75rem, 1.4rem + 6vw, 4.75rem); line-he
 .plate:not(.stacked) .parts {
   position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
-.plate.stacked .drawing-box { height: 0; overflow: hidden; visibility: hidden; margin: 0; }
-.plate.stacked .parts { margin-top: 0.875rem; }
+.plate.stacked .drawing-box { height: 0; min-height: 0; overflow: hidden; visibility: hidden; margin: 0; }
+.plate.stacked .parts { margin-top: 0.75rem; }
 .parts li {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem;
   padding: 0.25rem 0 0.25rem 0.875rem; border-left: 2px solid transparent;
@@ -296,43 +368,138 @@ h1 { font-weight: 300; font-size: clamp(2.75rem, 1.4rem + 6vw, 4.75rem); line-he
 .parts li.in-host, .parts li.host-sum { border-left-color: var(--ink); }
 .parts li.host-sum { padding-block: 0.125rem 0.25rem; margin-bottom: 0.25rem; font-size: 0.875rem; font-weight: 600; }
 
-/* ---------- why, and how far to trust it ---------- */
+/* What a measurement counted, marked on the letters. checker.js names the measurement in data-lit
+   and which way it pushed in data-lit-dir, and gives every letter of the host name a class for
+   each thing that was counted there. The pen has the colour of the side the measurement pushed to. */
+.ch { transition: background-color 0.12s ease, color 0.12s ease; }
+.result { --pen: var(--rule); }
+.result[data-lit-dir="up"] { --pen: var(--phish-pen); }
+.result[data-lit-dir="down"] { --pen: var(--legit-pen); }
+.result[data-lit] .in-host { color: var(--graphite); }
+.result[data-lit="host_length"] .in-host,
+.result[data-lit="host_entropy"] .in-host,
+.result[data-lit="host_is_ip"] .in-host,
+.result[data-lit="domain_length"] .m-name,
+.result[data-lit="tld_length"] .m-ending,
+.result[data-lit="n_subdomains"] .m-sub,
+.result[data-lit="longest_host_label"] .m-long,
+.result[data-lit="n_hyphens_host"] .m-hyphen,
+.result[data-lit="n_digits_host"] .m-digit,
+.result[data-lit="digit_ratio_host"] .m-digit,
+.result[data-lit="n_suspicious_words_host"] .m-word,
+.result[data-lit="has_punycode"] .m-puny,
+.result[data-lit="tld_is_legacy"] .m-last,
+.result[data-lit="tld_is_country"] .m-last { color: var(--ink); background-color: var(--pen); }
 
+/* The host name once more, next to the measurements. */
+.echo { margin-top: 0.75rem; font: 500 1.0625rem/1.5 var(--mono); font-variant-ligatures: none; overflow-wrap: anywhere; }
+
+/* ---------- why, what if, and what to do ---------- */
+
+/* Three columns right under the drawing: what moved the estimate, the changes that can be tried on
+   the link, and what to do now. The changes stand next to the measurements, so a change and what it
+   did can be seen together, and the lines to press never move when the list beside them does. */
 .explain {
-  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 2.5rem clamp(2rem, 6vw, 5rem); margin-top: clamp(2rem, 5vw, 3rem);
+  display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.85fr) minmax(0, 1.05fr); align-items: start;
+  gap: 2.5rem clamp(1.75rem, 4vw, 3.5rem); margin-top: clamp(1.25rem, 3vh, 2rem);
 }
 .sub { margin-top: 0.25rem; font-size: 0.9375rem; color: var(--graphite); }
 .key { display: flex; flex-wrap: wrap; gap: 0.125rem 1.5rem; margin-top: 0.5rem; padding: 0; list-style: none; font-size: 0.875rem; color: var(--graphite); }
 
-.push-list { margin-top: 0.875rem; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.push-list { margin-top: 0.625rem; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
 .push-list li {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(6rem, 38%); align-items: center; column-gap: 1rem;
-  padding: 0.5rem 0; border-bottom: 1px solid var(--rule); font-size: 0.9375rem; line-height: 1.4;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(5rem, 34%); align-items: center; column-gap: 0.875rem;
+  border-bottom: 1px solid var(--rule); font-size: 0.9375rem; line-height: 1.4;
+  cursor: pointer; transition: background-color 0.12s ease, box-shadow 0.12s ease;
 }
-.push-value { color: var(--graphite); text-align: right; font-variant-numeric: tabular-nums; }
+.push-list li.lit { background: var(--wash); box-shadow: -0.5rem 0 0 var(--wash), 0.5rem 0 0 var(--wash); }
+.push-name {
+  appearance: none; min-height: 2.5rem; padding: 0.375rem 0; border: 0; background: none; text-align: left; cursor: pointer;
+}
+.push-name[aria-pressed="true"] { font-weight: 600; }
+.push-name[aria-pressed="true"]::after {            /* the mark of a measurement that a click holds */
+  content: ""; display: inline-block; width: 0.4375rem; height: 0.4375rem; margin-left: 0.5rem; background: var(--ink); vertical-align: 0.1em;
+}
+.push-value { color: var(--graphite); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.push-was { margin-right: 0.4375rem; color: var(--pencil); }
+.changed .push-now { color: var(--ink); font-weight: 600; }
 .push-track { position: relative; height: 0.75rem; }
 .push-track::before { content: ""; position: absolute; left: 50%; top: -0.3125rem; bottom: -0.3125rem; width: 1px; margin-left: -0.5px; background: var(--pencil-line); }
-.push-fill { position: absolute; top: 0; bottom: 0; width: calc(var(--w, 0) * 0.5%); }
-.up .push-fill { left: 50%; background: var(--phish); border-radius: 0 2px 2px 0; }
-.down .push-fill { right: 50%; background: var(--legit); border-radius: 2px 0 0 2px; }
+.push-fill { position: absolute; top: 0; bottom: 0; width: 50%; transform: scaleX(calc(var(--w, 0) / 100)); transition: transform 0.4s var(--ease); }
+.up .push-fill { left: 50%; background: var(--phish); transform-origin: left center; }
+.down .push-fill { right: 50%; background: var(--legit); transform-origin: right center; }
 .pushes .text-button { margin-top: 0.375rem; font-size: 0.9375rem; }
 
-.trust p { margin-top: 0.875rem; font-size: 1rem; }
-.trust .caution { padding-top: 0.875rem; border-top: 1px solid var(--rule); color: var(--graphite); font-size: 0.9375rem; }
+/* Change one thing: a line for each change. */
+/* The introduction, and in its place, once a change was made, what the changes did. The box keeps
+   its height, so the lines under it stay where they are. */
+.lab-note { min-height: 7.5rem; }
+.lab-edits { margin-top: 0.625rem; padding: 0; list-style: none; border-top: 1px solid var(--rule); font-size: 0.9375rem; }
+.lab-edits li { border-bottom: 1px solid var(--rule); }
+.lab-edits button {
+  display: block; width: 100%; min-height: 2.5rem; padding: 0.5rem 0; line-height: 1.4;
+  transition: text-decoration-color 0.15s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+}
+.lab-edits button:hover:not(:disabled) { background: var(--wash); box-shadow: -0.5rem 0 0 var(--wash), 0.5rem 0 0 var(--wash); }
+.lab-edits button:active:not(:disabled) { background: var(--rule); box-shadow: -0.5rem 0 0 var(--rule), 0.5rem 0 0 var(--rule); }
+.lab-edits button:disabled { color: var(--pencil); text-decoration: none; cursor: default; }
+.lab-trail { margin-top: 0.25rem; font-size: 0.9375rem; line-height: 1.5; }
+.lab-trail .text-button { display: block; margin-top: 0.125rem; padding-block: 0.25rem; }
+
+.todo ul { margin-top: 0.875rem; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.todo li { padding: 0.625rem 0; border-bottom: 1px solid var(--rule); font-size: 0.9375rem; line-height: 1.5; }
+.result[data-answer="flag"] .todo-pass, .result[data-answer="pass"] .todo-flag { display: none; }
+
+/* How far to trust it: a line across the page under the three columns. */
+.trust { margin-top: clamp(2rem, 5vh, 3rem); padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+.trust-notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.875rem clamp(1.75rem, 4vw, 3.5rem); margin-top: 0.5rem; }
+.trust p { font-size: 0.9375rem; line-height: 1.55; }
+.trust .caution { margin-top: 0.875rem; color: var(--graphite); }
+
+/* ---------- the reading ---------- */
+
+/* Played by checker.js when a whole link arrives: the letters, the host name turning from grey
+   to ink as it is read, the brackets and their labels, and then the estimate. All times are in
+   thousandths of a second at full length and are multiplied by --k, which checker.js sets
+   (1 for the first link of a page, less after it). --i is the place of a letter in the link, --j
+   its place in the host name, --n and --h how many there are, --r the rank of a measurement.
+   Where the link is shown as a list, the letters of the list are read in the same way. */
+.result { --k: 1; }
+
+@keyframes letter-in { from { opacity: 0; } }
+@keyframes letter-read { from { color: var(--pencil); font-weight: 400; } }
+@keyframes draw-across { from { transform: scaleX(0); } }
+@keyframes appear { from { opacity: 0; } }
+
+.reading .plate .ch {
+  animation: letter-in calc(var(--k) * 140ms) backwards;
+  animation-delay: calc(var(--k) * var(--i) * 380ms / var(--n));
+}
+.reading .plate .ch.in-host {
+  animation-name: letter-in, letter-read;
+  animation-duration: calc(var(--k) * 140ms), calc(var(--k) * 200ms);
+  animation-delay: calc(var(--k) * var(--i) * 380ms / var(--n)), calc(var(--k) * (460ms + var(--j) * 320ms / var(--h)));
+  animation-fill-mode: backwards;
+}
+.reading .seg-bracket, .reading .host-dim::after { animation: draw-across calc(var(--k) * 240ms) calc(var(--k) * 800ms) var(--ease) backwards; }
+.reading .seg-label, .reading .host-dim-label { animation: appear calc(var(--k) * 200ms) calc(var(--k) * 940ms) backwards; }
+
+/* The estimate leaves for its place when the link has been read (checker.js: ESTIMATE_AFTER, ESTIMATE_TAKES). */
+.reading .scale-value, .reading .scale-mark, .reading .scale-fill { transition-delay: calc(var(--k) * 950ms); transition-duration: calc(var(--k) * 650ms); }
+.reading.first .scale-value { animation: appear calc(var(--k) * 160ms) calc(var(--k) * 950ms) backwards; }
+.reading .verdict, .reading .rule-note, .reading .todo ul { animation: appear calc(var(--k) * 240ms) calc(var(--k) * 1560ms) backwards; }
+.reading .push-fill { transition-delay: calc(var(--k) * (1100ms + var(--r, 0) * 45ms)); }
 
 /* ---------- the sections under the checker ---------- */
 
 .part { padding-block: clamp(3.5rem, 8vw, 6rem); border-top: 1px solid var(--rule); }
 .part > .frame { display: grid; grid-template-columns: 10.5rem minmax(0, 1fr); column-gap: clamp(1.5rem, 4vw, 3.5rem); }
-.part-name { padding-top: 0.75rem; font-size: 0.9375rem; color: var(--graphite); }
+/* The name of a section stays in view while the section is read. */
+.part-name { position: sticky; top: calc(var(--bar) + 1rem); align-self: start; padding-top: 0.75rem; font-size: 0.9375rem; color: var(--graphite); }
 
 .part-body > * { max-width: var(--measure); }
 .part-body > * + * { margin-top: 1.125rem; }
-.part-body h2 {
-  max-width: 19em; margin-bottom: 1.5rem;
-  font-weight: 300; font-size: clamp(1.75rem, 1.1rem + 2.6vw, 2.625rem); line-height: 1.12; letter-spacing: -0.02em;
-}
+.part-body h2 { max-width: 15em; margin-bottom: 1.5rem; font-size: clamp(2.125rem, 1.2rem + 3.6vw, 3.5rem); line-height: 1.02; }
 .part-body h3 { margin-top: 2.25rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.4; }
 .part-body h3 + * { margin-top: 0.375rem; }
 .part-body > .table-wrap { max-width: 100%; }
@@ -342,10 +509,17 @@ h1 { font-weight: 300; font-size: clamp(2.75rem, 1.4rem + 6vw, 4.75rem); line-he
 
 .steps { padding: 0; list-style: none; counter-reset: step; border-top: 1px solid var(--rule); }
 .steps li { position: relative; padding: 0.875rem 0 0.875rem 2.5rem; border-bottom: 1px solid var(--rule); counter-increment: step; }
-.steps li::before { content: counter(step); position: absolute; left: 0; top: 0.6875rem; font-weight: 300; font-size: 1.5rem; line-height: 1.3; color: var(--pencil); }
+.steps li::before {
+  content: counter(step); position: absolute; left: 0; top: 0.5rem;
+  font-stretch: 75%; font-weight: 750; font-size: 1.75rem; line-height: 1.3; color: var(--ink);
+}
+
+/* An answer written next to the button that asked for it, further down the page (page.js). */
+.inline-answer { display: inline-flex; align-items: baseline; gap: 0.4rem; margin-left: 0.625rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.inline-answer i { flex: none; display: inline-block; width: 0.5625rem; height: 0.5625rem; }
 
 /* charts: one row for each bar. --v is the value in percent, --e its "give or take" in points. */
-.chart figcaption { font-weight: 600; line-height: 1.4; }
+.chart figcaption, .levels figcaption { font-weight: 600; line-height: 1.4; }
 .chart figcaption code { font-weight: 500; }
 .chart.narrow { max-width: 38rem; }
 .chart-pair { display: grid; gap: 2.25rem; }
@@ -363,15 +537,15 @@ h1 { font-weight: 300; font-size: clamp(2.75rem, 1.4rem + 6vw, 4.75rem); line-he
 .bars li.group { display: block; padding: 0.875rem 0 0.125rem; font-size: 0.875rem; color: var(--graphite); }
 .bars li.group:first-child { padding-top: 0; }
 .track { position: relative; height: 0.875rem; background: var(--wash); }
-.fill { position: absolute; inset: 0 auto 0 0; width: calc(var(--v) * 1%); border-radius: 0 2px 2px 0; background: var(--base); }
+.fill { position: absolute; inset: 0 auto 0 0; width: calc(var(--v) * 1%); border-radius: 0 2px 2px 0; background: var(--base); transform-origin: left center; }
 .fill.c-legit { background: var(--legit); }
 .fill.c-phish { background: var(--phish); }
 .fill.c-main { background: var(--main); }
 .fill.c-all { background: var(--all); }
 /* The first model is the same model before the second dataset: the same colour, not filled. */
 .fill.c-first { background: var(--paper); box-shadow: inset 0 0 0 2px var(--main); }
-.bars.versions { --label-w: 6.25rem; }
-:lang(sq) .bars.versions { --label-w: 7.25rem; }
+.bars.versions { --label-w: 6.5rem; }
+:lang(sq) .bars.versions { --label-w: 9.75rem; }
 .then-now { padding: 0.875rem 0; border-block: 1px solid var(--rule); }
 .then-now .text-button { padding: 0; }
 .range {
@@ -383,6 +557,90 @@ h1 { font-weight: 300; font-size: clamp(2.75rem, 1.4rem + 6vw, 4.75rem); line-he
 .range::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; margin-top: -0.75px; background: var(--ink); }
 .value { text-align: right; font-variant-numeric: tabular-nums; }
 .pm { font-size: 0.875rem; color: var(--graphite); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* A chart draws its bars when it comes into view: each one grows from the left to its length, and
+   the thin line of its range follows. page.js marks the page (.moving) and each chart (.seen). */
+.moving .chart .fill { transform: scaleX(0); }
+.moving .chart .range { opacity: 0; }
+.moving .chart.seen .fill { transform: none; transition: transform 0.7s var(--ease); }
+.moving .chart.seen .range { opacity: 1; transition: opacity 0.3s ease 0.55s; }
+.moving .chart.seen li:nth-child(n + 3) .fill { transition-delay: 0.06s; }
+.moving .chart.seen li:nth-child(n + 5) .fill { transition-delay: 0.12s; }
+.moving .chart.seen li:nth-child(n + 7) .fill { transition-delay: 0.18s; }
+.moving .chart.seen li:nth-child(n + 9) .fill { transition-delay: 0.24s; }
+
+/* ---------- where the collected links land, and the alarm level ---------- */
+
+/* page.js draws the columns from scores.js: one for every two points of the scale, the share of the
+   legitimate links upwards and the share of the phishing links downwards. --t is the alarm level,
+   --x the place of the link in the checker. From top to bottom the stage holds a strip for the
+   words of that link, the columns, and the rail that the handle of the level runs on. The level is
+   an ordinary slider that lies over the stage without being seen. */
+.levels { max-width: 44rem; }
+.levels-stage { --t: 50; --x: 50; --strip: 1.75rem; --rail: 2.75rem; position: relative; margin-top: 0.5rem; padding: var(--strip) 0 var(--rail); }
+.levels-stage::after {                      /* the rail */
+  content: ""; position: absolute; left: 0; right: 0; bottom: calc(var(--rail) / 2 - 1px); height: 2px; background: var(--pencil-line);
+}
+.levels-plot { position: relative; display: flex; height: clamp(11rem, 26vw, 15rem); }
+.levels-plot::before {                      /* everything to the right of the level is flagged */
+  content: ""; position: absolute; top: 0; bottom: 0; right: 0; left: calc(var(--t) * 1%); background: var(--wash);
+}
+.levels-plot::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; margin-top: -0.5px; background: var(--ink); }
+.bin { position: relative; flex: 1 1 0; }
+.bin i { position: absolute; left: 0; right: 1px; min-height: 1px; transition: background-color 0.12s ease; }
+.bin .up { bottom: 50%; height: calc(var(--u) * 0.5%); border-radius: 2px 2px 0 0; background: var(--legit-pale); transform-origin: center bottom; }
+.bin .down { top: 50%; height: calc(var(--d) * 0.5%); border-radius: 0 0 2px 2px; background: var(--phish-pale); transform-origin: center top; }
+.bin.on .up { background: var(--legit); }
+.bin.on .down { background: var(--phish); }
+.levels-line {
+  position: absolute; top: calc(var(--strip) - 0.375rem); bottom: calc(var(--rail) / 2); left: calc(var(--t) * 1%);
+  width: 3px; margin-left: -1.5px; background: var(--ink); pointer-events: none;
+}
+.levels-line::after {                       /* the handle, on the rail */
+  content: ""; position: absolute; left: 50%; bottom: -1rem; width: 1.5rem; height: 2rem; margin-left: -0.75rem; border-radius: 0.375rem;
+  background: var(--ink) linear-gradient(90deg, transparent 0.5625rem, var(--paper) 0.5625rem, var(--paper) 0.625rem, transparent 0.625rem, transparent 0.875rem, var(--paper) 0.875rem, var(--paper) 0.9375rem, transparent 0.9375rem) center / 100% 0.875rem no-repeat;
+  transition: transform 0.12s ease;
+}
+.levels-stage:active .levels-line::after { transform: scale(1.1); }
+.levels-stage.focused .levels-line::after { outline: 2px solid var(--ink); outline-offset: 3px; }
+.levels-here {
+  position: absolute; top: 0; bottom: var(--rail); left: calc(var(--x) * 1%); width: 0; margin-left: -1px;
+  border-left: 2px dashed var(--ink); pointer-events: none; transition: left 0.28s var(--ease);
+}
+.levels-here span { position: absolute; left: 0.4375rem; top: -0.1875rem; font-size: 0.8125rem; line-height: 1.5; white-space: nowrap; }
+.levels-here.right span { left: auto; right: 0.5625rem; }
+/* The slider is wider than the stage by its thumb, so the middle of the thumb runs from 0% to 100%.
+   With a mouse the whole figure is the slider. Under a finger only the rail is, so that a finger
+   that scrolls the page over the columns does not move the level. */
+.levels-slider {
+  --thumb: 2.25rem;
+  position: absolute; left: calc(var(--thumb) / -2); bottom: 0; width: calc(100% + var(--thumb)); height: 100%; margin: 0;
+  appearance: none; -webkit-appearance: none; background: none; opacity: 0; cursor: ew-resize; touch-action: pan-y;
+}
+.levels-slider::-webkit-slider-runnable-track { height: 100%; }
+.levels-slider::-webkit-slider-thumb { -webkit-appearance: none; width: var(--thumb); height: 100%; }
+.levels-slider::-moz-range-track { height: 100%; }
+.levels-slider::-moz-range-thumb { width: var(--thumb); height: 100%; border: 0; }
+@media (pointer: coarse) {
+  .levels-slider { height: var(--rail); }
+}
+.levels-ends { margin-top: 0.125rem; }
+.levels-level { margin-top: 1rem; font-size: 0.9375rem; color: var(--graphite); }
+.levels-level strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.levels-level .text-button { margin-left: 0.75rem; padding-block: 0; }
+.levels-read { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 2.5rem; margin-top: 0.625rem; }
+.levels-read dt { font-size: 0.9375rem; line-height: 1.4; }
+.levels-read dd { margin-top: 0.125rem; }
+.levels-read dd span { display: block; font-size: clamp(2.5rem, 1.6rem + 3.6vw, 3.5rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.levels-read small { display: block; min-height: 1.5em; margin-top: 0.25rem; font-size: 0.875rem; color: var(--graphite); font-variant-numeric: tabular-nums; }
+.levels .chart-note { margin-top: 1rem; }
+.levels details { margin-top: 1rem; }
+
+/* The columns rise from the line when the figure comes into view. */
+.moving .levels .bin i { transform: scaleY(0); }
+.moving .levels.seen .bin i { transform: none; transition: transform 0.6s var(--ease), background-color 0.12s ease; transition-delay: calc(var(--b) * 9ms), 0s; }
+
+/* ---------- tables, lists, the rest ---------- */
 
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
@@ -414,6 +672,25 @@ tr.chosen th, tr.chosen td { font-weight: 600; }
 .tag { display: inline-flex; align-items: baseline; gap: 0.4rem; min-width: 6.75rem; margin-left: 0.75rem; text-align: left; color: var(--graphite); }
 .tag i { width: 0.5625rem; height: 0.5625rem; }
 
+/* Where the links come from: a row for each source, a block for each on a narrow page. */
+.sources-box { container-type: inline-size; }
+.sources { table-layout: fixed; }
+.sources th:nth-child(1) { width: 40%; }
+.sources th:nth-child(2) { width: 21%; }
+.sources th:nth-child(3) { width: 18%; }
+.sources td { vertical-align: top; }
+.sources td:nth-child(2) { font-variant-numeric: tabular-nums; }
+.sources td:last-child { padding-right: 0; }
+@container (max-width: 40rem) {
+  .sources, .sources tbody, .sources tr, .sources td { display: block; }
+  .sources thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sources tr { padding: 0.75rem 0; border-bottom: 1px solid var(--rule); }
+  .sources tr:first-child { border-top: 1px solid var(--pencil-line); }
+  .sources td { padding: 0; border: 0; }
+  .sources td + td { margin-top: 0.25rem; color: var(--graphite); }
+  .sources td + td::before { content: attr(data-label) ": "; }
+}
+
 details { border-block: 1px solid var(--rule); }
 summary { padding: 0.875rem 0; font-weight: 600; cursor: pointer; }
 details .table-wrap { padding-bottom: 1.25rem; }
@@ -424,6 +701,15 @@ details caption { font-size: 0.875rem; font-weight: 400; color: var(--graphite);
 .limits strong { display: block; }
 .limits .text-button { padding: 0; }
 
+/* The section about the limits is the one part of the page set in white on ink. */
+#limits {
+  --rule: #353d4e; --graphite: #b4bcc9; --pencil-line: #8d96a4;
+  background: var(--ink); color: var(--paper); border-top: 0;
+}
+#limits + .part { border-top: 0; }
+#limits :focus-visible { outline-color: var(--paper); }
+#limits .text-button { color: var(--paper); }
+
 .files { border-top: 1px solid var(--rule); }
 .files div { display: grid; grid-template-columns: 10.5rem minmax(0, 1fr); gap: 0.125rem 1.5rem; padding: 0.875rem 0; border-bottom: 1px solid var(--rule); }
 .files dt { font-weight: 600; }
@@ -431,36 +717,47 @@ details caption { font-size: 0.875rem; font-weight: 400; color: var(--graphite);
 
 pre { padding: 1rem 1.25rem; overflow-x: auto; background: var(--wash); font-size: 0.875rem; line-height: 1.7; }
 
-.sources { padding: 0; list-style: none; }
-.sources li { position: relative; padding-left: 1.25rem; }
-.sources li + li { margin-top: 0.5rem; }
-.sources li::before { content: ""; position: absolute; left: 0; top: 0.8em; width: 0.5rem; height: 1px; background: var(--pencil-line); }
-
 .foot { padding-block: 2rem 3rem; border-top: 1px solid var(--rule); font-size: 0.875rem; color: var(--graphite); }
 .foot p { max-width: var(--measure); }
 .foot p + p { margin-top: 0.375rem; }
 
 /* ---------- narrower screens ---------- */
 
+@media (max-width: 62em) {
+  .explain { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .todo { grid-column: 1 / -1; }
+  .lab-note { min-height: 5.75rem; }        /* the column is wider here, so its words take fewer lines */
+}
+
 @media (max-width: 53.75em) {
   .part > .frame { grid-template-columns: minmax(0, 1fr); }
-  .part-name { padding-top: 0; margin-bottom: 0.75rem; }
+  .part-name { position: static; padding-top: 0; margin-bottom: 0.75rem; }
+}
+
+@media (max-width: 40em) {
   .explain { grid-template-columns: minmax(0, 1fr); }
+  .todo { order: -1; }                      /* on a phone the advice comes first */
 }
 
 @media (max-width: 35em) {
+  :root { --bar: 4.25rem; }
+  main > .ask { padding-block: 0.5rem; }
+  .field input { height: 3.25rem; padding-left: 1.125rem; }
   .estimate h2 span { display: block; }
+  .scale-axis { height: 1.875rem; }
   .bars li { grid-template-columns: minmax(0, 1fr) 3.5rem; row-gap: 0.125rem; }
   .bars.ranged li { grid-template-columns: minmax(0, 1fr) 3.25rem 2.375rem; }
   .bars .label { grid-column: 1 / -1; }
-  .push-list li { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0.375rem; }
-  .push-track { grid-column: 1 / -1; }
+  .push-list li { grid-template-columns: minmax(0, 1fr) auto; }
+  .push-track { grid-column: 1 / -1; margin-bottom: 0.625rem; }
   .files div { grid-template-columns: minmax(0, 1fr); }
+  .levels-read { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (pointer: coarse) {
-  .examples button, .text-button, summary { min-height: 2.75rem; }
-  .limits .text-button { min-height: 0; padding: 0.625rem 0; }
+  .examples button, .text-button, .lab-edits button, summary { min-height: 2.75rem; }
+  .limits .text-button, .levels-level .text-button { min-height: 0; padding: 0.625rem 0; }
+  .push-name { min-height: 2.75rem; }
 }
 
 /* ---------- motion, contrast modes, paper ---------- */
@@ -469,15 +766,20 @@ pre { padding: 1rem 1.25rem; overflow-x: auto; background: var(--wash); font-siz
   html { scroll-behavior: smooth; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
 @media (forced-colors: active) {
-  .fill, .scale-fill, .push-fill, .range, .range::before, .scale-mark, .scale-half, .ticks i, .key i, .scale-ends i, .verdict i, .tag i { forced-color-adjust: none; }
+  .fill, .scale-fill, .push-fill, .range, .range::before, .scale-mark, .scale-half, .scale-ghost, .ticks i, .key i, .scale-ends i, .levels-read i,
+  .verdict i, .tag i, .inline-answer i, .bin i, .levels-line, .chip::before, .scale-axis::before { forced-color-adjust: none; }
+  .plate[data-lit] .ch { forced-color-adjust: none; }
 }
 
 @media print {
-  .top nav, .language, .skip, .ask, .text-button { display: none; }
+  .top nav, .language, .skip, .ask, .ask-label, .examples, .lab, .text-button, .levels-slider, .levels-level { display: none; }
   .part { break-inside: avoid; }
   .result.stale { opacity: 1; }
+  .moving .chart .fill, .moving .levels .bin i { transform: none; }
+  .moving .chart .range { opacity: 1; }
+  #limits { background: none; color: inherit; }
 }

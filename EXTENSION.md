@@ -8,7 +8,7 @@ The link checker of [the project website](https://diondauti.github.io/url/site/)
 - **Right-click a link** and choose "Check this link without opening it". A small window shows the score of that link. The link is handed over as text and is not opened.
 - **Type or paste** any link into the field.
 
-It shows what the website shows: the model's estimate, which part of the link the model read, which measurements moved the estimate, and how far to trust it. "Shqip" at the top right changes the popup to Albanian, and the choice is remembered.
+It shows what the checker of the website shows: the model's estimate, which part of the link the model read, which measurements moved the estimate, and how far to trust it. Point at a measurement and the letters it counted are marked in the link. "Shqip" at the top right changes the popup to Albanian, and the choice is remembered.
 
 ## What it does not do
 

@@ -387,6 +387,80 @@
     return { features: features, parts: p, pieces: pieces(p.url) };
   }
 
+  // ---------- where in the host name the counted things are ----------
+
+  var ONE_DIGIT = new RegExp("^(?:" + DIGIT.source + ")$", "u");
+
+  // What the host features counted, as places in the host name. The page uses them to show a
+  // measurement on the letters of the link. Every place is counted in characters of the host as the
+  // features read it (lower case, without "www."), from 0; a pair is [first, one past the last].
+  //   digits, hyphens   the place of every digit and of every hyphen
+  //   words             a pair for every word of the list that occurs, such as "login"
+  //   longest           the longest part between two dots (the first one, when several are as long)
+  //   punycode          a pair for every "xn--" at the start of a part
+  //   subdomains        a pair for every part in front of the registered name
+  //   domain, suffix    the registered name, and the ending without its first dot
+  //   lastLabel         the last part of the ending: what tld_is_legacy and tld_is_country look at
+  // tests/test_site.py checks that every one of them is as long, or as many, as its feature says.
+  function hostMarks(url) {
+    var p = parseUrl(url);
+    var bare = p.host.startsWith("www.") ? p.host.slice(4) : p.host;
+    var all = chars(bare);
+    var marks = { host: bare, length: all.length, digits: [], hyphens: [], words: [], longest: null, punycode: [],
+                  subdomains: [], domain: null, suffix: null, lastLabel: null, isIp: isIpHost(bare) };
+
+    // JavaScript finds text by UTF-16 unit; the page counts characters.
+    var characterAt = [], unit = 0;
+    all.forEach(function (ch, index) {
+      for (var k = 0; k < ch.length; k++) characterAt[unit + k] = index;
+      unit += ch.length;
+    });
+    characterAt[unit] = all.length;
+    function pair(from, to) { return [characterAt[from], characterAt[to]]; }
+
+    all.forEach(function (ch, index) {
+      if (ONE_DIGIT.test(ch)) marks.digits.push(index);
+      if (ch === "-") marks.hyphens.push(index);
+    });
+    SUSPICIOUS_WORDS.forEach(function (word) {                 // found the way str.count() counts: left to right, no overlap
+      for (var at = bare.indexOf(word); at !== -1; at = bare.indexOf(word, at + word.length)) marks.words.push(pair(at, at + word.length));
+    });
+    marks.words.sort(function (a, b) { return a[0] - b[0]; });
+
+    var most = 0, from = 0;
+    (marks.isIp ? [bare] : bare.split(".")).forEach(function (label) {
+      if (length(label) > most) {
+        most = length(label);
+        marks.longest = pair(from, from + label.length);
+      }
+      if (!marks.isIp && label.startsWith("xn--")) marks.punycode.push(pair(from, from + 4));
+      from += label.length + 1;
+    });
+
+    if (marks.isIp) {
+      marks.domain = [0, all.length];                          // domain_length of an address is its whole length
+      return marks;
+    }
+    var split = splitHost(bare), subdomain = split[0], domain = split[1], suffix = split[2];
+    if (split.filter(Boolean).join(".").length !== bare.length) {      // cannot happen for a host that checkUrl accepts
+      marks.domain = [0, all.length];
+      return marks;
+    }
+    from = 0;
+    subdomain.split(".").forEach(function (label) {
+      if (label) marks.subdomains.push(pair(from, from + label.length));
+      from += label.length + 1;
+    });
+    var domainFrom = subdomain ? subdomain.length + 1 : 0;
+    marks.domain = pair(domainFrom, domainFrom + domain.length);
+    if (suffix) {
+      marks.suffix = pair(bare.length - suffix.length, bare.length);
+      var last = suffix.split(".").pop();
+      marks.lastLabel = pair(bare.length - last.length, bare.length);
+    }
+    return marks;
+  }
+
   // ---------- is this a link at all? ----------
 
   var TYPED_SCHEME = /^([a-z][a-z0-9+.\-]*):\/\//i;
@@ -444,6 +518,7 @@
     parseUrl: parseUrl,
     extractFeatures: extractFeatures,
     segments: segments,
+    hostMarks: hostMarks,
     checkUrl: checkUrl,
     score: score,
     threshold: MODEL.threshold,

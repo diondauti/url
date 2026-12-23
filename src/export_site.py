@@ -1,8 +1,10 @@
-"""Write the two data files that the link checker of the project website reads.
+"""Write the three data files that the project website reads.
 
     site/model.js      three logistic regressions of the notebook, as plain numbers, and how often each band
                        of main-model scores was phishing on the held-out test parts of the two datasets
     site/suffixes.js   the public suffix list bundled with tldextract
+    site/scores.js     how the main model scored the links we collected ourselves: how many legitimate and how
+                       many phishing links landed on each step of the scale (the figure with the alarm level)
 
 The website scores a link in the browser with its own copy of the feature code (site/features.js).
 For that it needs the weights of the models and the list that says where a registered domain ends.
@@ -46,6 +48,7 @@ from src.model import (  # noqa: E402
 SITE_DIR = ROOT / "site"
 MODELS = FEATURE_SETS                               # "main", "first" and "all": see the top of this file
 TRAINED_ON = {"main": "train", "first": "first_train", "all": "first_train"}      # the part of load_parts() each one is fitted on
+SCORE_STEPS = 50                                    # the figure with the alarm level cuts the scale into steps of two points
 
 
 def as_numbers(model: Pipeline, columns: list) -> dict:
@@ -74,6 +77,24 @@ def apply_numbers(numbers: dict, frame: pd.DataFrame) -> np.ndarray:
             values = (np.log1p(values) - entry["mean"]) / entry["scale"]
         score += entry["weight"] * values
     return 1 / (1 + np.exp(-score))
+
+
+def score_counts(labels, proba) -> dict:
+    """How many legitimate and how many phishing links scored on each step of the scale.
+
+    Step k holds the scores from k/50 up to, but not including, (k + 1)/50, and the last step also holds a score
+    of exactly 1. So an alarm level of k/50 flags exactly the links of step k and of every step above it. At
+    25/50, the level of the model, those are the true and the false positives of the notebook. The highest
+    level, 50/50, has no step above it: the figure shows it as flagging nothing, which is right as long as no
+    link scored exactly 1 (main() checks that).
+    """
+    labels = np.asarray(labels).astype(int)
+    edges = np.arange(SCORE_STEPS + 1) / SCORE_STEPS
+    step = np.clip(np.searchsorted(edges, np.asarray(proba, dtype=float), side="right") - 1, 0, SCORE_STEPS - 1)
+    return {
+        "legitimate": np.bincount(step[labels == 0], minlength=SCORE_STEPS).tolist(),
+        "phishing": np.bincount(step[labels == 1], minlength=SCORE_STEPS).tolist(),
+    }
 
 
 def describe(name: str, labels, proba) -> None:
@@ -180,6 +201,29 @@ def main() -> int:
         "// https://mozilla.org/MPL/2.0/",
         "PUBLIC_SUFFIXES",
         "(\n" + " +\n".join(json.dumps(text + " ", ensure_ascii=False) for text in lines) + "\n).trim().split(\" \")",
+    )
+
+    if fresh is None:
+        print("data/processed/fresh_urls.csv not found, so site/scores.js was not written.")
+        return 0
+    fresh_frame, fresh_labels = next((frame, labels.to_numpy()) for title, _where, frame, labels in frames if title == "Fresh set")
+    proba = apply_numbers(exported["main"], fresh_frame)
+    counts = score_counts(fresh_labels, proba)
+    level = round(THRESHOLD * SCORE_STEPS)                 # the step where the model starts to answer "phishing"
+    assert sum(counts["phishing"][level:]) == int(((proba >= THRESHOLD) & (fresh_labels == 1)).sum())
+    assert sum(counts["legitimate"][level:]) == int(((proba >= THRESHOLD) & (fresh_labels == 0)).sum())
+    assert sum(counts["phishing"]) + sum(counts["legitimate"]) == len(fresh_labels)
+    assert proba.max() < 1, "a link scored exactly 1: the figure would not count it at the alarm level of 100%"
+    scores = {"step": 1 / SCORE_STEPS, **counts}
+    write_js(
+        SITE_DIR / "scores.js",
+        "// Written by src/export_site.py. Do not edit by hand.\n"
+        "// How the model of the page (\"main\" in model.js) scored the links we collected ourselves (section 10 of the\n"
+        "// notebook). The scale from 0 to 1 is cut into steps of 0.02. For each step: how many legitimate and how many\n"
+        "// phishing links scored from its lower end up to, but not including, its upper end. The last step also holds\n"
+        "// a score of exactly 1. An alarm level of k x 0.02 flags the links of step k and of every step above it.",
+        "PHISH_SCORES",
+        "{\n" + ",\n".join(f" {json.dumps(key)}: {json.dumps(value)}" for key, value in scores.items()) + "\n}",
     )
     return 0
 

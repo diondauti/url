@@ -126,7 +126,9 @@ const READ = `(() => {
     cookies: document.cookie,
   };
 })()`;
-const SETTLED = `document.readyState === "complete" && !document.documentElement.classList.contains("waiting") && document.fonts.status === "loaded"`;
+// A page is ready when its fonts are there, it knows where its link comes from, and the short sequence in
+// which an answer is played is over: while it runs, the number is still on its way to the estimate.
+const SETTLED = `document.readyState === "complete" && !document.documentElement.classList.contains("waiting") && document.fonts.status === "loaded" && !document.querySelector(".result.reading")`;
 const TYPE = link => `(() => {
   const input = document.getElementById("link");
   input.value = ${JSON.stringify(link)};

@@ -17,10 +17,12 @@
 <link rel="preload" href="fonts/ubuntu-sans-web-subset.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/ubuntu-sans-mono-web-subset.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="style.css">
-<noscript><style>.ask { display: none; }</style></noscript>
+<noscript><style>.ask, .ask-label, .examples, .lab { display: none; }</style></noscript>
 <script defer src="model.js"></script>
 <script defer src="suffixes.js"></script>
 <script defer src="features.js"></script>
+<script defer src="scores.js"></script>
+<script defer src="page.js"></script>
 <script defer src="checker.js"></script>
 </head>
 <body>
@@ -36,6 +38,7 @@
       <a href="#shortcut">The shortcut</a>
       <a href="#second">Second dataset</a>
       <a href="#limits">Limits</a>
+      <a href="#extension">The extension</a>
       <a href="#project">The project</a>
     </nav>
     <a class="language" href="index-sq.html" lang="sq" hreflang="sq">Shqip</a>
@@ -44,32 +47,44 @@
 
 <main id="top">
 
-<section class="check" aria-labelledby="check-title">
+<div class="intro">
   <div class="frame">
     <h1 id="check-title">Is this link phishing?</h1>
-    <p class="lede">Paste any link. A small model reads its host name, and nothing else, and estimates the chance that it is phishing. The link is never opened, and nothing you type leaves this page.</p>
+    <p class="lede">Got a suspicious link in an e-mail or a text message? Paste it here before you click. A small model reads its host name, and nothing else, and estimates the chance that it is phishing.</p>
     <noscript><p class="notice">The checker needs JavaScript. Everything below it on this page works without.</p></noscript>
+    <p class="ask-label"><label for="link">Link to check</label> <span>It is never opened, and nothing you type leaves this page.</span></p>
+  </div>
+</div>
 
-    <form class="ask" novalidate>
-      <label for="link">Link to check</label>
-      <div class="field">
-        <input id="link" name="link" type="text" inputmode="url" enterkeyhint="done" value="https://www.python.org/downloads/" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="link-note">
-        <button type="button" class="clear" hidden>Clear</button>
-      </div>
-      <p class="problem" id="link-note" role="status"></p>
-      <ul class="examples">
-        <li>Try</li>
-        <li><button type="button" data-url="https://www.python.org">a plain homepage</button></li>
-        <li><button type="button" data-url="https://www.python.org/downloads/">a page inside that site</button></li>
-        <li><button type="button" data-url="https://docs.python.org/3/">a site with a subdomain</button></li>
-        <li><button type="button" data-url="http://secure-login.account-update.example.com/verify">a made-up suspicious link</button></li>
-        <li><button type="button" data-url="http://192.0.2.10/login">an IP address</button></li>
-      </ul>
-    </form>
+<div class="bar-start" data-bar-start></div>
+<form class="ask" novalidate>
+  <div class="frame">
+    <div class="field">
+      <input id="link" name="link" type="text" inputmode="url" enterkeyhint="done" value="https://www.python.org/downloads/" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="link-note">
+      <button type="button" class="chip" data-chip hidden><span class="chip-value" data-chip-value></span><span class="chip-words" data-chip-words></span><span class="sr-only">. Show the whole answer</span></button>
+      <button type="button" class="clear" hidden>Clear</button>
+    </div>
+    <p class="problem" id="link-note" role="status"></p>
+  </div>
+</form>
 
-    <div class="result" hidden>
+<section class="check" aria-labelledby="check-title">
+  <div class="frame">
+    <ul class="examples">
+      <li>Try</li>
+      <li><button type="button" data-url="https://www.python.org">a plain homepage</button></li>
+      <li><button type="button" data-url="https://www.python.org/downloads/">a page inside that site</button></li>
+      <li><button type="button" data-url="https://docs.python.org/3/">a site with a subdomain</button></li>
+      <li><button type="button" data-url="http://secure-login.account-update.example.com/verify">a made-up suspicious link</button></li>
+      <li><button type="button" data-url="http://192.0.2.10/login">an IP address</button></li>
+      <li><button type="button" data-url="https://web.dev">a real site it flags by mistake</button></li>
+    </ul>
+  </div>
 
-      <section class="estimate" aria-labelledby="estimate-title">
+  <div class="result" hidden>
+
+    <section class="estimate" aria-labelledby="estimate-title">
+      <div class="frame">
         <h2 id="estimate-title">The model&rsquo;s estimate <span>of the chance that this link is phishing</span></h2>
         <div class="scale">
           <p class="scale-value" data-value></p>
@@ -89,37 +104,77 @@
         <p class="verdict" data-verdict></p>
         <p class="rule-note">The model answers phishing at 50% or more.</p>
         <p class="sr-only" role="status" data-announce></p>
-      </section>
+      </div>
+    </section>
 
-      <figure class="plate">
+    <figure class="plate">
+      <div class="frame">
         <figcaption>What the model read, and what it did not</figcaption>
         <div class="drawing-box"><div class="drawing" data-drawing aria-hidden="true"></div></div>
         <ol class="parts" role="list" data-parts></ol>
-        <p class="plate-key"><span class="read">Dark text</span> is what the model reads. <span class="unread">Grey text</span> is what it does not read.</p>
-      </figure>
+        <p class="plate-key"><span class="plate-key-rest"><span class="read">Dark text</span> is what the model reads. <span class="unread">Grey text</span> is what it does not read.</span><span class="plate-key-lit" data-lit-note hidden></span></p>
+      </div>
+    </figure>
 
+    <div class="frame">
       <div class="explain">
         <section class="pushes" aria-labelledby="pushes-title">
           <h2 id="pushes-title">What moved the estimate</h2>
-          <p class="sub">Measurements of the host name, the strongest first.</p>
+          <p class="sub">Measurements of the host name, the strongest first. Choose one to see what it counted in the link.</p>
           <ul class="key">
-            <li class="c-legit"><i></i>Bar to the left: towards legitimate</li>
-            <li class="c-phish"><i></i>Bar to the right: towards phishing</li>
+            <li class="c-legit"><i></i>Left: towards legitimate</li>
+            <li class="c-phish"><i></i>Right: towards phishing</li>
           </ul>
+          <p class="echo" data-echo aria-hidden="true"></p>
           <ol class="push-list" role="list" data-pushes></ol>
           <button type="button" class="text-button" data-more aria-expanded="false"></button>
         </section>
 
-        <section class="trust" aria-labelledby="trust-title">
-          <h2 id="trust-title">How far to trust it</h2>
-          <p class="band" data-band></p>
-          <p>On 5,030 links we collected ourselves it caught 72.2% of the phishing links, give or take 1.8 points, and flagged 7.9% of the legitimate ones, give or take 2.3.</p>
-          <p>On test links of the two datasets it learned from, all from websites it had never seen, it caught 60.9% and 82.3%, and flagged 6.7% and 20.6%.</p>
-          <p class="caution">This is a course project, not a security tool. A link the model does not flag is not cleared.</p>
+        <section class="lab" data-lab aria-labelledby="lab-title">
+          <h2 id="lab-title">Change one thing and watch the estimate</h2>
+          <div class="lab-note">
+            <p class="sub" data-lab-sub>Each line rewrites the host name. The new link is made up on this page and, like every link here, it is never opened.</p>
+            <p class="lab-trail" data-trail hidden><span role="status" data-trail-text></span> <button type="button" class="text-button" data-undo>Back to the link as you gave it</button></p>
+          </div>
+          <ul class="lab-edits">
+            <li><button type="button" data-edit="subdomain">Add a subdomain</button></li>
+            <li><button type="button" data-edit="hyphen">Add a hyphen</button></li>
+            <li><button type="button" data-edit="digit">Swap a letter for a digit</button></li>
+            <li><button type="button" data-edit="word">Add the word login</button></li>
+            <li><button type="button" data-edit="longer">Make the name longer</button></li>
+            <li><button type="button" data-edit="com">Change the ending to .com</button></li>
+            <li><button type="button" data-edit="country">Change the ending to .al</button></li>
+            <li><button type="button" data-edit="newer">Change the ending to .dev</button></li>
+            <li><button type="button" data-edit="ip">Use an IP address instead</button></li>
+          </ul>
+        </section>
+
+        <section class="todo" aria-labelledby="todo-title">
+          <h2 id="todo-title">What to do now</h2>
+          <ul class="todo-flag">
+            <li>Do not open the link, and do not type a password or a card number on the page it leads to.</li>
+            <li>If the message says it comes from your bank or from a service you use, type that address yourself or open its app.</li>
+            <li>Not sure? Ask the sender another way, for example by phone.</li>
+          </ul>
+          <ul class="todo-pass">
+            <li>Stay careful all the same: of the phishing links we collected, the model missed more than one in four.</li>
+            <li>If the message asks for a password, a payment or a code, type the address of the website yourself instead of clicking.</li>
+            <li>A phishing page on an ordinary-looking host name gets a low score, because the model never reads the path.</li>
+          </ul>
         </section>
       </div>
 
+      <section class="trust" aria-labelledby="trust-title">
+        <h2 id="trust-title">How far to trust it</h2>
+        <div class="trust-notes">
+          <p class="band" data-band></p>
+          <p>On 5,030 links we collected ourselves it caught 72.2% of the phishing links, give or take 1.8 points, and flagged 7.9% of the legitimate ones, give or take 2.3.</p>
+          <p>On test links of the two datasets it learned from, all from websites it had never seen, it caught 60.9% and 82.3%, and flagged 6.7% and 20.6%.</p>
+        </div>
+        <p class="caution">This is a course project, not a security tool. A link the model does not flag is not cleared.</p>
+      </section>
     </div>
+
   </div>
 </section>
 
@@ -134,6 +189,7 @@
         <li><strong>Measure.</strong> It takes 14 measurements of the host name: its length, the number of subdomains, digits and hyphens, how mixed the characters are, what kind of ending it has, and a few yes or no facts, such as whether the host is an IP address.</li>
         <li><strong>Weigh.</strong> A logistic regression gives every measurement a weight and adds them up. The total becomes a chance between 0% and 100%.</li>
       </ol>
+      <p>The checker at the top of the page shows the three steps for any link. The drawing is the split, the list under it is what was measured, and the place on the scale is where the weights put the link.</p>
       <p>The weights were learned from 78,678 labelled links of two public datasets. The model was then tested on links from websites it had never seen: all links of one website go to the same side of the split. With an ordinary random split of the first dataset the F1 score comes out about 0.025 higher, and that difference is not skill.</p>
     </div>
   </div>
@@ -145,6 +201,35 @@
     <div class="part-body">
       <h2 id="results-title">It catches seven phishing links in ten</h2>
       <p>On 5,030 links we collected ourselves the model caught 72.2% of the phishing links and flagged 7.9% of the legitimate ones. It has to beat two simple guesses. Always answering &ldquo;legitimate&rdquo; catches nothing. One rule, &ldquo;phishing when the host name has a subdomain&rdquo;, is harder to beat.</p>
+
+      <figure class="levels" data-levels hidden>
+        <figcaption>Where the 5,030 links we collected land on the scale</figcaption>
+        <p class="sub">The model flags every link that scores at or above its alarm level, which is 50%. Move the level to see what another one would catch, and what it would flag by mistake.</p>
+        <div class="levels-stage">
+          <div class="levels-plot" data-levels-plot aria-hidden="true"></div>
+          <input class="levels-slider" type="range" min="0" max="100" step="2" value="50" aria-label="Alarm level" data-level>
+        </div>
+        <ol class="scale-ends levels-ends" aria-hidden="true">
+          <li>0%</li>
+          <li>50%</li>
+          <li>100%</li>
+        </ol>
+        <p class="levels-level">Alarm level <strong data-level-value>50%</strong> <button type="button" class="text-button" data-level-reset hidden>Back to 50%</button></p>
+        <dl class="levels-read">
+          <div class="c-phish"><dt><i></i>Phishing links caught</dt><dd><span data-caught>72.2%</span> <small data-caught-of></small></dd></div>
+          <div class="c-legit"><dt><i></i>Legitimate links flagged by mistake</dt><dd><span data-flagged>7.9%</span> <small data-flagged-of></small></dd></div>
+        </dl>
+        <p class="chart-note">Bars above the line are the 1,476 legitimate links, bars below it the 3,554 phishing links. A bar shows the share of its kind that scored within two points. Filled bars are flagged at this level, pale ones are not.</p>
+        <details>
+          <summary>The same numbers as a table</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Alarm level</th><th scope="col" class="n">Phishing links caught</th><th scope="col" class="n">Legitimate links flagged by mistake</th></tr></thead>
+              <tbody data-levels-table></tbody>
+            </table>
+          </div>
+        </details>
+      </figure>
 
       <div class="chart-pair">
         <figure class="chart">
@@ -217,7 +302,7 @@
           <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Written as</th><th scope="col" role="columnheader" class="n" data-short="Our model">Our model, which reads the host name</th><th scope="col" role="columnheader" class="n" data-short="Whole-link model">A model that reads the whole link</th></tr></thead>
           <tbody role="rowgroup" data-ways></tbody>
         </table>
-        <p class="chart-note">This table follows the link in the checker at the top of the page. Our model gives the same answer in every row, because it never reads the scheme, the <code>www.</code> or the path. The other model learned that a legitimate link looks like the first row.</p>
+        <p class="chart-note">This table follows the link in the checker. Our model gives the same answer in every row, because it never reads the scheme, the <code>www.</code> or the path. The other model learned that a legitimate link looks like the first row.</p>
       </div>
 
       <p>The same happens on 5,000 legitimate test links. As collected, the whole-link model flagged 0.0% of them. Rewritten without <code>www.</code>, the same websites were flagged 100.0% of the time. A model that reads only the host name cannot change its answer.</p>
@@ -272,17 +357,17 @@
       <div class="chart-pair">
         <figure class="chart">
           <figcaption>Legitimate links flagged by mistake</figcaption>
-          <p class="sub">Shorter is better. The first model learned from one dataset, this model from two.</p>
+          <p class="sub">Shorter is better. The first model learned from one dataset, the final model from two.</p>
           <ul class="bars ranged versions">
             <li class="group">Links we collected</li>
             <li><span class="label">First model</span><span class="track"><span class="fill c-first" style="--v:14.3"></span><span class="range" style="--v:14.3;--e:2.6"></span></span><span class="value">14.3%</span><span class="pm">±2.6</span></li>
-            <li><span class="label">This model</span><span class="track"><span class="fill c-main" style="--v:7.9"></span><span class="range" style="--v:7.9;--e:2.3"></span></span><span class="value">7.9%</span><span class="pm">±2.3</span></li>
+            <li><span class="label">Final model</span><span class="track"><span class="fill c-main" style="--v:7.9"></span><span class="range" style="--v:7.9;--e:2.3"></span></span><span class="value">7.9%</span><span class="pm">±2.3</span></li>
             <li class="group">Test links of the first dataset</li>
             <li><span class="label">First model</span><span class="track"><span class="fill c-first" style="--v:7.9"></span><span class="range" style="--v:7.9;--e:1.0"></span></span><span class="value">7.9%</span><span class="pm">±1.0</span></li>
-            <li><span class="label">This model</span><span class="track"><span class="fill c-main" style="--v:6.7"></span><span class="range" style="--v:6.7;--e:0.7"></span></span><span class="value">6.7%</span><span class="pm">±0.7</span></li>
+            <li><span class="label">Final model</span><span class="track"><span class="fill c-main" style="--v:6.7"></span><span class="range" style="--v:6.7;--e:0.7"></span></span><span class="value">6.7%</span><span class="pm">±0.7</span></li>
             <li class="group">Test links of the second dataset</li>
             <li><span class="label">First model</span><span class="track"><span class="fill c-first" style="--v:34.2"></span><span class="range" style="--v:34.2;--e:10.4"></span></span><span class="value">34.2%</span><span class="pm">±10.4</span></li>
-            <li><span class="label">This model</span><span class="track"><span class="fill c-main" style="--v:20.6"></span><span class="range" style="--v:20.6;--e:9.0"></span></span><span class="value">20.6%</span><span class="pm">±9.0</span></li>
+            <li><span class="label">Final model</span><span class="track"><span class="fill c-main" style="--v:20.6"></span><span class="range" style="--v:20.6;--e:9.0"></span></span><span class="value">20.6%</span><span class="pm">±9.0</span></li>
           </ul>
         </figure>
         <figure class="chart">
@@ -291,22 +376,22 @@
           <ul class="bars ranged versions">
             <li class="group">Links we collected</li>
             <li><span class="label">First model</span><span class="track"><span class="fill c-first" style="--v:79.0"></span><span class="range" style="--v:79.0;--e:1.6"></span></span><span class="value">79.0%</span><span class="pm">±1.6</span></li>
-            <li><span class="label">This model</span><span class="track"><span class="fill c-main" style="--v:72.2"></span><span class="range" style="--v:72.2;--e:1.8"></span></span><span class="value">72.2%</span><span class="pm">±1.8</span></li>
+            <li><span class="label">Final model</span><span class="track"><span class="fill c-main" style="--v:72.2"></span><span class="range" style="--v:72.2;--e:1.8"></span></span><span class="value">72.2%</span><span class="pm">±1.8</span></li>
             <li class="group">Test links of the first dataset</li>
             <li><span class="label">First model</span><span class="track"><span class="fill c-first" style="--v:67.4"></span><span class="range" style="--v:67.4;--e:14.1"></span></span><span class="value">67.4%</span><span class="pm">±14.1</span></li>
-            <li><span class="label">This model</span><span class="track"><span class="fill c-main" style="--v:60.9"></span><span class="range" style="--v:60.9;--e:16.4"></span></span><span class="value">60.9%</span><span class="pm">±16.4</span></li>
+            <li><span class="label">Final model</span><span class="track"><span class="fill c-main" style="--v:60.9"></span><span class="range" style="--v:60.9;--e:16.4"></span></span><span class="value">60.9%</span><span class="pm">±16.4</span></li>
             <li class="group">Test links of the second dataset</li>
             <li><span class="label">First model</span><span class="track"><span class="fill c-first" style="--v:84.2"></span><span class="range" style="--v:84.2;--e:10.3"></span></span><span class="value">84.2%</span><span class="pm">±10.3</span></li>
-            <li><span class="label">This model</span><span class="track"><span class="fill c-main" style="--v:82.3"></span><span class="range" style="--v:82.3;--e:10.8"></span></span><span class="value">82.3%</span><span class="pm">±10.8</span></li>
+            <li><span class="label">Final model</span><span class="track"><span class="fill c-main" style="--v:82.3"></span><span class="range" style="--v:82.3;--e:10.8"></span></span><span class="value">82.3%</span><span class="pm">±10.8</span></li>
           </ul>
         </figure>
       </div>
 
-      <p>On the links we collected, the retrained model raises about half as many false alarms as the first one, and it catches fewer phishing links. Balanced accuracy gives both kinds of mistake the same weight, and it did not move: 0.822 against 0.823. When its alarm level is moved until it flags as many legitimate links as the first model, it catches 78.1% against 79.0%. So it is a more careful model, not a more accurate one.</p>
+      <p>On the links we collected, the final model raises about half as many false alarms as the first one, and it catches fewer phishing links. Balanced accuracy gives both kinds of mistake the same weight, and it did not move: 0.822 against 0.823. When its alarm level is moved until it flags as many legitimate links as the first model, it catches 78.1% against 79.0%. So it is a more careful model, not a more accurate one.</p>
       <p>On the test links of the first dataset it got a little worse: balanced accuracy fell by 0.027. On those of the second dataset it rose by 0.058.</p>
 
       <h3>What it fixed</h3>
-      <p>Legitimate links with a subdomain. The first model flagged all of them. The retrained model flags 37.9% of the 132 among the links we collected, and 37.7% of the 159 in the test links of the first dataset. The weight of the subdomain count went from +1.477 to +0.003.</p>
+      <p>Legitimate links with a subdomain. The first model flagged all of them. The final model flags 37.9% of the 132 among the links we collected, and 37.7% of the 159 in the test links of the first dataset. The weight of the subdomain count went from +1.477 to +0.003.</p>
       <p class="then-now" data-before-box hidden><span data-before></span> <button type="button" class="text-button" data-url="https://docs.python.org/3/">Check docs.python.org</button></p>
 
       <h3>A new shortcut, and how we caught it</h3>
@@ -339,6 +424,23 @@
   </div>
 </section>
 
+<section class="part" id="extension" aria-labelledby="extension-title">
+  <div class="frame">
+    <p class="part-name">The extension</p>
+    <div class="part-body">
+      <h2 id="extension-title">The same checker, as a button in Chrome</h2>
+      <p>Press the button and it scores the address of the tab you are on. Or right-click any link and choose &ldquo;Check this link without opening it&rdquo;: the link is handed over as text and is not opened. It is the same model and the same code as this page. It makes no network request and keeps nothing but the language you chose. It is not in the Chrome Web Store: you load it from the repository.</p>
+      <ol class="steps">
+        <li>Download the repository and open <code>chrome://extensions</code> in Google Chrome.</li>
+        <li>Switch on <strong>Developer mode</strong>, at the top right.</li>
+        <li>Press <strong>Load unpacked</strong> and choose the folder <code>extension/</code> of the repository.</li>
+        <li>Pin <strong>Gone Phishing: link checker</strong> from the puzzle piece next to the address bar.</li>
+      </ol>
+      <p><a href="https://github.com/diondauti/url/blob/main/EXTENSION.md">How to try it, step by step</a>. <a href="privacy.html">What it reads and what it keeps</a>.</p>
+    </div>
+  </div>
+</section>
+
 <section class="part" id="project" aria-labelledby="project-title">
   <div class="frame">
     <p class="part-name">The project</p>
@@ -350,8 +452,7 @@
       <dl class="files">
         <div><dt><a href="https://github.com/diondauti/url/blob/main/notebook.ipynb">The notebook</a></dt><dd>The full analysis in 12 sections, saved with its results.</dd></div>
         <div><dt><a href="../poster/poster.pdf">The poster</a></dt><dd>The project on one page, as a PDF.</dd></div>
-        <div><dt><a href="https://github.com/diondauti/url/blob/main/EXTENSION.md">The browser extension</a></dt><dd>The same checker as a button in Google Chrome. <a href="privacy.html">What it reads and what it keeps</a>.</dd></div>
-        <div><dt><a href="https://github.com/diondauti/url">The repository</a></dt><dd>Code, data, the saved model and 220 automatic tests.</dd></div>
+        <div><dt><a href="https://github.com/diondauti/url">The repository</a></dt><dd>Code, data, the saved model and 231 automatic tests.</dd></div>
       </dl>
 
       <h3>Run it yourself</h3>
@@ -364,14 +465,18 @@
       <p>The last line opens the same model as an app. To run the whole analysis again, execute <code>notebook.ipynb</code>. It takes about 14 minutes.</p>
 
       <h3>Data</h3>
-      <ul class="sources">
-        <li><a href="https://archive.ics.uci.edu/dataset/967">PhiUSIIL Phishing URL Dataset</a>, Prasad and Chandra, UCI Machine Learning Repository. 235,795 links, of which we used 50,000. Licence: CC BY 4.0.</li>
-        <li><a href="https://doi.org/10.17632/3jddhy2f6s.1">Phishing URL dataset</a>, Tandin Wangchuk, Mendeley Data, 2026: the second dataset. 149,726 links, of which we used 49,659. Licence: CC BY 4.0.</li>
-        <li><a href="https://doi.org/10.17632/c2gw7fy2j4.3">Web page phishing detection</a>, Hannousse and Yahiouche, Mendeley Data, 2021: the links from a third source. We used 9,128 of them to compare models, and none for training. Licence: CC BY 4.0.</li>
-        <li><a href="https://openphish.com">OpenPhish</a> community feed, for phishing links we collected. Research use under its terms of use.</li>
-        <li><a href="https://github.com/Phishing-Database/Phishing.Database">Phishing.Database</a>, also for phishing links. MIT licence.</li>
-        <li><a href="https://tranco-list.eu">Tranco</a> list of popular domains, Le Pochat and others, NDSS 2019, for the legitimate links.</li>
-      </ul>
+      <div class="table-wrap sources-box">
+          <table class="sources">
+            <caption class="sr-only">Where the links come from</caption>
+            <thead><tr><th scope="col">Source</th><th scope="col">Links</th><th scope="col">Licence</th><th scope="col">What we used it for</th></tr></thead>
+            <tbody>
+              <tr><td data-label="Source"><a href="https://archive.ics.uci.edu/dataset/967">PhiUSIIL Phishing URL Dataset</a>, Prasad and Chandra, UCI Machine Learning Repository</td><td data-label="Links">235,795, of which we used 50,000</td><td data-label="Licence">CC BY 4.0</td><td data-label="What we used it for">Learning and testing</td></tr>
+              <tr><td data-label="Source"><a href="https://doi.org/10.17632/3jddhy2f6s.1">Phishing URL dataset</a>, Tandin Wangchuk, Mendeley Data, 2026</td><td data-label="Links">149,726, of which we used 49,659</td><td data-label="Licence">CC BY 4.0</td><td data-label="What we used it for">Learning and testing</td></tr>
+              <tr><td data-label="Source"><a href="https://doi.org/10.17632/c2gw7fy2j4.3">Web page phishing detection</a>, Hannousse and Yahiouche, Mendeley Data, 2021</td><td data-label="Links">9,128 used</td><td data-label="Licence">CC BY 4.0</td><td data-label="What we used it for">Choosing between models. None for learning</td></tr>
+              <tr><td data-label="Source">Links we collected on 22 December 2026: phishing links from the community feed of <a href="https://openphish.com">OpenPhish</a> and from <a href="https://github.com/Phishing-Database/Phishing.Database">Phishing.Database</a>, legitimate links from the <a href="https://tranco-list.eu">Tranco</a> list of popular domains (Le Pochat and others, NDSS 2019)</td><td data-label="Links">5,030</td><td data-label="Licence">OpenPhish: research use under its terms. Phishing.Database: MIT</td><td data-label="What we used it for">Testing only</td></tr>
+            </tbody>
+          </table>
+        </div>
     </div>
   </div>
 </section>
@@ -440,8 +545,10 @@
   "legitimate": "pushes towards legitimate",
   "none": "no push"
  },
+ "lit": "{name}: {value}, {push}",
+ "trail": ["As you gave it, the link scored {was}. After {n} change it scores {now}.", "As you gave it, the link scored {was}. After {n} changes it scores {now}."],
  "ways": "{host}, written four ways",
- "before": "For the link in the checker at the top of the page, {host}: the first model says {before} ({beforeVerdict}), and the model of this page says {now} ({nowVerdict}).",
+ "before": "For the link in the checker, {host}: the first model says {before} ({beforeVerdict}), and the model of this page says {now} ({nowVerdict}).",
  "features": {
   "host_length": "Length of the host name",
   "domain_length": "Length of the registered name",
@@ -458,6 +565,15 @@
   "tld_is_legacy": "Old ending, such as .com or .org",
   "tld_is_country": "The ending is a country code"
  }
+}
+</script>
+
+<script type="application/json" id="page-text">
+{
+ "inline": "{host}: {value}, {short}",
+ "level": "Alarm level {level}%: {caught} of the phishing links caught, {flagged} of the legitimate links flagged by mistake.",
+ "of": "{n} of {all}",
+ "here": "The link in the checker: {value}"
 }
 </script>
 

@@ -44,8 +44,10 @@ ICON_SIZES = (16, 32, 48, 128)
 # Every file of the extension. A file that is not listed here would be packed and sent to the store unnoticed.
 FILES = sorted(build_extension.SHARED + OWN_SCRIPTS + ["manifest.json", "popup.css", "popup.html", "popup-sq.html", "tested.js"]
                + [f"icons/icon-{size}.png" for size in ICON_SIZES])
-# Parts of the website's page that the popup leaves out. checker.js looks for them and goes on without them.
-SITE_ONLY_HOOKS = {"data-url", "data-ways-box", "data-ways-title", "data-ways", "data-short", "data-before-box", "data-before"}
+# Parts of the website's page that the popup leaves out: the example links, the two boxes further down the
+# page, and "change one thing". checker.js looks for them and goes on without them.
+SITE_ONLY_HOOKS = {"data-url", "data-ways-box", "data-ways-title", "data-ways", "data-short", "data-before-box", "data-before",
+                   "data-lab", "data-lab-sub", "data-edit", "data-trail", "data-trail-text", "data-undo"}
 
 MENU_ID = "check-link"
 TAB_ADDRESS = "https://docs.example.org/3/library/"
@@ -240,7 +242,8 @@ def test_popup_pages_hold_the_words_and_the_places_the_checker_needs(page):
     assert SITE_ONLY_HOOKS <= hooks
     for hook in hooks - SITE_ONLY_HOOKS:                      # every element the checker looks up and cannot do without
         assert f" {hook}" in html, hook
-    assert "if (!waysBox) return;" in code and "if (!beforeBox) return;" in code       # and it goes on without the two boxes left out
+    for skipped in ("if (!waysBox) return;", "if (!beforeBox) return;", "if (!lab) return;", "if (lab) {"):      # and it goes on without the parts left out
+        assert skipped in code, skipped
     for needed in ('class="ask"', 'class="field"', 'id="link"', 'class="clear"', 'class="problem"', 'class="result" hidden',
                    'class="estimate"', 'class="scale"', 'class="plate"', 'class="pushes"', 'class="trust"'):
         assert needed in html, needed

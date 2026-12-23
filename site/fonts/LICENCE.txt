@@ -8,8 +8,8 @@ Copyright 2011, 2022, 2023 Canonical Ltd. Licensed under the Ubuntu Font Licence
 https://design.ubuntu.com/font
 
 What was changed: only the characters the website needs are kept, the weight range is narrowed
-(300 to 700 for Ubuntu Sans, 400 to 700 for Ubuntu Sans Mono), the width of Ubuntu Sans is fixed
-at 100, hinting is removed, and the files are saved in the WOFF format. As the licence asks, the
+(300 to 800 for Ubuntu Sans, 400 to 700 for Ubuntu Sans Mono), Ubuntu Sans keeps its widths from
+75 to 100, hinting is removed, and the files are saved in the WOFF format. As the licence asks, the
 changed fonts carry the original name with "derivative Web Subset" added to it.
 
 The fonts in this folder are distributed under the Ubuntu Font Licence 1.0 only, which follows.
