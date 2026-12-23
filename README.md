@@ -145,8 +145,10 @@ site/index.html      the page in English
 site/index-sq.html   the page in Albanian
 site/privacy.html    what the browser extension reads and keeps: the privacy policy that the Chrome Web Store asks for
 site/privacy-sq.html the same page in Albanian
-site/style.css       the layout and the charts
+site/style.css       the layout and the charts, shared with the browser extension
+site/theme.css       the dark look of the website on top of style.css: radar, cards, ring, colours (the extension does not load it)
 site/checker.js      reads the input field and draws the result
+site/effects.js      the motion of the website: radar, the line to the field, the ring of the estimate, the advice under it, sections that appear on scroll; it only redraws what checker.js shows and respects reduced motion
 site/features.js     the feature code of src/features.py and the input check of src/model.py, written again in JavaScript
 site/model.js        the weights of the three logistic regressions and the score bands; written by src/export_site.py
 site/suffixes.js     the public suffix list that tldextract uses; written by src/export_site.py

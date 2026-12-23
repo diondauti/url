@@ -30,7 +30,7 @@ from src.model import FEATURE_SETS, MAX_URL_LENGTH, SHIPPED_FEATURES, check_url 
 
 SITE = ROOT / "site"
 PAGES = ["index.html", "index-sq.html"]
-SCRIPTS = ["model.js", "suffixes.js", "features.js", "checker.js"]      # in the order the pages load them
+SCRIPTS = ["model.js", "suffixes.js", "features.js", "checker.js", "effects.js"]      # in the order the pages load them
 
 # Made-up links that cover the branches of the feature code. None of them is a real phishing link.
 URLS = [
@@ -384,7 +384,7 @@ def test_stylesheet_loads_only_the_fonts_of_this_folder():
     assert (SITE / "fonts" / "LICENCE.txt").is_file()       # the fonts are passed on together with their licence
 
 
-@pytest.mark.parametrize("script", ["features.js", "checker.js"])
+@pytest.mark.parametrize("script", ["features.js", "checker.js", "effects.js"])
 def test_scripts_never_request_or_open_anything(script):
     """The safety rule of the project holds on the website too: a typed link is text only."""
     code = (SITE / script).read_text(encoding="utf-8")
