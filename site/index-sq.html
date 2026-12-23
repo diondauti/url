@@ -5,23 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Faqja mund të ngarkojë vetëm skedarët e saj, dhe nuk mund të dërgojë asgjë askund. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<title>A është kjo URL phishing? Një kontrollues që lexon vetëm tekstin e URL-së</title>
+<title>Gone Phishing: mendo para se të klikosh. Një kontrollues linqesh që lexon vetëm emrin e hostit</title>
 <meta name="description" content="Ngjitni çfarëdo URL-je. Një model i vogël lexon emrin e hostit dhe vlerëson gjasat që ajo të jetë phishing. URL-ja nuk hapet kurrë dhe asgjë që shkruani nuk largohet nga faqja. Projekt përfundimtar i një lënde të machine learning.">
-<meta name="color-scheme" content="light">
-<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#080e1a">
 <meta property="og:type" content="website">
 <meta property="og:title" content="A është kjo URL phishing?">
 <meta property="og:description" content="Ngjitni çfarëdo URL-je. Një model i vogël lexon emrin e hostit dhe vlerëson gjasat që ajo të jetë phishing. URL-ja nuk hapet kurrë.">
 <link rel="alternate" hreflang="en" href="index.html">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23161b26'/%3E%3Cpath d='M8 10v12M24 10v12M8 16h16' stroke='%23fff' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1.5' y='1.5' width='29' height='29' rx='8' fill='%230b1d36' stroke='%2338bdf8' stroke-width='2'/%3E%3Cg transform='translate(6 6) scale(0.833)' fill='none' stroke='%23e0f4ff' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="fonts/ubuntu-sans-web-subset.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/ubuntu-sans-mono-web-subset.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="theme.css">
 <noscript><style>.ask { display: none; }</style></noscript>
 <script defer src="model.js"></script>
 <script defer src="suffixes.js"></script>
 <script defer src="features.js"></script>
 <script defer src="checker.js"></script>
+<script defer src="effects.js"></script>
 </head>
 <body>
 
@@ -29,16 +31,16 @@
 
 <header class="top">
   <div class="frame">
-    <a class="wordmark" href="#top">Gone Phishing</a>
+    <a class="wordmark" href="#top"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="#0b1d36" stroke="#38bdf8" stroke-width="2"/><g transform="translate(6 6) scale(0.833)" fill="none" stroke="#e0f4ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g></svg><span>Gone <b>Phishing</b></span></a>
     <nav aria-label="Seksionet">
+      <a href="#top">Kontrollo</a>
       <a href="#how">Si punon</a>
-      <a href="#results">Sa i mirë është</a>
-      <a href="#shortcut">Shkurtorja</a>
-      <a href="#second">Dataseti i dytë</a>
-      <a href="#limits">Kufizimet</a>
+      <a href="#results">Sa i saktë</a>
+      <a href="#limits">Ku gabon</a>
+      <a href="#data">Të dhënat</a>
       <a href="#project">Projekti</a>
     </nav>
-    <a class="language" href="index.html" lang="en" hreflang="en">English</a>
+    <p class="languages"><span aria-current="true">Shqip</span><a class="language" href="index.html" lang="en" hreflang="en">English</a></p>
   </div>
 </header>
 
@@ -46,14 +48,71 @@
 
 <section class="check" aria-labelledby="check-title">
   <div class="frame">
-    <h1 id="check-title">A është kjo URL phishing?</h1>
-    <p class="lede">Ngjitni çfarëdo URL-je. Një model i vogël lexon emrin e hostit të saj, dhe asgjë tjetër, dhe vlerëson gjasat që ajo të jetë phishing. URL-ja nuk hapet kurrë, dhe asgjë që shkruani nuk largohet nga kjo faqe.</p>
-    <noscript><p class="notice">Kontrolluesi kërkon JavaScript. Gjithçka poshtë tij në këtë faqe punon pa të.</p></noscript>
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Kontrollues linqesh phishing</p>
+        <h1 id="check-title">Mendo para<br> se të <em>klikosh.</em></h1>
+        <p class="lede">Ke marrë një link të dyshimtë me email ose SMS? Ngjite këtu dhe shiko si duket, pa e hapur. Një model i vogël lexon vetëm emrin e hostit dhe vlerëson gjasat që të jetë phishing.</p>
+        <ul class="promises">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Linku nuk hapet kurrë</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/><path d="M3 3l18 18"/></svg><span>Asgjë nuk dërgohet askund</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Rezultat i menjëhershëm</span></li>
+        </ul>
+        <noscript><p class="notice">Kontrolluesi kërkon JavaScript. Gjithçka poshtë tij në këtë faqe punon pa të.</p></noscript>
+      </div>
+      <div class="radar" aria-hidden="true">
+        <svg viewBox="0 0 560 480" focusable="false">
+          <defs>
+            <radialGradient id="radar-halo"><stop offset="0" stop-color="#38bdf8" stop-opacity="0.22"/><stop offset="0.7" stop-color="#1d4ed8" stop-opacity="0.08"/><stop offset="1" stop-color="#1d4ed8" stop-opacity="0"/></radialGradient>
+            <linearGradient id="radar-sweep" x1="0" y1="0.2" x2="1" y2="0.9"><stop offset="0" stop-color="#38bdf8" stop-opacity="0"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0.55"/></linearGradient>
+            <filter id="radar-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <circle class="halo" cx="280" cy="240" r="215"/>
+          <g class="orbits back"><ellipse class="orbit faint" cx="280" cy="240" rx="245" ry="70" transform="rotate(26 280 240)"/></g>
+          <circle class="ring-line dash" cx="280" cy="240" r="196"/>
+          <circle class="ring-line edge" cx="280" cy="240" r="170"/>
+          <circle class="ring-line" cx="280" cy="240" r="128"/>
+          <circle class="ring-line dash" cx="280" cy="240" r="86"/>
+          <circle class="ring-line" cx="280" cy="240" r="46"/>
+          <line class="cross" x1="96" y1="240" x2="464" y2="240"/>
+          <line class="cross" x1="280" y1="56" x2="280" y2="424"/>
+          <g class="boost"><g class="spin sweep">
+            <path d="M280 240 L280 70 A170 170 0 0 1 410.2 130.7 Z"/>
+            <line x1="280" y1="240" x2="410.2" y2="130.7"/>
+          </g></g>
+          <circle class="dot warm d2" cx="226" cy="172" r="5"/>
+          <circle class="dot d3" cx="372" cy="198" r="4"/>
+          <circle class="dot warm d4" cx="350" cy="306" r="5"/>
+          <circle class="dot d5" cx="196" cy="290" r="3.5"/>
+          <g class="orbits">
+            <ellipse class="orbit" cx="280" cy="240" rx="255" ry="84" transform="rotate(-18 280 240)"/>
+            <circle class="dot" cx="516.7" cy="193.3" r="5"/>
+            <circle class="dot d3" cx="43.3" cy="286.7" r="4"/>
+          </g>
+          <g class="core">
+            <rect x="248" y="208" width="64" height="64" rx="16"/>
+            <g transform="translate(262 222) scale(1.5)"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g>
+          </g>
+        </svg>
+      </div>
+    </div>
 
-    <form class="ask" novalidate>
-      <label for="link">URL-ja për t&rsquo;u kontrolluar</label>
+    <div class="circuit" aria-hidden="true">
+      <svg viewBox="0 0 1000 72" preserveAspectRatio="none" focusable="false">
+        <path class="wire" d="M780 0 V36 H470 V72" pathLength="100"/>
+        <path class="spark" d="M780 0 V36 H470 V72" pathLength="100"/>
+      </svg>
+      <span class="node"></span>
+    </div>
+
+    <form class="ask card" novalidate>
+      <div class="card-head">
+        <label for="link">URL-ja për t&rsquo;u kontrolluar</label>
+        <p class="meta">14 matje të emrit të hostit · regresion logjistik · punon në shfletuesin tuaj</p>
+      </div>
       <div class="field">
         <input id="link" name="link" type="text" inputmode="url" enterkeyhint="done" value="https://www.python.org/downloads/" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="link-note">
+        <button type="submit" class="go">Kontrollo linkun</button>
         <button type="button" class="clear" hidden>Fshije</button>
       </div>
       <p class="problem" id="link-note" role="status"></p>
@@ -64,14 +123,24 @@
         <li><button type="button" data-url="https://docs.python.org/3/">një sajt me nëndomen</button></li>
         <li><button type="button" data-url="http://secure-login.account-update.example.com/verify">një URL të dyshimtë të sajuar</button></li>
         <li><button type="button" data-url="http://192.0.2.10/login">një adresë IP</button></li>
+        <li><button type="button" class="fail" data-url="https://web.dev">Rasti ku gabon: web.dev</button></li>
       </ul>
     </form>
 
     <div class="result" hidden>
 
+      <div class="result-side">
       <section class="estimate" aria-labelledby="estimate-title">
         <h2 id="estimate-title">Vlerësimi i modelit <span>për gjasat që kjo URL të jetë phishing</span></h2>
-        <div class="scale">
+        <div class="ring" data-ring data-flag="Duket i dyshimtë" data-pass="Nuk duket i dyshimtë" aria-hidden="true">
+          <svg viewBox="0 0 220 220" focusable="false">
+            <circle class="ring-track" cx="110" cy="110" r="92"/>
+            <circle class="ring-fill" cx="110" cy="110" r="92" pathLength="100"/>
+            <line class="ring-half" x1="4" y1="110" x2="17" y2="110"/>
+          </svg>
+          <div class="ring-text"><p class="ring-value" data-ring-value></p><p class="ring-word" data-ring-word></p></div>
+        </div>
+        <div class="scale" data-exact="Vlerësimi i saktë:">
           <p class="scale-value" data-value></p>
           <div class="scale-axis" aria-hidden="true">
             <span class="scale-fill to-legit"></span>
@@ -91,11 +160,27 @@
         <p class="sr-only" role="status" data-announce></p>
       </section>
 
+      <section class="todo" aria-labelledby="todo-title">
+        <h2 id="todo-title">Çfarë të bësh tani?</h2>
+        <ul class="todo-flag">
+          <li>Mos e hap linkun, dhe mos shkruaj fjalëkalim ose të dhëna karte në faqen ku të çon.</li>
+          <li>Nëse mesazhi thotë që vjen nga banka jote ose nga një shërbim që përdor, shkruaje vetë adresën e tij ose hap aplikacionin e tij.</li>
+          <li>Nuk je i sigurt? Pyet dërguesin me një mënyrë tjetër, p.sh. me telefon.</li>
+        </ul>
+        <ul class="todo-pass">
+          <li>Ki kujdes gjithsesi: te linqet që mblodhëm, modeli humbi më shumë se një në katër linqe phishing.</li>
+          <li>Nëse mesazhi të kërkon fjalëkalim, pagesë ose kod, shkruaje vetë adresën e faqes në vend që të klikosh.</li>
+          <li>Një faqe phishing te një emër hosti që duket i zakonshëm merr vlerësim të ulët, sepse modeli nuk e lexon path-in.</li>
+        </ul>
+      </section>
+      </div>
+
+      <div class="result-main">
       <figure class="plate">
         <figcaption>Çfarë lexoi modeli, dhe çfarë nuk lexoi</figcaption>
         <div class="drawing-box"><div class="drawing" data-drawing aria-hidden="true"></div></div>
         <ol class="parts" role="list" data-parts></ol>
-        <p class="plate-key"><span class="read">Teksti i errët</span> është ajo që lexon modeli. <span class="unread">Teksti gri</span> është ajo që nuk e lexon.</p>
+        <p class="plate-key"><span class="read">Teksti i ndriçuar</span> është ajo që lexon modeli. <span class="unread">Teksti gri</span> është ajo që nuk e lexon.</p>
       </figure>
 
       <div class="explain">
@@ -108,6 +193,7 @@
           </ul>
           <ol class="push-list" role="list" data-pushes></ol>
           <button type="button" class="text-button" data-more aria-expanded="false"></button>
+          <p class="ending-note" data-ending-note data-template="Mbaresa {suffix} nuk është as një nga shtatë mbaresat më të vjetra, as kod shteti. Këto dy matje japin shtytjet më të forta drejt legjitimes (peshat {legacy} dhe {country}), prandaj ky emër hosti nuk merr asnjërën. Kjo është dobësia e njohur e modelit me mbaresat e reja." hidden></p>
         </section>
 
         <section class="trust" aria-labelledby="trust-title">
@@ -115,15 +201,17 @@
           <p class="band" data-band></p>
           <p>Në 5,030 URL që i mblodhëm vetë, kapi 72.2% të URL-ve phishing, plus-minus 1.8 pikë, dhe shënoi 7.9% të atyre legjitime, plus-minus 2.3.</p>
           <p>Në URL-të e testit të dy dataseteve nga të cilat mësoi, të gjitha nga sajte që nuk i kishte parë kurrë, kapi 60.9% dhe 82.3%, dhe shënoi 6.7% dhe 20.6%.</p>
-          <p class="caution">Ky është projekt lënde, jo mjet sigurie. Një URL që modeli nuk e shënon nuk do të thotë se është e sigurt.</p>
         </section>
       </div>
+      </div>
+
+      <p class="disclaimer">Ky është projekt studentor, jo mjet sigurie. Një link që modeli nuk e shënon nuk do të thotë domosdoshmërisht që është i sigurt.</p>
 
     </div>
   </div>
 </section>
 
-<section class="part" id="how" aria-labelledby="how-title">
+<section class="part reveal" id="how" aria-labelledby="how-title">
   <div class="frame">
     <p class="part-name">Si punon</p>
     <div class="part-body">
@@ -139,12 +227,14 @@
   </div>
 </section>
 
-<section class="part" id="results" aria-labelledby="results-title">
+<section class="part reveal" id="results" aria-labelledby="results-title">
   <div class="frame">
     <p class="part-name">Sa i mirë është</p>
     <div class="part-body">
       <h2 id="results-title">Kap shtatë nga dhjetë URL phishing</h2>
       <p>Në 5,030 URL që i mblodhëm vetë, modeli kapi 72.2% të URL-ve phishing dhe shënoi 7.9% të atyre legjitime. Duhet të kalojë dy hamendje të thjeshta. Të përgjigjesh gjithmonë &bdquo;legjitime&ldquo; nuk kap asgjë. Një rregull i vetëm, &bdquo;phishing kur emri i hostit ka nëndomen&ldquo;, kalohet më vështirë.</p>
+
+      <dl class="stats"><div><dt>e linqeve phishing të kapura, në 5,030 linqe që mblodhëm</dt><dd data-count>72.2%</dd></div><div class="warm"><dt>e linqeve legjitime të shënuara gabimisht</dt><dd data-count>7.9%</dd></div><div><dt>F1, kundrejt 0.553 të baseline-it me një rregull</dt><dd data-count>0.823</dd></div><div><dt>matje të emrit të hostit, dhe asgjë tjetër</dt><dd data-count>14</dd></div></dl>
 
       <div class="chart-pair">
         <figure class="chart">
@@ -193,7 +283,7 @@
   </div>
 </section>
 
-<section class="part" id="shortcut" aria-labelledby="shortcut-title">
+<section class="part reveal" id="shortcut" aria-labelledby="shortcut-title">
   <div class="frame">
     <p class="part-name">Shkurtorja</p>
     <div class="part-body">
@@ -261,7 +351,7 @@
   </div>
 </section>
 
-<section class="part" id="second" aria-labelledby="second-title">
+<section class="part reveal" id="second" aria-labelledby="second-title">
   <div class="frame">
     <p class="part-name">Dataseti i dytë</p>
     <div class="part-body">
@@ -320,7 +410,7 @@
   </div>
 </section>
 
-<section class="part" id="limits" aria-labelledby="limits-title">
+<section class="part reveal" id="limits" aria-labelledby="limits-title">
   <div class="frame">
     <p class="part-name">Kufizimet</p>
     <div class="part-body">
@@ -339,7 +429,49 @@
   </div>
 </section>
 
-<section class="part" id="project" aria-labelledby="project-title">
+<section class="part reveal" id="data" aria-labelledby="data-title">
+  <div class="frame">
+    <p class="part-name">Të dhënat</p>
+    <div class="part-body">
+      <h2 id="data-title">Tre datasete publike, dhe linqe që i mblodhëm vetë</h2>
+      <p>Çdo dataset është publik, i dokumentuar dhe me licencë që na lejon ta përdorim. Të gjitha janë të ruajtura në repository, prandaj analiza punon pa internet. Kontrata e të dhënave në fillim të notebook-ut liston çdo kolonë që përdorim, tipin, burimin dhe mangësitë e njohura.</p>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <caption>Nga vijnë linqet</caption>
+          <thead><tr><th scope="col">Dataseti</th><th scope="col" class="n">Madhësia</th><th scope="col">Licenca</th><th scope="col">Roli</th></tr></thead>
+          <tbody>
+            <tr><td><a href="https://archive.ics.uci.edu/dataset/967">PhiUSIIL</a></td><td class="n">235,795</td><td>CC BY 4.0</td><td>Trajnim dhe test (u përdorën 50,000)</td></tr>
+            <tr><td><a href="https://doi.org/10.17632/3jddhy2f6s.1">Wangchuk</a></td><td class="n">149,726</td><td>CC BY 4.0</td><td>Trajnim dhe test (u përdorën 49,659)</td></tr>
+            <tr><td><a href="https://doi.org/10.17632/c2gw7fy2j4.3">Hannousse</a></td><td class="n">11,430</td><td>CC BY 4.0</td><td>Zgjedhja mes modeleve (u përdorën 9,128, asnjë për trajnim)</td></tr>
+            <tr><td>Linqet që mblodhëm</td><td class="n">5,030</td><td>Kushtet e çdo burimi</td><td>Vetëm test</td></tr>
+          </tbody>
+        </table>
+        <p class="chart-note">Linqet tona u mblodhën më 22 dhjetor 2026: linqe phishing nga OpenPhish dhe Phishing.Database, të ruajtura si tekst dhe të pahapura kurrë, dhe linqe legjitime nga sajte të njohura të listës Tranco.</p>
+      </div>
+      <p><a href="https://github.com/diondauti/url/blob/main/notebook.ipynb">Kontrata e të dhënave</a> është qeliza e parë e notebook-ut. Lista e plotë e burimeve, me licencat e tyre, është te <a href="#project">projekti</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="part reveal" id="extension" aria-labelledby="extension-title">
+  <div class="frame">
+    <p class="part-name">Shtesa për Chrome</p>
+    <div class="part-body">
+      <h2 id="extension-title">I njëjti kontrollues, si buton në Chrome</h2>
+      <p>Shtyp butonin dhe ai vlerëson adresën e skedës ku je. Ose kliko me të djathtën mbi një link dhe zgjidh &ldquo;Check this link without opening it&rdquo;: linku kalon vetëm si tekst dhe nuk hapet. Përdor të njëjtin model dhe të njëjtin kod si kjo faqe, nuk bën asnjë kërkesë në internet dhe nuk ruan asgjë përveç gjuhës që zgjodhe. Nuk është në Chrome Web Store: ngarkohet nga repository-i.</p>
+      <ol class="steps">
+        <li>Hap <code>chrome://extensions</code> në Google Chrome.</li>
+        <li>Aktivizo <strong>Developer mode</strong> lart djathtas.</li>
+        <li>Shtyp <strong>Load unpacked</strong> dhe zgjidh dosjen <code>extension/</code> të repository-t.</li>
+        <li>Shtyp ikonën e enigmës pranë shiritit të adresës dhe fikso <strong>Gone Phishing: link checker</strong>.</li>
+        <li>Hap çdo faqe dhe shtyp butonin. Pastaj kliko me të djathtën mbi një link dhe zgjidh <strong>Check this link without opening it</strong>.</li>
+      </ol>
+      <p><a href="https://github.com/diondauti/url/blob/main/EXTENSION.md">Si provohet, në detaje (anglisht)</a> · <a href="privacy-sq.html">Çfarë lexon dhe çfarë ruan</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="part reveal" id="project" aria-labelledby="project-title">
   <div class="frame">
     <p class="part-name">Projekti</p>
     <div class="part-body">

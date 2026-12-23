@@ -5,23 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- The page may load its own files and nothing else, and it cannot send anything anywhere. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<title>Is this link phishing? A checker that reads only the text of a link</title>
+<title>Gone Phishing: think before you click. A link checker that reads only the host name</title>
 <meta name="description" content="Paste any link. A small model reads its host name and estimates the chance that it is phishing. The link is never opened and nothing you type leaves the page. Final project of a machine learning course.">
-<meta name="color-scheme" content="light">
-<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#080e1a">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Is this link phishing?">
 <meta property="og:description" content="Paste any link. A small model reads its host name and estimates the chance that it is phishing. The link is never opened.">
 <link rel="alternate" hreflang="sq" href="index-sq.html">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23161b26'/%3E%3Cpath d='M8 10v12M24 10v12M8 16h16' stroke='%23fff' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1.5' y='1.5' width='29' height='29' rx='8' fill='%230b1d36' stroke='%2338bdf8' stroke-width='2'/%3E%3Cg transform='translate(6 6) scale(0.833)' fill='none' stroke='%23e0f4ff' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="fonts/ubuntu-sans-web-subset.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/ubuntu-sans-mono-web-subset.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="theme.css">
 <noscript><style>.ask { display: none; }</style></noscript>
 <script defer src="model.js"></script>
 <script defer src="suffixes.js"></script>
 <script defer src="features.js"></script>
 <script defer src="checker.js"></script>
+<script defer src="effects.js"></script>
 </head>
 <body>
 
@@ -29,16 +31,16 @@
 
 <header class="top">
   <div class="frame">
-    <a class="wordmark" href="#top">Gone Phishing</a>
+    <a class="wordmark" href="#top"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="#0b1d36" stroke="#38bdf8" stroke-width="2"/><g transform="translate(6 6) scale(0.833)" fill="none" stroke="#e0f4ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g></svg><span>Gone <b>Phishing</b></span></a>
     <nav aria-label="Sections">
+      <a href="#top">Check</a>
       <a href="#how">How it works</a>
-      <a href="#results">How good it is</a>
-      <a href="#shortcut">The shortcut</a>
-      <a href="#second">Second dataset</a>
-      <a href="#limits">Limits</a>
-      <a href="#project">The project</a>
+      <a href="#results">Performance</a>
+      <a href="#limits">Where it fails</a>
+      <a href="#data">Data</a>
+      <a href="#project">Project</a>
     </nav>
-    <a class="language" href="index-sq.html" lang="sq" hreflang="sq">Shqip</a>
+    <p class="languages"><a class="language" href="index-sq.html" lang="sq" hreflang="sq">Shqip</a><span aria-current="true">English</span></p>
   </div>
 </header>
 
@@ -46,14 +48,71 @@
 
 <section class="check" aria-labelledby="check-title">
   <div class="frame">
-    <h1 id="check-title">Is this link phishing?</h1>
-    <p class="lede">Paste any link. A small model reads its host name, and nothing else, and estimates the chance that it is phishing. The link is never opened, and nothing you type leaves this page.</p>
-    <noscript><p class="notice">The checker needs JavaScript. Everything below it on this page works without.</p></noscript>
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Phishing link checker</p>
+        <h1 id="check-title">Think before<br> you <em>click.</em></h1>
+        <p class="lede">Received a suspicious link by e-mail or text message? Paste it here and see how it looks, without opening it. A small model reads only its host name and estimates the chance that it is phishing.</p>
+        <ul class="promises">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>The link is never opened</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/><path d="M3 3l18 18"/></svg><span>Nothing is sent anywhere</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Instant result</span></li>
+        </ul>
+        <noscript><p class="notice">The checker needs JavaScript. Everything below it on this page works without.</p></noscript>
+      </div>
+      <div class="radar" aria-hidden="true">
+        <svg viewBox="0 0 560 480" focusable="false">
+          <defs>
+            <radialGradient id="radar-halo"><stop offset="0" stop-color="#38bdf8" stop-opacity="0.22"/><stop offset="0.7" stop-color="#1d4ed8" stop-opacity="0.08"/><stop offset="1" stop-color="#1d4ed8" stop-opacity="0"/></radialGradient>
+            <linearGradient id="radar-sweep" x1="0" y1="0.2" x2="1" y2="0.9"><stop offset="0" stop-color="#38bdf8" stop-opacity="0"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0.55"/></linearGradient>
+            <filter id="radar-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <circle class="halo" cx="280" cy="240" r="215"/>
+          <g class="orbits back"><ellipse class="orbit faint" cx="280" cy="240" rx="245" ry="70" transform="rotate(26 280 240)"/></g>
+          <circle class="ring-line dash" cx="280" cy="240" r="196"/>
+          <circle class="ring-line edge" cx="280" cy="240" r="170"/>
+          <circle class="ring-line" cx="280" cy="240" r="128"/>
+          <circle class="ring-line dash" cx="280" cy="240" r="86"/>
+          <circle class="ring-line" cx="280" cy="240" r="46"/>
+          <line class="cross" x1="96" y1="240" x2="464" y2="240"/>
+          <line class="cross" x1="280" y1="56" x2="280" y2="424"/>
+          <g class="boost"><g class="spin sweep">
+            <path d="M280 240 L280 70 A170 170 0 0 1 410.2 130.7 Z"/>
+            <line x1="280" y1="240" x2="410.2" y2="130.7"/>
+          </g></g>
+          <circle class="dot warm d2" cx="226" cy="172" r="5"/>
+          <circle class="dot d3" cx="372" cy="198" r="4"/>
+          <circle class="dot warm d4" cx="350" cy="306" r="5"/>
+          <circle class="dot d5" cx="196" cy="290" r="3.5"/>
+          <g class="orbits">
+            <ellipse class="orbit" cx="280" cy="240" rx="255" ry="84" transform="rotate(-18 280 240)"/>
+            <circle class="dot" cx="516.7" cy="193.3" r="5"/>
+            <circle class="dot d3" cx="43.3" cy="286.7" r="4"/>
+          </g>
+          <g class="core">
+            <rect x="248" y="208" width="64" height="64" rx="16"/>
+            <g transform="translate(262 222) scale(1.5)"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g>
+          </g>
+        </svg>
+      </div>
+    </div>
 
-    <form class="ask" novalidate>
-      <label for="link">Link to check</label>
+    <div class="circuit" aria-hidden="true">
+      <svg viewBox="0 0 1000 72" preserveAspectRatio="none" focusable="false">
+        <path class="wire" d="M780 0 V36 H470 V72" pathLength="100"/>
+        <path class="spark" d="M780 0 V36 H470 V72" pathLength="100"/>
+      </svg>
+      <span class="node"></span>
+    </div>
+
+    <form class="ask card" novalidate>
+      <div class="card-head">
+        <label for="link">Link to check</label>
+        <p class="meta">14 measurements of the host name · logistic regression · runs in your browser</p>
+      </div>
       <div class="field">
         <input id="link" name="link" type="text" inputmode="url" enterkeyhint="done" value="https://www.python.org/downloads/" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="link-note">
+        <button type="submit" class="go">Check link</button>
         <button type="button" class="clear" hidden>Clear</button>
       </div>
       <p class="problem" id="link-note" role="status"></p>
@@ -64,14 +123,24 @@
         <li><button type="button" data-url="https://docs.python.org/3/">a site with a subdomain</button></li>
         <li><button type="button" data-url="http://secure-login.account-update.example.com/verify">a made-up suspicious link</button></li>
         <li><button type="button" data-url="http://192.0.2.10/login">an IP address</button></li>
+        <li><button type="button" class="fail" data-url="https://web.dev">Failure case: web.dev</button></li>
       </ul>
     </form>
 
     <div class="result" hidden>
 
+      <div class="result-side">
       <section class="estimate" aria-labelledby="estimate-title">
         <h2 id="estimate-title">The model&rsquo;s estimate <span>of the chance that this link is phishing</span></h2>
-        <div class="scale">
+        <div class="ring" data-ring data-flag="Looks suspicious" data-pass="Does not look suspicious" aria-hidden="true">
+          <svg viewBox="0 0 220 220" focusable="false">
+            <circle class="ring-track" cx="110" cy="110" r="92"/>
+            <circle class="ring-fill" cx="110" cy="110" r="92" pathLength="100"/>
+            <line class="ring-half" x1="4" y1="110" x2="17" y2="110"/>
+          </svg>
+          <div class="ring-text"><p class="ring-value" data-ring-value></p><p class="ring-word" data-ring-word></p></div>
+        </div>
+        <div class="scale" data-exact="Exact estimate:">
           <p class="scale-value" data-value></p>
           <div class="scale-axis" aria-hidden="true">
             <span class="scale-fill to-legit"></span>
@@ -91,11 +160,27 @@
         <p class="sr-only" role="status" data-announce></p>
       </section>
 
+      <section class="todo" aria-labelledby="todo-title">
+        <h2 id="todo-title">What should you do now?</h2>
+        <ul class="todo-flag">
+          <li>Do not open the link, and do not type a password or card details on the page it leads to.</li>
+          <li>If the message says it comes from your bank or a service you use, type that address yourself or open its app.</li>
+          <li>Not sure? Ask the sender through another channel, such as a phone call.</li>
+        </ul>
+        <ul class="todo-pass">
+          <li>Stay careful: among the links we collected, the model missed more than one phishing link in four.</li>
+          <li>If the message asks for a password, a payment or a code, type the address of the website yourself instead of clicking.</li>
+          <li>A phishing page on an ordinary-looking host name gets a low score, because the model does not read the path.</li>
+        </ul>
+      </section>
+      </div>
+
+      <div class="result-main">
       <figure class="plate">
         <figcaption>What the model read, and what it did not</figcaption>
         <div class="drawing-box"><div class="drawing" data-drawing aria-hidden="true"></div></div>
         <ol class="parts" role="list" data-parts></ol>
-        <p class="plate-key"><span class="read">Dark text</span> is what the model reads. <span class="unread">Grey text</span> is what it does not read.</p>
+        <p class="plate-key"><span class="read">Lit text</span> is what the model reads. <span class="unread">Grey text</span> is what it does not read.</p>
       </figure>
 
       <div class="explain">
@@ -108,6 +193,7 @@
           </ul>
           <ol class="push-list" role="list" data-pushes></ol>
           <button type="button" class="text-button" data-more aria-expanded="false"></button>
+          <p class="ending-note" data-ending-note data-template="The ending {suffix} is neither one of the seven oldest endings nor a country code. Those two measurements give the strongest pushes towards legitimate (weights {legacy} and {country}), so this host name gets neither. This is the model's known weakness with newer endings." hidden></p>
         </section>
 
         <section class="trust" aria-labelledby="trust-title">
@@ -115,15 +201,17 @@
           <p class="band" data-band></p>
           <p>On 5,030 links we collected ourselves it caught 72.2% of the phishing links, give or take 1.8 points, and flagged 7.9% of the legitimate ones, give or take 2.3.</p>
           <p>On test links of the two datasets it learned from, all from websites it had never seen, it caught 60.9% and 82.3%, and flagged 6.7% and 20.6%.</p>
-          <p class="caution">This is a course project, not a security tool. A link the model does not flag is not cleared.</p>
         </section>
       </div>
+      </div>
+
+      <p class="disclaimer">This is a student project, not a security tool. A link the model does not flag is not necessarily safe.</p>
 
     </div>
   </div>
 </section>
 
-<section class="part" id="how" aria-labelledby="how-title">
+<section class="part reveal" id="how" aria-labelledby="how-title">
   <div class="frame">
     <p class="part-name">How it works</p>
     <div class="part-body">
@@ -139,12 +227,14 @@
   </div>
 </section>
 
-<section class="part" id="results" aria-labelledby="results-title">
+<section class="part reveal" id="results" aria-labelledby="results-title">
   <div class="frame">
     <p class="part-name">How good it is</p>
     <div class="part-body">
       <h2 id="results-title">It catches seven phishing links in ten</h2>
       <p>On 5,030 links we collected ourselves the model caught 72.2% of the phishing links and flagged 7.9% of the legitimate ones. It has to beat two simple guesses. Always answering &ldquo;legitimate&rdquo; catches nothing. One rule, &ldquo;phishing when the host name has a subdomain&rdquo;, is harder to beat.</p>
+
+      <dl class="stats"><div><dt>of phishing links caught, on 5,030 links we collected</dt><dd data-count>72.2%</dd></div><div class="warm"><dt>of legitimate links flagged by mistake</dt><dd data-count>7.9%</dd></div><div><dt>F1, against 0.553 for the one-rule baseline</dt><dd data-count>0.823</dd></div><div><dt>measurements of the host name, and nothing else</dt><dd data-count>14</dd></div></dl>
 
       <div class="chart-pair">
         <figure class="chart">
@@ -193,7 +283,7 @@
   </div>
 </section>
 
-<section class="part" id="shortcut" aria-labelledby="shortcut-title">
+<section class="part reveal" id="shortcut" aria-labelledby="shortcut-title">
   <div class="frame">
     <p class="part-name">The shortcut</p>
     <div class="part-body">
@@ -261,7 +351,7 @@
   </div>
 </section>
 
-<section class="part" id="second" aria-labelledby="second-title">
+<section class="part reveal" id="second" aria-labelledby="second-title">
   <div class="frame">
     <p class="part-name">Second dataset</p>
     <div class="part-body">
@@ -320,7 +410,7 @@
   </div>
 </section>
 
-<section class="part" id="limits" aria-labelledby="limits-title">
+<section class="part reveal" id="limits" aria-labelledby="limits-title">
   <div class="frame">
     <p class="part-name">Limits</p>
     <div class="part-body">
@@ -339,7 +429,49 @@
   </div>
 </section>
 
-<section class="part" id="project" aria-labelledby="project-title">
+<section class="part reveal" id="data" aria-labelledby="data-title">
+  <div class="frame">
+    <p class="part-name">Data</p>
+    <div class="part-body">
+      <h2 id="data-title">Three public datasets, and links we collected ourselves</h2>
+      <p>Every dataset is public, documented and under a licence that lets us use it. All of them are saved in the repository, so the analysis runs with the network off. The data contract at the top of the notebook lists every column we use, its type, its source and its known gaps.</p>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <caption>Where the links come from</caption>
+          <thead><tr><th scope="col">Dataset</th><th scope="col" class="n">Size</th><th scope="col">Licence</th><th scope="col">Role</th></tr></thead>
+          <tbody>
+            <tr><td><a href="https://archive.ics.uci.edu/dataset/967">PhiUSIIL</a></td><td class="n">235,795</td><td>CC BY 4.0</td><td>Training and testing (50,000 used)</td></tr>
+            <tr><td><a href="https://doi.org/10.17632/3jddhy2f6s.1">Wangchuk</a></td><td class="n">149,726</td><td>CC BY 4.0</td><td>Training and testing (49,659 used)</td></tr>
+            <tr><td><a href="https://doi.org/10.17632/c2gw7fy2j4.3">Hannousse</a></td><td class="n">11,430</td><td>CC BY 4.0</td><td>Choosing between models (9,128 used, none for training)</td></tr>
+            <tr><td>Our collected links</td><td class="n">5,030</td><td>Terms of each source</td><td>Testing only</td></tr>
+          </tbody>
+        </table>
+        <p class="chart-note">Our own links were collected on 22 December 2026: phishing links from OpenPhish and Phishing.Database, saved as text and never opened, and legitimate links from well-known websites on the Tranco list.</p>
+      </div>
+      <p><a href="https://github.com/diondauti/url/blob/main/notebook.ipynb">The data contract</a> is the first cell of the notebook. The full list of sources, with their licences, is under <a href="#project">the project</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="part reveal" id="extension" aria-labelledby="extension-title">
+  <div class="frame">
+    <p class="part-name">Chrome extension</p>
+    <div class="part-body">
+      <h2 id="extension-title">The same checker, as a button in Chrome</h2>
+      <p>Press the button and it scores the address of the tab you are on. Or right-click a link and choose &ldquo;Check this link without opening it&rdquo;: the link is handed over as text and is not opened. It uses the same model and the same code as this page, makes no network request, and keeps nothing except the language you chose. It is not in the Chrome Web Store: it is loaded from the repository.</p>
+      <ol class="steps">
+        <li>Open <code>chrome://extensions</code> in Google Chrome.</li>
+        <li>Switch on <strong>Developer mode</strong> at the top right.</li>
+        <li>Press <strong>Load unpacked</strong> and choose the folder <code>extension/</code> of the repository.</li>
+        <li>Press the puzzle piece next to the address bar and pin <strong>Gone Phishing: link checker</strong>.</li>
+        <li>Open any website and press the button. Then right-click any link and choose <strong>Check this link without opening it</strong>.</li>
+      </ol>
+      <p><a href="https://github.com/diondauti/url/blob/main/EXTENSION.md">How to try it, in detail</a> · <a href="privacy.html">What it reads and what it keeps</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="part reveal" id="project" aria-labelledby="project-title">
   <div class="frame">
     <p class="part-name">The project</p>
     <div class="part-body">
