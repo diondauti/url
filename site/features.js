@@ -270,7 +270,8 @@
   //   "rest"       path, query and fragment
   // The host is cut the way the features see it: "subdomain", "domain" and "suffix" (or "ip") together are
   // the text that host_length counts, and they are what n_subdomains, domain_length and tld_length measure.
-  // A "port" segment exists exactly when has_port is 1.
+  // A "port" segment exists exactly when has_port is 1. The model of the page does not read that
+  // feature (see readsPort below), so the page draws a port as a part that is not read.
   function segments(url) {
     var p = parseUrl(url);
     if (!p.url) return [];
@@ -424,7 +425,7 @@
 
   // ---------- the models ----------
 
-  // P(phishing) from one of the two models in model.js ("main" or "all"), and what each feature added.
+  // P(phishing) from one of the models in model.js ("main", "first" or "all"), and what each feature added.
   // Counts, lengths and ratios are prepared as in the notebook: log(1 + value), then standardised.
   function score(modelName, features) {
     var model = MODEL[modelName];
@@ -447,5 +448,7 @@
     score: score,
     threshold: MODEL.threshold,
     scoreBands: MODEL.scoreBands,
+    // Does the model of the page read whether a port is written? The first model did; the retrained one does not.
+    readsPort: MODEL.main.features.some(function (feature) { return feature.name === "has_port"; }),
   };
 })();

@@ -2,8 +2,9 @@
 
     streamlit run app.py
 
-The app loads the model that train.py saved (model.joblib). It never trains anything. If the file is
-missing, it says so and stops.
+The app loads the model that train.py saved (model.joblib): the retrained model of notebook section 11.
+It never trains anything. If the file is missing, it says so and stops. Two more saved models are shown
+for comparison when their files exist: the first model (one dataset) and the all-features model.
 
 The model reads the text of the link and nothing else. The app does not open, request or look up the link.
 Links are shown as plain text, never as something that can be clicked.
@@ -25,6 +26,7 @@ from src.features import BINARY_FEATURES, parse_url  # noqa: E402
 from src.model import check_url, explain  # noqa: E402
 
 MODEL_FILE = ROOT / "model.joblib"
+FIRST_FILE = ROOT / "model_first.joblib"
 ALL_FEATURES_FILE = ROOT / "model_all_features.joblib"
 INFO_FILE = ROOT / "model_info.json"
 
@@ -59,8 +61,9 @@ def load_models():
     """The saved models and what train.py wrote about them. Loaded once; nothing is trained here."""
     main = joblib.load(MODEL_FILE)
     info = json.loads(INFO_FILE.read_text(encoding="utf-8"))
+    first = joblib.load(FIRST_FILE) if FIRST_FILE.exists() else None
     comparison = joblib.load(ALL_FEATURES_FILE) if ALL_FEATURES_FILE.exists() else None
-    return main, comparison, info
+    return main, first, comparison, info
 
 
 def percent(share: float) -> str:
@@ -105,7 +108,7 @@ if not MODEL_FILE.exists() or not INFO_FILE.exists():
     st.error("The saved model was not found (model.joblib and model_info.json). Run `python train.py` in the project folder, then reload this page.")
     st.stop()
 try:
-    model, comparison, info = load_models()
+    model, first_model, comparison, info = load_models()
 except Exception as err:        # for example a file saved by another version of scikit-learn
     st.error(f"The saved model could not be loaded ({type(err).__name__}). Run `python train.py` in the project folder, then reload this page.")
     st.stop()
@@ -129,7 +132,7 @@ with st.sidebar:
     threshold = st.slider("Flag a link as phishing when its score is at least", 0.05, 0.95, float(info["threshold"]), 0.05, format="%.2f")
     at = min(info["thresholds"], key=lambda row: abs(row["threshold"] - threshold))
     st.write(
-        f"On the {info['test_urls']:,} test links, this threshold catches **{at['recall']:.1%}** of the phishing links "
+        f"On the {info['held_out_urls']:,} test links of the two datasets, this threshold catches **{at['recall']:.1%}** of the phishing links "
         f"and flags **{at['false_positive_rate']:.1%}** of the legitimate ones."
     )
     st.caption("A lower threshold catches more phishing and raises more false alarms. The model was tested at 0.50.")
@@ -162,24 +165,31 @@ else:
 # ---------------------------------------------------------------- how sure
 st.subheader("How much to trust this number")
 band = next(row for row in info["score_bands"] if row["from"] <= probability < row["to"] or row["to"] == 1.0 and probability >= row["from"])
-test, fresh = info["test"]["main"], info.get("fresh", {}).get("main")
+fresh = info.get("fresh", {}).get("main")
 if band["urls"]:
     st.write(
-        f"On the test set, {band['urls']:,} links got a score between {band['from']:.0%} and {band['to']:.0%}. "
+        f"On the test links of the two datasets, {band['urls']:,} got a score between {band['from']:.0%} and {band['to']:.0%}. "
         f"**{band['phishing_share']:.0%} of them really were phishing.**"
     )
-lines = [
-    f"- On {info['test_urls']:,} test links from websites it had never seen, the model caught **{test['recall']:.1%}** of the phishing links "
-    f"(give or take {100 * test['recall_give_or_take']:.0f} points) and flagged **{test['false_positive_rate']:.1%}** of the legitimate links "
-    f"(give or take {100 * test['false_positive_rate_give_or_take']:.0f}).",
-]
-if fresh:
-    lines.append(
-        f"- On {info['fresh']['urls']:,} links we collected ourselves, it caught **{fresh['recall']:.1%}** "
-        f"(give or take {100 * fresh['recall_give_or_take']:.0f} points) and flagged **{fresh['false_positive_rate']:.1%}** of the legitimate links "
-        f"(give or take {100 * fresh['false_positive_rate_give_or_take']:.0f}). Expect these numbers, not the ones above, on links from everyday use."
+
+
+def tested(scores: dict) -> str:
+    """One result with its ranges: what the model caught and what it flagged by mistake."""
+    return (
+        f"it caught **{scores['recall']:.1%}** of the phishing links (give or take {100 * scores['recall_give_or_take']:.0f} points) "
+        f"and flagged **{scores['false_positive_rate']:.1%}** of the legitimate ones (give or take {100 * scores['false_positive_rate_give_or_take']:.0f})"
     )
-lines.append("- It reads the site name only. A phishing page on an ordinary-looking site name gets a low score, and a legitimate site with subdomains can get a high one.")
+
+
+lines = []
+if fresh:
+    lines.append(f"- On {info['fresh']['urls']:,} links we collected ourselves, {tested(fresh)}. Of the links we have, these are the closest to everyday use.")
+lines += [
+    f"- On {info['test']['urls']:,} test links of the first dataset, from websites the model had never seen, {tested(info['test']['main'])}.",
+    f"- On {info['second_test']['urls']:,} test links of the second dataset, {tested(info['second_test']['main'])}.",
+    "- It reads the site name only. A phishing page on an ordinary-looking site name gets a low score. "
+    "A legitimate site with a subdomain, or with a newer ending such as .app or .dev, can still get a high one.",
+]
 st.markdown("\n".join(lines))
 
 # ---------------------------------------------------------------- why
@@ -190,7 +200,7 @@ st.write(
     f"These are the {min(SHOWN_REASONS, len(reasons))} that pushed hardest for this link."
 )
 st.altair_chart(reasons_chart(reasons), width="stretch", height=34 * min(SHOWN_REASONS, len(reasons)) + 90)
-with st.expander("All 15 facts the model read"):
+with st.expander(f"All {len(reasons)} facts the model read"):
     everything = reasons.assign(
         fact=reasons["feature"].map(lambda name: PLAIN_NAMES.get(name, name)),
         value=[shown_value(name, value) for name, value in zip(reasons["feature"], reasons["value"])],
@@ -202,14 +212,42 @@ with st.expander("All 15 facts the model read"):
         "A total above 0 is a chance above 50%."
     )
 
+# ---------------------------------------------------------------- the first model
+SET_NAMES = {"fresh": "Links we collected ourselves", "test": "Test links of the first dataset", "second_test": "Test links of the second dataset",
+             "outside": "Older links from a third source"}
+if first_model is not None:
+    with st.expander("What the second dataset changed"):
+        before = float(first_model.predict_proba([url])[0, 1])
+        st.write(
+            f"The first version of this model learned from one dataset: {info['training_urls_by_dataset']['phiusiil']:,} links of PhiUSIIL. "
+            f"This version learned from {info['training_urls']:,} links of two datasets. "
+            f"For the link above, the first model says **{percent(before)}** and this one says **{percent(probability)}**."
+        )
+        rows = []
+        for key, name in SET_NAMES.items():
+            if key in info:
+                old, new = info[key]["first"], info[key]["main"]
+                rows.append({
+                    "tested on": name, "links": f"{info[key]['urls']:,}",
+                    "phishing caught: first model": f"{old['recall']:.1%}", "this model": f"{new['recall']:.1%}",
+                    "legitimate flagged: first model": f"{old['false_positive_rate']:.1%}", "this model ": f"{new['false_positive_rate']:.1%}",
+                })
+        st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+        st.caption(
+            "Both models at a threshold of 0.50. The second dataset made the model more careful, not more accurate: "
+            "it flags fewer legitimate links on every set, and it catches fewer phishing links. "
+            "In the first dataset almost no legitimate link has a subdomain, so the first model flagged nearly every legitimate link that has one. "
+            "The second dataset has many such links. The older links helped us choose between candidate models, so they are not a clean test."
+        )
+
 # ---------------------------------------------------------------- the warning example
 if comparison is not None:
     with st.expander("The model that looked perfect, and why we do not use it"):
         st.write(
-            "A second model reads the whole link: 35 features instead of 15. On the dataset it catches "
+            f"Another model reads the whole link: 35 features instead of {len(reasons)}. On the test links of the first dataset it catches "
             f"{info['test']['all']['recall']:.1%} of phishing links with {info['test']['all']['false_positive_rate']:.1%} false alarms. "
             + (f"On the links we collected ourselves it flags **{info['fresh']['all']['false_positive_rate']:.1%} of the legitimate links**. " if fresh else "")
-            + "In the dataset every legitimate link is written as https://www. plus a site name with nothing after it, "
+            + "In that dataset every legitimate link is written as https://www. plus a site name with nothing after it, "
             "and that model learned the way of writing instead of anything about phishing. "
             "The table writes the same site in four ways. The main model gives one answer; the other one changes its mind."
         )
@@ -222,7 +260,8 @@ if comparison is not None:
         }), hide_index=True, width="stretch")
 
 st.caption(
-    f"Logistic regression on 15 features of the site name, trained on {info['training_urls']:,} links of the PhiUSIIL dataset "
-    f"(Prasad and Chandra, UCI Machine Learning Repository, CC BY 4.0). Model saved on {info['trained_on']}. "
+    f"Logistic regression on {len(info['features'])} features of the site name, trained on {info['training_urls']:,} links of two public datasets: "
+    "PhiUSIIL (Prasad and Chandra, UCI Machine Learning Repository) and Phishing URL dataset (Wangchuk, Mendeley Data), both CC BY 4.0. "
+    f"Model saved on {info['trained_on']}. "
     "A course project by Dion, Isela and Klei: do not rely on it to decide whether a link is safe."
 )

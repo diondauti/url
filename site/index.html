@@ -34,6 +34,7 @@
       <a href="#how">How it works</a>
       <a href="#results">How good it is</a>
       <a href="#shortcut">The shortcut</a>
+      <a href="#second">Second dataset</a>
       <a href="#limits">Limits</a>
       <a href="#project">The project</a>
     </nav>
@@ -112,8 +113,8 @@
         <section class="trust" aria-labelledby="trust-title">
           <h2 id="trust-title">How far to trust it</h2>
           <p class="band" data-band></p>
-          <p>On the dataset&rsquo;s 10,000 test links, all from websites the model had never seen, it caught 67.4% of the phishing links, give or take 14.1 points, and flagged 7.9% of the legitimate ones, give or take 1.0.</p>
-          <p>On 5,030 links we collected ourselves it caught 79.0% and flagged 14.3%.</p>
+          <p>On 5,030 links we collected ourselves it caught 72.2% of the phishing links, give or take 1.8 points, and flagged 7.9% of the legitimate ones, give or take 2.3.</p>
+          <p>On test links of the two datasets it learned from, all from websites it had never seen, it caught 60.9% and 82.3%, and flagged 6.7% and 20.6%.</p>
           <p class="caution">This is a course project, not a security tool. A link the model does not flag is not cleared.</p>
         </section>
       </div>
@@ -130,10 +131,10 @@
       <p>A link has four parts: the scheme, an optional <code>www.</code>, the host name, and whatever follows it. The model gets the host name only.</p>
       <ol class="steps">
         <li><strong>Split.</strong> The page cuts the link into its parts with plain text operations. It never opens the link and never looks anything up.</li>
-        <li><strong>Measure.</strong> It takes 15 measurements of the host name: its length, the number of subdomains, digits and hyphens, how mixed the characters are, what kind of ending it has, and a few yes or no facts, such as whether the host is an IP address.</li>
+        <li><strong>Measure.</strong> It takes 14 measurements of the host name: its length, the number of subdomains, digits and hyphens, how mixed the characters are, what kind of ending it has, and a few yes or no facts, such as whether the host is an IP address.</li>
         <li><strong>Weigh.</strong> A logistic regression gives every measurement a weight and adds them up. The total becomes a chance between 0% and 100%.</li>
       </ol>
-      <p>The weights were learned from 40,000 labelled links of the PhiUSIIL dataset. The model was then tested once, on 10,000 links from websites it had never seen: all links of one website go to the same side of the split. With an ordinary random split the F1 score comes out about 0.025 higher, and that difference is not skill.</p>
+      <p>The weights were learned from 78,678 labelled links of two public datasets. The model was then tested on links from websites it had never seen: all links of one website go to the same side of the split. With an ordinary random split of the first dataset the F1 score comes out about 0.025 higher, and that difference is not skill.</p>
     </div>
   </div>
 </section>
@@ -142,44 +143,52 @@
   <div class="frame">
     <p class="part-name">How good it is</p>
     <div class="part-body">
-      <h2 id="results-title">It catches two phishing links in three</h2>
-      <p>On the test links the model caught 67.4% of the phishing links and flagged 7.9% of the legitimate ones. It has to beat two simple guesses. Always answering &ldquo;legitimate&rdquo; catches nothing. One rule, &ldquo;phishing when the host name has a subdomain&rdquo;, is harder to beat.</p>
+      <h2 id="results-title">It catches seven phishing links in ten</h2>
+      <p>On 5,030 links we collected ourselves the model caught 72.2% of the phishing links and flagged 7.9% of the legitimate ones. It has to beat two simple guesses. Always answering &ldquo;legitimate&rdquo; catches nothing. One rule, &ldquo;phishing when the host name has a subdomain&rdquo;, is harder to beat.</p>
 
       <div class="chart-pair">
         <figure class="chart">
           <figcaption>Phishing links caught</figcaption>
           <p class="sub">Longer is better.</p>
           <ul class="bars ranged">
-            <li class="group">Test links of the dataset</li>
-            <li><span class="label">The model</span><span class="track"><span class="fill c-main" style="--v:67.4"></span><span class="range" style="--v:67.4;--e:14.1"></span></span><span class="value">67.4%</span><span class="pm">±14.1</span></li>
-            <li><span class="label">One rule</span><span class="track"><span class="fill c-rule" style="--v:56.8"></span><span class="range" style="--v:56.8;--e:18.5"></span></span><span class="value">56.8%</span><span class="pm">±18.5</span></li>
             <li class="group">Links we collected</li>
-            <li><span class="label">The model</span><span class="track"><span class="fill c-main" style="--v:79.0"></span><span class="range" style="--v:79.0;--e:1.6"></span></span><span class="value">79.0%</span><span class="pm">±1.6</span></li>
+            <li><span class="label">The model</span><span class="track"><span class="fill c-main" style="--v:72.2"></span><span class="range" style="--v:72.2;--e:1.8"></span></span><span class="value">72.2%</span><span class="pm">±1.8</span></li>
             <li><span class="label">One rule</span><span class="track"><span class="fill c-rule" style="--v:39.7"></span><span class="range" style="--v:39.7;--e:2.0"></span></span><span class="value">39.7%</span><span class="pm">±2.0</span></li>
+            <li class="group">Test links of the first dataset</li>
+            <li><span class="label">The model</span><span class="track"><span class="fill c-main" style="--v:60.9"></span><span class="range" style="--v:60.9;--e:16.4"></span></span><span class="value">60.9%</span><span class="pm">±16.4</span></li>
+            <li><span class="label">One rule</span><span class="track"><span class="fill c-rule" style="--v:56.8"></span><span class="range" style="--v:56.8;--e:18.5"></span></span><span class="value">56.8%</span><span class="pm">±18.5</span></li>
+            <li class="group">Test links of the second dataset</li>
+            <li><span class="label">The model</span><span class="track"><span class="fill c-main" style="--v:82.3"></span><span class="range" style="--v:82.3;--e:10.8"></span></span><span class="value">82.3%</span><span class="pm">±10.8</span></li>
+            <li><span class="label">One rule</span><span class="track"><span class="fill c-rule" style="--v:80.0"></span><span class="range" style="--v:80.0;--e:12.6"></span></span><span class="value">80.0%</span><span class="pm">±12.6</span></li>
           </ul>
         </figure>
         <figure class="chart">
           <figcaption>Legitimate links flagged by mistake</figcaption>
           <p class="sub">Shorter is better.</p>
           <ul class="bars ranged">
-            <li class="group">Test links of the dataset</li>
-            <li><span class="label">The model</span><span class="track"><span class="fill c-main" style="--v:7.9"></span><span class="range" style="--v:7.9;--e:1.0"></span></span><span class="value">7.9%</span><span class="pm">±1.0</span></li>
-            <li><span class="label">One rule</span><span class="track"><span class="fill c-rule" style="--v:2.8"></span><span class="range" style="--v:2.8;--e:0.9"></span></span><span class="value">2.8%</span><span class="pm">±0.9</span></li>
             <li class="group">Links we collected</li>
-            <li><span class="label">The model</span><span class="track"><span class="fill c-main" style="--v:14.3"></span><span class="range" style="--v:14.3;--e:2.6"></span></span><span class="value">14.3%</span><span class="pm">±2.6</span></li>
+            <li><span class="label">The model</span><span class="track"><span class="fill c-main" style="--v:7.9"></span><span class="range" style="--v:7.9;--e:2.3"></span></span><span class="value">7.9%</span><span class="pm">±2.3</span></li>
             <li><span class="label">One rule</span><span class="track"><span class="fill c-rule" style="--v:8.9"></span><span class="range" style="--v:8.9;--e:2.0"></span></span><span class="value">8.9%</span><span class="pm">±2.0</span></li>
+            <li class="group">Test links of the first dataset</li>
+            <li><span class="label">The model</span><span class="track"><span class="fill c-main" style="--v:6.7"></span><span class="range" style="--v:6.7;--e:0.7"></span></span><span class="value">6.7%</span><span class="pm">±0.7</span></li>
+            <li><span class="label">One rule</span><span class="track"><span class="fill c-rule" style="--v:2.8"></span><span class="range" style="--v:2.8;--e:0.9"></span></span><span class="value">2.8%</span><span class="pm">±0.9</span></li>
+            <li class="group">Test links of the second dataset</li>
+            <li><span class="label">The model</span><span class="track"><span class="fill c-main" style="--v:20.6"></span><span class="range" style="--v:20.6;--e:9.0"></span></span><span class="value">20.6%</span><span class="pm">±9.0</span></li>
+            <li><span class="label">One rule</span><span class="track"><span class="fill c-rule" style="--v:33.6"></span><span class="range" style="--v:33.6;--e:10.5"></span></span><span class="value">33.6%</span><span class="pm">±10.5</span></li>
           </ul>
         </figure>
       </div>
       <p class="chart-note">The thin line and the number after ± show how far each result could move, in percentage points: half the width of the middle 95% of 1,000 resampled test sets, with whole websites drawn together.</p>
 
-      <p>On both sets the model catches more phishing links than the rule, and on both it raises more false alarms.</p>
+      <p>On the links we collected the model catches far more phishing links than the rule and raises about as many false alarms. On the test links of the second dataset it catches about as many and raises fewer false alarms. On the test links of the first dataset it catches a few more and raises more than twice as many.</p>
 
       <h3>In one number</h3>
-      <p>The F1 score puts catches and false alarms together. On the test links the model scores 0.758, give or take 0.119, and the rule 0.708, give or take 0.164. The model is ahead by 0.050, give or take 0.047, and it stayed ahead in all of the resampled test sets. The ranges are wide because five hosting services hold 35.2% of the phishing links in the test set.</p>
+      <p>The F1 score puts catches and false alarms together. On the links we collected the model scores 0.823 and the rule 0.553. On the test links of the second dataset it is 0.802 against 0.737, and on those of the first dataset 0.717 against 0.708.</p>
+      <p>How sure is each lead? Over the resampled test sets, the middle 95% of the lead runs from +0.249 to +0.289 on the links we collected, from +0.029 to +0.141 on the second dataset, and from −0.007 to +0.050 on the first. A lead is sure only when its whole range is above 0. That holds for the links we collected and for the second dataset. On the first dataset the model cannot be told apart from the rule. The ranges are wide because a few hosting services hold most of the phishing links in the two test sets: five of them hold 35.2% in the first and 76.5% in the second.</p>
 
       <h3>Why a logistic regression</h3>
-      <p>After tuning, five kinds of model scored between 0.743 and 0.753. The score of one model moves by about 0.023 from fold to fold, so they cannot be told apart. Our rule then picks the simplest one, which is also the one that can show its reasons: one weight for each measurement.</p>
+      <p>After tuning on the first dataset, five kinds of model scored between 0.743 and 0.753. The score of one model moves by about 0.023 from fold to fold, so they cannot be told apart. Our rule then picks the simplest one, which is also the one that can show its reasons: one weight for each measurement.</p>
+      <p>With two datasets the picture is the same. Reading the host name, five kinds of model reach a balanced accuracy between 0.625 and 0.636 on links from a third source.</p>
     </div>
   </div>
 </section>
@@ -189,18 +198,18 @@
     <p class="part-name">The shortcut</p>
     <div class="part-body">
       <h2 id="shortcut-title">The near-perfect score was a shortcut</h2>
-      <p>A model that reads the whole link scores 0.996 out of 1 on the same test. In cross-validation every kind of model we tried scores between 0.983 and 0.996 that way, even the simplest. A score like that is a warning, so we looked at how the links in the dataset are written.</p>
+      <p>We started with one dataset, PhiUSIIL. A model that reads the whole link scores 0.996 out of 1 on its test links. In cross-validation every kind of model we tried scores between 0.983 and 0.996 that way, even the simplest. A score like that is a warning, so we looked at how the links in the dataset are written.</p>
 
       <figure class="chart narrow">
         <figcaption>Links written as <code>https://www.</code> plus a host name, with nothing after it</figcaption>
-        <p class="sub">Share of each class in the training data.</p>
+        <p class="sub">Share of each class in the training data of the first dataset.</p>
         <ul class="bars">
           <li><span class="label">Legitimate links</span><span class="track"><span class="fill c-legit" style="--v:100.0"></span></span><span class="value">100.0%</span></li>
           <li><span class="label">Phishing links</span><span class="track"><span class="fill c-phish" style="--v:1.1"></span></span><span class="value">1.1%</span></li>
         </ul>
       </figure>
 
-      <p>Every legitimate link in the dataset has the same shape. A model does not need to know anything about phishing. It only has to recognise how the legitimate list was written down. A one-line rule, &ldquo;phishing unless written as <code>https://www.host</code>&rdquo;, scores 0.995 on the test links.</p>
+      <p>Every legitimate link in that dataset has the same shape. A model does not need to know anything about phishing. It only has to recognise how the legitimate list was written down. A one-line rule, &ldquo;phishing unless written as <code>https://www.host</code>&rdquo;, scores 0.995 on the test links.</p>
 
       <div class="table-wrap ways-box" data-ways-box hidden>
         <table class="ways" role="table">
@@ -211,28 +220,28 @@
         <p class="chart-note">This table follows the link in the checker at the top of the page. Our model gives the same answer in every row, because it never reads the scheme, the <code>www.</code> or the path. The other model learned that a legitimate link looks like the first row.</p>
       </div>
 
-      <p>The same happens on 5,000 legitimate test links. As collected, the whole-link model flagged 0.0% of them. Rewritten without <code>www.</code>, the same websites were flagged 100.0% of the time. Our model flagged 7.8% both times.</p>
+      <p>The same happens on 5,000 legitimate test links. As collected, the whole-link model flagged 0.0% of them. Rewritten without <code>www.</code>, the same websites were flagged 100.0% of the time. A model that reads only the host name cannot change its answer.</p>
 
       <figure class="chart narrow">
         <figcaption>On links we collected ourselves</figcaption>
         <p class="sub">5,030 links: 3,554 phishing, and 1,476 legitimate from 531 well-known websites.</p>
         <ul class="bars">
           <li class="group">Legitimate links flagged by mistake</li>
-          <li><span class="label">Our model</span><span class="track"><span class="fill c-main" style="--v:14.3"></span></span><span class="value">14.3%</span></li>
+          <li><span class="label">Our model</span><span class="track"><span class="fill c-main" style="--v:7.9"></span></span><span class="value">7.9%</span></li>
           <li><span class="label">Whole-link model</span><span class="track"><span class="fill c-all" style="--v:91.1"></span></span><span class="value">91.1%</span></li>
           <li class="group">Phishing links caught</li>
-          <li><span class="label">Our model</span><span class="track"><span class="fill c-main" style="--v:79.0"></span></span><span class="value">79.0%</span></li>
+          <li><span class="label">Our model</span><span class="track"><span class="fill c-main" style="--v:72.2"></span></span><span class="value">72.2%</span></li>
           <li><span class="label">Whole-link model</span><span class="track"><span class="fill c-all" style="--v:99.2"></span></span><span class="value">99.2%</span></li>
         </ul>
       </figure>
 
-      <p>Real websites are not all written as <code>https://www.host</code>, so the whole-link model flags almost everything. That is why the checker reads the host name only: it is the one part of a link that varies freely in both classes. Adding the path looks better on the dataset (F1 0.817 instead of 0.758), and then flags 85.0% of the legitimate links we collected, because the dataset has no legitimate link with a path to learn from.</p>
+      <p>Real websites are not all written as <code>https://www.host</code>, so the whole-link model flags almost everything. That is why the checker reads the host name only: it is the one part of a link that varies freely in both classes. Adding the path looked better on that dataset (F1 0.817 instead of 0.758), and then flagged 85.0% of the legitimate links we collected, because the dataset has no legitimate link with a path to learn from.</p>
 
       <details>
         <summary>All the models, on both sets of measurements</summary>
         <div class="table-wrap">
           <table>
-            <caption>F1 in cross-validation, grouped by website</caption>
+            <caption>F1 in cross-validation on the first dataset, grouped by website</caption>
             <thead>
               <tr><th scope="col">Model</th><th scope="col" class="n">Host name only (15)</th><th scope="col" class="n">Whole link (35)</th></tr>
             </thead>
@@ -252,17 +261,78 @@
   </div>
 </section>
 
+<section class="part" id="second" aria-labelledby="second-title">
+  <div class="frame">
+    <p class="part-name">Second dataset</p>
+    <div class="part-body">
+      <h2 id="second-title">A second dataset made it more careful, not more accurate</h2>
+      <p>The first version of the model learned from PhiUSIIL alone. Almost none of that dataset&rsquo;s legitimate links has a subdomain (2.7%) and none has a path. So the first model flagged every legitimate link with a subdomain, and it could learn nothing about what follows the host name.</p>
+      <p>We added a dataset that was collected in another way: 149,726 links, the legitimate ones from the Common Crawl web archive and the phishing ones from PhishTank. Its legitimate links are pages inside websites, and 33.0% of them have a subdomain. The same kind of model was trained again, on 78,678 links of both datasets.</p>
+
+      <div class="chart-pair">
+        <figure class="chart">
+          <figcaption>Legitimate links flagged by mistake</figcaption>
+          <p class="sub">Shorter is better. The first model learned from one dataset, this model from two.</p>
+          <ul class="bars ranged versions">
+            <li class="group">Links we collected</li>
+            <li><span class="label">First model</span><span class="track"><span class="fill c-first" style="--v:14.3"></span><span class="range" style="--v:14.3;--e:2.6"></span></span><span class="value">14.3%</span><span class="pm">±2.6</span></li>
+            <li><span class="label">This model</span><span class="track"><span class="fill c-main" style="--v:7.9"></span><span class="range" style="--v:7.9;--e:2.3"></span></span><span class="value">7.9%</span><span class="pm">±2.3</span></li>
+            <li class="group">Test links of the first dataset</li>
+            <li><span class="label">First model</span><span class="track"><span class="fill c-first" style="--v:7.9"></span><span class="range" style="--v:7.9;--e:1.0"></span></span><span class="value">7.9%</span><span class="pm">±1.0</span></li>
+            <li><span class="label">This model</span><span class="track"><span class="fill c-main" style="--v:6.7"></span><span class="range" style="--v:6.7;--e:0.7"></span></span><span class="value">6.7%</span><span class="pm">±0.7</span></li>
+            <li class="group">Test links of the second dataset</li>
+            <li><span class="label">First model</span><span class="track"><span class="fill c-first" style="--v:34.2"></span><span class="range" style="--v:34.2;--e:10.4"></span></span><span class="value">34.2%</span><span class="pm">±10.4</span></li>
+            <li><span class="label">This model</span><span class="track"><span class="fill c-main" style="--v:20.6"></span><span class="range" style="--v:20.6;--e:9.0"></span></span><span class="value">20.6%</span><span class="pm">±9.0</span></li>
+          </ul>
+        </figure>
+        <figure class="chart">
+          <figcaption>Phishing links caught</figcaption>
+          <p class="sub">Longer is better.</p>
+          <ul class="bars ranged versions">
+            <li class="group">Links we collected</li>
+            <li><span class="label">First model</span><span class="track"><span class="fill c-first" style="--v:79.0"></span><span class="range" style="--v:79.0;--e:1.6"></span></span><span class="value">79.0%</span><span class="pm">±1.6</span></li>
+            <li><span class="label">This model</span><span class="track"><span class="fill c-main" style="--v:72.2"></span><span class="range" style="--v:72.2;--e:1.8"></span></span><span class="value">72.2%</span><span class="pm">±1.8</span></li>
+            <li class="group">Test links of the first dataset</li>
+            <li><span class="label">First model</span><span class="track"><span class="fill c-first" style="--v:67.4"></span><span class="range" style="--v:67.4;--e:14.1"></span></span><span class="value">67.4%</span><span class="pm">±14.1</span></li>
+            <li><span class="label">This model</span><span class="track"><span class="fill c-main" style="--v:60.9"></span><span class="range" style="--v:60.9;--e:16.4"></span></span><span class="value">60.9%</span><span class="pm">±16.4</span></li>
+            <li class="group">Test links of the second dataset</li>
+            <li><span class="label">First model</span><span class="track"><span class="fill c-first" style="--v:84.2"></span><span class="range" style="--v:84.2;--e:10.3"></span></span><span class="value">84.2%</span><span class="pm">±10.3</span></li>
+            <li><span class="label">This model</span><span class="track"><span class="fill c-main" style="--v:82.3"></span><span class="range" style="--v:82.3;--e:10.8"></span></span><span class="value">82.3%</span><span class="pm">±10.8</span></li>
+          </ul>
+        </figure>
+      </div>
+
+      <p>On the links we collected, the retrained model raises about half as many false alarms as the first one, and it catches fewer phishing links. Balanced accuracy gives both kinds of mistake the same weight, and it did not move: 0.822 against 0.823. When its alarm level is moved until it flags as many legitimate links as the first model, it catches 78.1% against 79.0%. So it is a more careful model, not a more accurate one.</p>
+      <p>On the test links of the first dataset it got a little worse: balanced accuracy fell by 0.027. On those of the second dataset it rose by 0.058.</p>
+
+      <h3>What it fixed</h3>
+      <p>Legitimate links with a subdomain. The first model flagged all of them. The retrained model flags 37.9% of the 132 among the links we collected, and 37.7% of the 159 in the test links of the first dataset. The weight of the subdomain count went from +1.477 to +0.003.</p>
+      <p class="then-now" data-before-box hidden><span data-before></span> <button type="button" class="text-button" data-url="https://docs.python.org/3/">Check docs.python.org</button></p>
+
+      <h3>A new shortcut, and how we caught it</h3>
+      <p>The second dataset brought a shortcut of its own. In its training part 307 legitimate links are written with a port number, such as <code>:443</code>, and only 10 phishing links. A model that reads whether a port is written learns that a port means legitimate. Writing <code>:443</code> after the host of an <code>https://</code> link does not change where it leads. It made that model miss almost every phishing link: of 4,394 phishing links from a third source it caught 2.3% instead of 37.1%. We found this by reading its most confident mistakes. The model of this page does not read the port: it takes 14 measurements, not 15.</p>
+
+      <h3>Why it still does not read the path</h3>
+      <p>The second dataset has legitimate links with a path, so we tried the path again. Models that read it score higher on nearly every test set, and they fail a simple check. Take 1,913 homepages of legitimate websites that no model was trained on, and add <code>/login</code> to each. A logistic regression that reads the path then flags 41.2% of them instead of 10.1%. Of the 12 models we compared, gradient boosting that reads the path has the highest score on links from a third source, and one ordinary path added to those homepages moves the share it flags by 89 points.</p>
+      <p>The legitimate links of the second dataset come from only 528 websites. A model can learn which paths those websites use. That is not the same as learning what a phishing path looks like. The model of this page gives one answer however an address is written.</p>
+      <p>We made this check a rule only after a first comparison had picked a path-reading model, and after we had looked at test scores. Section 11 of the notebook says so, and it lists every model we rejected with its scores. Most of them score higher than the one we kept.</p>
+    </div>
+  </div>
+</section>
+
 <section class="part" id="limits" aria-labelledby="limits-title">
   <div class="frame">
     <p class="part-name">Limits</p>
     <div class="part-body">
       <h2 id="limits-title">Where it goes wrong</h2>
       <ul class="limits">
-        <li><strong>It distrusts subdomains.</strong> It flagged all 159 legitimate test links that have a subdomain. In the training data 2.7% of the legitimate links have one, against 54.0% of the phishing links. <button type="button" class="text-button" data-url="https://docs.python.org/3/">Check docs.python.org</button></li>
-        <li><strong>It misses phishing on ordinary-looking host names.</strong> 99.9% of the phishing links it missed have no subdomain. If anything gives those away it is the path, and the model does not read the path.</li>
-        <li><strong>It raises more false alarms outside the dataset.</strong> 7.9% of the legitimate test links, and 14.3% of the legitimate links we collected.</li>
+        <li><strong>It still distrusts subdomains.</strong> It flags 37.9% of the legitimate links with a subdomain among the links we collected, and 59.4% in the test links of the second dataset. <button type="button" class="text-button" data-url="https://support.microsoft.com">Check support.microsoft.com</button></li>
+        <li><strong>It distrusts newer endings.</strong> A host name with one of the seven oldest endings (.com, .org, .net, .edu, .gov, .mil, .int) or with a country code gets a strong push towards legitimate. Any other ending does not. It flagged all 53 legitimate links with another ending that we collected. <button type="button" class="text-button" data-url="https://web.dev">Check web.dev</button></li>
+        <li><strong>It misses phishing on ordinary-looking host names.</strong> Of the phishing links it missed among the ones we collected, 72.8% have one of those old endings, and 82.3% have no subdomain. If anything gives those away it is the path, and the model does not read the path.</li>
+        <li><strong>One weight rests on very few links.</strong> Punycode, the <code>xn--</code> spelling of a host name with letters outside the English alphabet, has the largest weight of all (+5.163). It rests on 41 training links, all of them phishing. A legitimate website with such a name is flagged.</li>
+        <li><strong>The results change a lot from one source to the next.</strong> It flagged 6.7%, 7.9% and 20.6% of the legitimate links in three sets. On 9,128 older links from a third source, collected in 2020, it caught only 37.8% of the phishing links.</li>
         <li><strong>Our own links are one day&rsquo;s catch.</strong> They were collected on 22 December 2026, and the legitimate ones come from very popular websites only.</li>
-        <li><strong>The labels are the dataset&rsquo;s.</strong> We did not check them one by one.</li>
+        <li><strong>The labels are the datasets&rsquo;.</strong> We did not check them one by one.</li>
       </ul>
       <p>A link the model flags deserves a closer look. A link it does not flag is not cleared.</p>
     </div>
@@ -278,23 +348,25 @@
       <p>Phishing links are handled as text only. Nothing in the project opens, requests or resolves one.</p>
 
       <dl class="files">
-        <div><dt><a href="https://github.com/diondauti/url/blob/main/notebook.ipynb">The notebook</a></dt><dd>The full analysis in 11 sections, saved with its results.</dd></div>
+        <div><dt><a href="https://github.com/diondauti/url/blob/main/notebook.ipynb">The notebook</a></dt><dd>The full analysis in 12 sections, saved with its results.</dd></div>
         <div><dt><a href="../poster/poster.pdf">The poster</a></dt><dd>The project on one page, as a PDF.</dd></div>
-        <div><dt><a href="https://github.com/diondauti/url">The repository</a></dt><dd>Code, data, the saved model and 157 automatic tests.</dd></div>
+        <div><dt><a href="https://github.com/diondauti/url">The repository</a></dt><dd>Code, data, the saved model and 176 automatic tests.</dd></div>
       </dl>
 
       <h3>Run it yourself</h3>
-      <p>From the root folder of the repository, with Python 3.12. The dataset is part of the repository, so nothing is downloaded.</p>
+      <p>From the root folder of the repository, with Python 3.12. The three datasets are part of the repository, so nothing is downloaded.</p>
 <pre><code>python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m pytest
 .venv/bin/python train.py
 .venv/bin/streamlit run app.py</code></pre>
-      <p>The last line opens the same model as an app. To run the whole analysis again, execute <code>notebook.ipynb</code>. It takes about 10 minutes.</p>
+      <p>The last line opens the same model as an app. To run the whole analysis again, execute <code>notebook.ipynb</code>. It takes about 14 minutes.</p>
 
       <h3>Data</h3>
       <ul class="sources">
         <li><a href="https://archive.ics.uci.edu/dataset/967">PhiUSIIL Phishing URL Dataset</a>, Prasad and Chandra, UCI Machine Learning Repository. 235,795 links, of which we used 50,000. Licence: CC BY 4.0.</li>
+        <li><a href="https://doi.org/10.17632/3jddhy2f6s.1">Phishing URL dataset</a>, Tandin Wangchuk, Mendeley Data, 2026: the second dataset. 149,726 links, of which we used 49,659. Licence: CC BY 4.0.</li>
+        <li><a href="https://doi.org/10.17632/c2gw7fy2j4.3">Web page phishing detection</a>, Hannousse and Yahiouche, Mendeley Data, 2021: the links from a third source. We used 9,128 of them to compare models, and none for training. Licence: CC BY 4.0.</li>
         <li><a href="https://openphish.com">OpenPhish</a> community feed, for phishing links we collected. Research use under its terms of use.</li>
         <li><a href="https://github.com/Phishing-Database/Phishing.Database">Phishing.Database</a>, also for phishing links. MIT licence.</li>
         <li><a href="https://tranco-list.eu">Tranco</a> list of popular domains, Le Pochat and others, NDSS 2019, for the legitimate links.</li>
@@ -307,7 +379,7 @@
 
 <footer class="foot">
   <div class="frame">
-    <p>Gone Phishing: Dion, Isela and Klei. The numbers on this page come from the notebook run of 22 December 2026.</p>
+    <p>Gone Phishing: Dion, Isela and Klei. The numbers on this page come from the notebook run of 23 December 2026.</p>
     <p>The checker runs in your browser. This page loads no file from another website and sends nothing anywhere. Set in <a href="fonts/LICENCE.txt">Ubuntu Sans and Ubuntu Sans Mono</a>.</p>
   </div>
 </footer>
@@ -355,7 +427,7 @@
   "domain": "registered name",
   "suffix": "ending",
   "ip": "IP address",
-  "port": "port: the model reads only that one is written",
+  "port": "port, not read",
   "dots": "not read",
   "rest": "path and query, not read",
   "slash": "not read",
@@ -368,6 +440,7 @@
   "none": "no push"
  },
  "ways": "{host}, written four ways",
+ "before": "For the link in the checker at the top of the page, {host}: the first model says {before} ({beforeVerdict}), and the model of this page says {now} ({nowVerdict}).",
  "features": {
   "host_length": "Length of the host name",
   "domain_length": "Length of the registered name",
@@ -380,7 +453,6 @@
   "host_entropy": "How mixed the characters are",
   "n_suspicious_words_host": "Words such as login or secure",
   "host_is_ip": "The host is an IP address",
-  "has_port": "A port number is written",
   "has_punycode": "Punycode (xn--)",
   "tld_is_legacy": "Old ending, such as .com or .org",
   "tld_is_country": "The ending is a country code"

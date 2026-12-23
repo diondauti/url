@@ -4,7 +4,8 @@
    One type family in two cuts: Ubuntu Sans for text, Ubuntu Sans Mono for links.
    Colour is kept for data. The four data colours are the ones the notebook uses in every chart:
    blue for legitimate links, orange for phishing links, violet for our model, green for the model
-   that reads the whole link. Everything else is ink, pencil grey or paper. */
+   that reads the whole link. The first version of our model is drawn in the same violet as an
+   outline. Everything else is ink, pencil grey or paper. */
 
 @font-face {
   font-family: "Ubuntu Sans derivative Web Subset";
@@ -367,6 +368,12 @@ h1 { font-weight: 300; font-size: clamp(2.75rem, 1.4rem + 6vw, 4.75rem); line-he
 .fill.c-phish { background: var(--phish); }
 .fill.c-main { background: var(--main); }
 .fill.c-all { background: var(--all); }
+/* The first model is the same model before the second dataset: the same colour, not filled. */
+.fill.c-first { background: var(--paper); box-shadow: inset 0 0 0 2px var(--main); }
+.bars.versions { --label-w: 6.25rem; }
+:lang(sq) .bars.versions { --label-w: 7.25rem; }
+.then-now { padding: 0.875rem 0; border-block: 1px solid var(--rule); }
+.then-now .text-button { padding: 0; }
 .range {
   position: absolute; top: 50%; height: 0.5rem; margin-top: -0.25rem;
   left: calc(max(0, var(--v) - var(--e)) * 1%);

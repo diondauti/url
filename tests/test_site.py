@@ -26,7 +26,7 @@ from src import export_site  # noqa: E402
 from src.features import (  # noqa: E402
     BINARY_FEATURES, FEATURE_NAMES, HOST_FEATURES, LEGACY_TLDS, SUSPICIOUS_WORDS, extract_features, feature_frame, normalise_url,
 )
-from src.model import MAX_URL_LENGTH, check_url  # noqa: E402
+from src.model import FEATURE_SETS, MAX_URL_LENGTH, SHIPPED_FEATURES, check_url  # noqa: E402
 
 SITE = ROOT / "site"
 PAGES = ["index.html", "index-sq.html"]
@@ -40,7 +40,7 @@ URLS = [
     "http://secure-login.account-update.example.com/verify/password", "http://EXAMPLE.COM/LOGIN?next=%2Fhome%20page&bad=%zz",
     "http://a.b.c.d.e.example.com.br/", "http://example.com\\path\\x", "http://example.com/a?b#c?d#e", "\thttp://exam\nple.com/ ",
     "http://1.2.3.4/login", "http://3232235777/", "http://0xC0A80101/a", "http://192.168.1.1:99999/", "http://example.com:abc/",
-    "http://example.com:/a", "http://example.com:80:90/", "example.com:8080", "http://192.0.2.10:8080/login",
+    "http://example.com:/a", "http://example.com:80:90/", "example.com:8080", "http://192.0.2.10:8080/login", "http://192.0.2.10/login",
     "http://www.1.2.3.4/", "http://1.2.3/", "http://1.2.3.4.5/", "http://0x1.0x2.0x3.0x4/", "http://256.1.1.1/", "http://01.02.03.04/",
     "http://[2001:db8::1]:8080/x", "http://[::1]/", "http://[::ffff:1.2.3.4]/", "http://[1:2:3]/", "http://[fe80::1%eth0]/", "http://[::1", "http://[abc]def/",
     "http://[::1]def/", "http://[::1]:/", "http://www.[::1]:80/", "http://[www.example.com]/", "http://[a.com", "www.[a.com", "www.[a.com:80", "http://[]/",
@@ -97,11 +97,12 @@ const links = given.urls.map(url => {
     pieces: read.pieces,
     segments: page.segments(url),
     main: page.score("main", read.features).probability,
+    first: page.score("first", read.features).probability,
     all: page.score("all", read.features).probability,
   };
 });
 const checks = given.typed.map(text => page.checkUrl(text));
-process.stdout.write(JSON.stringify({ links: links, checks: checks, threshold: page.threshold, bands: page.scoreBands }));
+process.stdout.write(JSON.stringify({ links: links, checks: checks, threshold: page.threshold, bands: page.scoreBands, readsPort: page.readsPort }));
 """
 
 
@@ -160,13 +161,14 @@ def browser_rows(browser) -> list:
 # ----------------------------------------------------------------------------- the data files
 
 def test_model_file_belongs_to_the_current_feature_code(model):
-    assert [entry["name"] for entry in model["main"]["features"]] == HOST_FEATURES
-    assert [entry["name"] for entry in model["all"]["features"]] == FEATURE_NAMES
+    for key, columns in FEATURE_SETS.items():           # "main" is the model the page uses, "first" and "all" are shown for comparison
+        assert [entry["name"] for entry in model[key]["features"]] == columns, key
+    assert [entry["name"] for entry in model["main"]["features"]] == [name for name in HOST_FEATURES if name != "has_port"]
     assert model["suspiciousWords"] == list(SUSPICIOUS_WORDS)
     assert model["legacyTlds"] == sorted(LEGACY_TLDS)
     assert model["threshold"] == 0.5
     assert model["maxUrlLength"] == MAX_URL_LENGTH
-    for entry in model["main"]["features"] + model["all"]["features"]:
+    for entry in model["main"]["features"] + model["first"]["features"] + model["all"]["features"]:
         assert entry["flag"] == (entry["name"] in BINARY_FEATURES)
         assert np.isfinite(entry["weight"])
         if not entry["flag"]:
@@ -210,9 +212,20 @@ def test_browser_code_computes_the_same_features_as_python(browser_rows):
 
 def test_browser_code_gives_the_same_probabilities_as_the_exported_models(browser_rows, model):
     frame = feature_frame(URLS)
-    for key in ("main", "all"):
+    for key in ("main", "first", "all"):
         expected = export_site.apply_numbers(model[key], frame)
         assert [row[key] for row in browser_rows] == pytest.approx(list(expected), abs=1e-9)
+
+
+def test_the_model_of_the_page_gives_one_answer_however_the_address_is_written(browser, browser_rows):
+    """Scheme, "www.", path and port are not read by the model of the page (notebook section 11.5). The first model read the port."""
+    assert browser["readsPort"] is False
+    scores = {url: row for url, row in zip(URLS, browser_rows)}
+    same_site = ["example.com", "www.example.com", "https://www.example.com", "https://www.example.com/", "https://example.com/#", "example.com:8080",
+                 "http://example.com:/a", "http://user@example.com", "EXAMPLE.com/Path"]
+    assert all(scores[url]["main"] == pytest.approx(scores["example.com"]["main"], abs=1e-12) for url in same_site)
+    assert scores["example.com:8080"]["first"] != pytest.approx(scores["example.com"]["first"], abs=1e-6)
+    assert scores["http://192.0.2.10:8080/login"]["main"] == pytest.approx(scores["http://192.0.2.10/login"]["main"], abs=1e-12)
 
 
 def test_browser_code_hands_on_the_threshold_and_the_bands_of_the_model_file(browser, model):
@@ -289,7 +302,7 @@ def test_pages_load_the_scripts_and_hold_every_text_the_checker_shows(page):
     assert "{{" not in html                                               # no number was left unfilled
     words = checker_words(html)
 
-    assert set(words["features"]) == set(HOST_FEATURES)
+    assert set(words["features"]) == set(SHIPPED_FEATURES)              # a name for every measurement the page can show
     assert set(words["problems"]) == {name for _, name in REMARKS}
     assert SEGMENT_KINDS | {"schemeAdded", "slash", "host"} <= set(words["parts"])
     for group, key in re.findall(r"TEXT\.(\w+)(?:\.(\w+))?", code):      # every sentence the script asks for by name
@@ -303,6 +316,8 @@ def test_pages_load_the_scripts_and_hold_every_text_the_checker_shows(page):
     assert "{max}" in words["problems"]["long"] and "{scheme}" in words["problems"]["scheme"]
     assert all(blank in words["band"] for blank in ("{urls}", "{from}", "{to}", "{share}"))
     assert "{value}" in words["announce"] and "{verdict}" in words["announce"] and "{host}" in words["ways"]
+    assert all(blank in words["before"] for blank in ("{host}", "{before}", "{beforeVerdict}", "{now}", "{nowVerdict}"))
+    assert "not read" in words["parts"]["port"] or "nuk lexohet" in words["parts"]["port"]      # the page does not claim that the port is read
     counted = words["more"] + words["labels"]["subdomain"] + words["labels"]["host"] + words["parts"]["subdomain"] + words["parts"]["host"]
     assert len(counted) == 10 and all("{n}" in sentence for sentence in counted)
 

@@ -2,16 +2,19 @@
 
     python train.py
 
-Writes three files in the repository root:
+Writes four files in the repository root:
 
     model.joblib                the final model: one scikit-learn Pipeline, URL text in, P(phishing) out
+    model_first.joblib          the first model (PhiUSIIL only), kept so the app can show what the second dataset changed
     model_all_features.joblib   the all-features model, kept only as the warning example the app can show
     model_info.json             what the app says about the model: test scores with their ranges, the scores
                                 at other thresholds, and how often each band of scores was phishing
 
-The model is the one the notebook selects in section 8.3 (see the SETTINGS block of src/model.py): the same
-50,000 URLs, the same split grouped by domain, the same preprocessing. The scores printed here must equal
-section 8.5 of the notebook. Nothing is tuned here and the test set is not used to choose anything.
+The final model is the retrained model of notebook section 11: the logistic regression that section 8.3 selects
+(see the SETTINGS block of src/model.py), on the 14 host features of section 11.5, trained on the combined training
+set of section 11.2 (PhiUSIIL and the second dataset). The same URLs, the same splits grouped by domain and the same
+preprocessing as in the notebook. The scores printed here must equal sections 8.5, 9, 10 and 11.7 of the notebook.
+Nothing is tuned here and no test set is used to choose anything.
 
 Everything is text work. No URL is requested, opened or resolved. 1 = phishing, 0 = legitimate.
 """
@@ -23,6 +26,7 @@ from pathlib import Path
 
 import joblib
 import numpy as np
+import pandas as pd
 import sklearn
 from sklearn.tree import DecisionTreeClassifier
 
@@ -31,15 +35,22 @@ sys.path.insert(0, str(ROOT))
 
 from src.features import HOST_FEATURES  # noqa: E402
 from src.model import (  # noqa: E402
-    ALL_NAME, MAIN_NAME, RANDOM_STATE, RAW_CSV, THRESHOLD,
-    confusion_counts, give_or_take, host_features, load_fresh, load_working_set, make_url_pipeline,
-    resampled_scores, score_bands, scores_from_counts, split_by_domain,
+    ALL_NAME, FIRST_NAME, OUTSIDE_CSV, RANDOM_STATE, RAW_CSV, RETRAINED_NAME, SECOND_CSV, SHIPPED_FEATURES, THRESHOLD,
+    confusion_counts, give_or_take, host_features, load_fresh, load_outside_set, load_parts, make_url_pipeline,
+    resampled_scores, score_bands, scores_from_counts,
 )
 
 MODEL_FILE = ROOT / "model.joblib"
+FIRST_FILE = ROOT / "model_first.joblib"
 ALL_FEATURES_FILE = ROOT / "model_all_features.joblib"
 INFO_FILE = ROOT / "model_info.json"
 BASELINE_NAME, RULE_NAME = "Baseline (majority class)", "Baseline (one rule)"
+SET_NAMES = {          # key in model_info.json -> (name in the printout, where the notebook has the same numbers)
+    "test": ("PhiUSIIL test set", "sections 8.5, 9 and 11.7"),
+    "second_test": ("Second dataset, test part", "section 11.7"),
+    "fresh": ("Fresh set", "sections 10 and 11.7"),
+    "outside": ("Outside set (used for choosing)", "section 11.7"),
+}
 
 
 def scored(labels, predicted, domains) -> dict:
@@ -47,6 +58,8 @@ def scored(labels, predicted, domains) -> dict:
     counts = confusion_counts(labels, predicted)
     point = scores_from_counts(*(counts[key] for key in ("TP", "FP", "FN", "TN")))
     resampled = resampled_scores(labels, predicted, domains)
+    point["balanced accuracy"] = (point["recall"] + 1 - point["false positive rate"]) / 2
+    resampled["balanced accuracy"] = (resampled["recall"] + 1 - resampled["false positive rate"]) / 2
     result = {}
     for name, value in point.items():
         key = name.replace(" ", "_")
@@ -56,89 +69,93 @@ def scored(labels, predicted, domains) -> dict:
 
 
 def show(name: str, s: dict) -> None:
-    print(f"  {name:<28} F1 {s['f1']:.3f} give or take {s['f1_give_or_take']:.3f}   "
-          f"caught {s['recall']:.1%}   false alarms {s['false_positive_rate']:.1%}   "
-          f"TP {s['TP']:,}  FP {s['FP']:,}  FN {s['FN']:,}  TN {s['TN']:,}")
+    print(f"  {name:<32} false alarms {s['false_positive_rate']:.1%}   caught {s['recall']:.1%}   balanced accuracy {s['balanced_accuracy']:.3f}   "
+          f"F1 {s['f1']:.3f} give or take {s['f1_give_or_take']:.3f}   TP {s['TP']:,}  FP {s['FP']:,}  FN {s['FN']:,}  TN {s['TN']:,}")
 
 
 def main() -> int:
-    if not RAW_CSV.exists():
-        print(f"{RAW_CSV.relative_to(ROOT)} not found. It is part of the repository; restore it, or run the notebook, which downloads it.")
-        return 1
+    for path in (RAW_CSV, SECOND_CSV, OUTSIDE_CSV):
+        if not path.exists():
+            print(f"{path.relative_to(ROOT)} not found. It is part of the repository; restore it, or run the notebook, which downloads it.")
+            return 1
 
-    data = load_working_set()
-    train_idx, test_idx = split_by_domain(data)
-    urls_train, y_train = data["url"].iloc[train_idx], data["label"].iloc[train_idx].astype(int)
-    urls_test, y_test = data["url"].iloc[test_idx], data["label"].iloc[test_idx].astype(int)
-    domains_test = data["domain"].iloc[test_idx]
-    print(f"Working set: {len(data):,} URLs, {len(train_idx):,} for training and {len(test_idx):,} held out")
+    parts = load_parts()
+    train, first_train = parts["train"], parts["first_train"]
+    print(f"Combined training set: {len(train):,} URLs ({len(first_train):,} from PhiUSIIL, {len(parts['second_train']):,} from the second dataset)")
 
-    # The two models, each as one Pipeline that starts from the URL text.
-    main_model = make_url_pipeline("main").fit(urls_train, y_train)
-    all_model = make_url_pipeline("all").fit(urls_train, y_train)
-    main_proba = main_model.predict_proba(urls_test)[:, 1]
-    all_proba = all_model.predict_proba(urls_test)[:, 1]
+    # Each model as one Pipeline that starts from the URL text.
+    main_model = make_url_pipeline("main").fit(train["url"], train["label"].astype(int))                    # the model that ships
+    first_model = make_url_pipeline("first").fit(first_train["url"], first_train["label"].astype(int))      # sections 6 to 10
+    all_model = make_url_pipeline("all").fit(first_train["url"], first_train["label"].astype(int))          # the warning example
+    models = {"main": main_model, "first": first_model, "all": all_model}
 
-    # The two baselines of the notebook, scored on the same test set in the same way.
-    rule = DecisionTreeClassifier(max_depth=1, random_state=RANDOM_STATE).fit(host_features(urls_train), y_train)
+    # The one-rule baseline of the notebook (11.7): the best single question about the host, asked of the combined training set.
+    rule = DecisionTreeClassifier(max_depth=1, random_state=RANDOM_STATE).fit(host_features(train["url"]), train["label"].astype(int))
     rule_feature, rule_cut = HOST_FEATURES[rule.tree_.feature[0]], float(rule.tree_.threshold[0])
     below, above = (rule.tree_.value[node][0][1] for node in (rule.tree_.children_left[0], rule.tree_.children_right[0]))
     rule_text = f"phishing when {rule_feature} {'>' if above > below else '<='} {rule_cut:g}"
 
-    test = {
-        "baseline_majority": scored(y_test, np.zeros(len(y_test), dtype=int), domains_test),
-        "baseline_one_rule": scored(y_test, rule.predict(host_features(urls_test)), domains_test) | {"rule": rule_text},
-        "main": scored(y_test, (main_proba >= THRESHOLD).astype(int), domains_test),
-        "all": scored(y_test, (all_proba >= THRESHOLD).astype(int), domains_test),
-    }
-    gain = (resampled_scores(y_test, (main_proba >= THRESHOLD).astype(int), domains_test)["f1"]
-            - resampled_scores(y_test, rule.predict(host_features(urls_test)), domains_test)["f1"])
-    test["main_minus_one_rule_f1"] = round(test["main"]["f1"] - test["baseline_one_rule"]["f1"], 6)
-    test["main_minus_one_rule_f1_give_or_take"] = round(give_or_take(gain), 6)
-
-    print("Held-out test set (compare with section 8.5 of the notebook):")
-    show(BASELINE_NAME, test["baseline_majority"])
-    show(RULE_NAME, test["baseline_one_rule"])
-    show(MAIN_NAME, test["main"])
-    show(ALL_NAME, test["all"])
-    print(f"  The main model beats the one-rule baseline ({rule_text}) by {test['main_minus_one_rule_f1']:.3f} F1, "
-          f"give or take {test['main_minus_one_rule_f1_give_or_take']:.3f}")
+    tables = {"test": parts["first_test"], "second_test": parts["second_test"]}
+    fresh = load_fresh()
+    if fresh is not None:
+        tables["fresh"] = fresh
+    tables["outside"] = load_outside_set(train["domain"])
 
     info = {
         "trained_on": date.today().isoformat(),
         "scikit_learn": sklearn.__version__,
-        "training_urls": int(len(train_idx)),
-        "test_urls": int(len(test_idx)),
+        "training_urls": int(len(train)),
+        "training_urls_by_dataset": {"phiusiil": int(len(first_train)), "second": int(len(parts["second_train"]))},
+        "features": list(SHIPPED_FEATURES),
         "threshold": THRESHOLD,
         "range": "give or take = half the width of the middle 95% of 1,000 resampled test sets, whole domains drawn together",
-        "test": test,
     }
+    for key, table in tables.items():
+        labels, domains = table["label"].astype(int), table["domain"]
+        entry = {"urls": int(len(table)), "phishing": int(labels.sum()), "legitimate": int((labels == 0).sum())}
+        rule_predicted = rule.predict(host_features(table["url"]))
+        entry["baseline_one_rule"] = scored(labels, rule_predicted, domains) | {"rule": rule_text}
+        if key == "test":
+            entry["baseline_majority"] = scored(labels, np.zeros(len(labels), dtype=int), domains)
+        for name in ("main", "first") + (("all",) if key in ("test", "fresh") else ()):
+            entry[name] = scored(labels, (models[name].predict_proba(table["url"])[:, 1] >= THRESHOLD).astype(int), domains)
+        main_predicted = (main_model.predict_proba(table["url"])[:, 1] >= THRESHOLD).astype(int)
+        gain = resampled_scores(labels, main_predicted, domains)["f1"] - resampled_scores(labels, rule_predicted, domains)["f1"]
+        entry["main_minus_one_rule_f1"] = round(entry["main"]["f1"] - entry["baseline_one_rule"]["f1"], 6)
+        entry["main_minus_one_rule_f1_give_or_take"] = round(give_or_take(gain), 6)
+        info[key] = entry
 
-    fresh = load_fresh()
-    if fresh is not None:
-        info["fresh"] = {
-            "urls": int(len(fresh)), "phishing": int(fresh["label"].sum()), "legitimate": int((fresh["label"] == 0).sum()),
-            "main": scored(fresh["label"], (main_model.predict_proba(fresh["url"])[:, 1] >= THRESHOLD).astype(int), fresh["domain"]),
-            "all": scored(fresh["label"], (all_model.predict_proba(fresh["url"])[:, 1] >= THRESHOLD).astype(int), fresh["domain"]),
-        }
-        print("Fresh test set (compare with section 10 of the notebook):")
-        show(MAIN_NAME, info["fresh"]["main"])
-        show(ALL_NAME, info["fresh"]["all"])
+        title, where = SET_NAMES[key]
+        print(f"{title}: {entry['urls']:,} URLs (compare with {where} of the notebook)")
+        if key == "test":
+            show(BASELINE_NAME, entry["baseline_majority"])
+        show(RULE_NAME, entry["baseline_one_rule"])
+        show(FIRST_NAME, entry["first"])
+        show(RETRAINED_NAME, entry["main"])
+        if "all" in entry:
+            show(ALL_NAME, entry["all"])
+    print(f"  One-rule baseline: {rule_text}. On the PhiUSIIL test set the retrained model beats it by "
+          f"{info['test']['main_minus_one_rule_f1']:.3f} F1, give or take {info['test']['main_minus_one_rule_f1_give_or_take']:.3f}")
 
     # For the app: what other thresholds would catch and flag, and how often each band of scores was phishing.
-    labels = y_test.to_numpy()
+    # Both are counted on the two held-out test parts together: URLs of the two datasets that no model was trained on.
+    held_out = pd.concat([parts["first_test"], parts["second_test"]], ignore_index=True)
+    labels = held_out["label"].astype(int).to_numpy()
+    proba = main_model.predict_proba(held_out["url"])[:, 1]
+    info["held_out_urls"] = int(len(held_out))
     info["thresholds"] = [
         {"threshold": round(float(cut), 2),
-         "recall": round(float((main_proba[labels == 1] >= cut).mean()), 4),
-         "false_positive_rate": round(float((main_proba[labels == 0] >= cut).mean()), 4)}
+         "recall": round(float((proba[labels == 1] >= cut).mean()), 4),
+         "false_positive_rate": round(float((proba[labels == 0] >= cut).mean()), 4)}
         for cut in np.arange(0.05, 0.96, 0.05)
     ]
-    info["score_bands"] = score_bands(labels, main_proba)
+    info["score_bands"] = score_bands(labels, proba)
 
     joblib.dump(main_model, MODEL_FILE)
+    joblib.dump(first_model, FIRST_FILE)
     joblib.dump(all_model, ALL_FEATURES_FILE)
     INFO_FILE.write_text(json.dumps(info, indent=1) + "\n", encoding="utf-8")
-    for path in (MODEL_FILE, ALL_FEATURES_FILE, INFO_FILE):
+    for path in (MODEL_FILE, FIRST_FILE, ALL_FEATURES_FILE, INFO_FILE):
         print(f"wrote {path.relative_to(ROOT)} ({path.stat().st_size / 1024:.0f} kB)")
     return 0
 

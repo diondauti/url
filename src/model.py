@@ -4,9 +4,13 @@ The pipeline takes URL strings and returns P(phishing):
 
     URL text  ->  features (src/features.py)  ->  log(1 + x) and standardise  ->  logistic regression
 
-The data loading, the split and the model settings repeat the notebook (sections 2, 3, 4, 6.1 and 8.3), so a
-model built here is the model of the notebook. train.py prints its test scores; they must equal section 8.5.
-After a notebook run that selects another model or other settings, change the SETTINGS block to match it.
+The data loading, the splits and the model settings repeat the notebook (sections 2, 3, 4, 6.1, 8.3 and 11), so
+a model built here is a model of the notebook. train.py prints its test scores; they must equal sections 8.5
+and 11.7. After a notebook run that selects another model or other settings, change the SETTINGS block to match.
+
+Two models share this code. The first model is trained on PhiUSIIL alone and reads the 15 host features
+(sections 1 to 10). The model that ships is the same pipeline trained on PhiUSIIL and on a second dataset, and
+it reads 14 of them: section 11.5 shows why has_port had to go.
 
 Everything is text work. No URL is requested, opened or resolved. Label convention: 1 = phishing, 0 = legitimate.
 """
@@ -36,29 +40,39 @@ BOOTSTRAP_ROUNDS = 1000       # resampled test sets behind every "give or take"
 # ---------------------------------------------------------------------------------------------------------
 
 ROOT = Path(__file__).resolve().parents[1]
-RAW_CSV = ROOT / "data" / "raw" / "phiusiil.csv.gz"
+RAW_CSV = ROOT / "data" / "raw" / "phiusiil.csv.gz"                    # the first dataset (section 2)
+SECOND_CSV = ROOT / "data" / "raw" / "commoncrawl_phishtank.csv.gz"    # the second dataset, also trained on (section 11)
+OUTSIDE_CSV = ROOT / "data" / "raw" / "web_page_phishing.csv.gz"       # the outside set: no model is trained on it (section 11)
 FRESH_CSV = ROOT / "data" / "processed" / "fresh_urls.csv"
 
-MAIN_NAME, ALL_NAME = "Main model (host features)", "All-features model"
-FEATURE_SETS = {"main": HOST_FEATURES, "all": FEATURE_NAMES}
+# The model that ships does not read has_port. In the second dataset a port is written almost only in legitimate
+# URLs, so a model trained on it lets a link pass as soon as ":443" is written after the host (section 11.5).
+SHIPPED_FEATURES = [name for name in HOST_FEATURES if name != "has_port"]
+
+FIRST_NAME, RETRAINED_NAME = "First model (PhiUSIIL only)", "Retrained model (two datasets)"
+MAIN_NAME, ALL_NAME = "Main model (host features)", "All-features model"       # the names of sections 5 to 10
+# "main" is the model that ships (section 11), "first" the main model of sections 6 to 10, "all" the warning example.
+FEATURE_SETS = {"main": SHIPPED_FEATURES, "first": HOST_FEATURES, "all": FEATURE_NAMES}
 
 
 # ---------------------------------------------------------------------------
 # Data
 # ---------------------------------------------------------------------------
 
-def load_working_set() -> pd.DataFrame:
-    """The notebook's working set: sections 2.1 to 2.3 and the cleaning of section 3."""
-    raw = pd.read_csv(RAW_CSV, low_memory=False)
-    raw.columns = [str(col).strip().lstrip("\ufeff") for col in raw.columns]
-    data = raw[["URL", "label"]].rename(columns={"URL": "url_raw", "label": "label_phiusiil"})
-    data = data.dropna(subset=["url_raw", "label_phiusiil"])
+def _usable_rows(urls, labels) -> pd.DataFrame:
+    """Two columns, url_raw and label (1 = phishing): rows without a URL or a label are dropped, repeated URLs kept once."""
+    data = pd.DataFrame({"url_raw": urls, "label": labels}).dropna(subset=["url_raw", "label"])
     data["url_raw"] = data["url_raw"].astype(str).str.strip()
     data = data[data["url_raw"] != ""]
-    data["label"] = 1 - data["label_phiusiil"].astype(int)          # PhiUSIIL 1 = legitimate  ->  ours 1 = phishing
-    data = data.drop_duplicates(subset="url_raw")
-    if SAMPLE_SIZE is not None and SAMPLE_SIZE < len(data):
-        data = data.groupby("label", group_keys=False).sample(frac=SAMPLE_SIZE / len(data), random_state=RANDOM_STATE)
+    data["label"] = data["label"].astype(int)
+    return data.drop_duplicates(subset="url_raw")
+
+
+def _working_set(data: pd.DataFrame, sample_size) -> pd.DataFrame:
+    """Sections 2.3 and 3.3 of the notebook: a sample that keeps the class balance, then normalised URLs,
+    no URL twice, no URL with two labels, and the registered domain of every URL."""
+    if sample_size is not None and sample_size < len(data):
+        data = data.groupby("label", group_keys=False).sample(frac=sample_size / len(data), random_state=RANDOM_STATE)
     data = data.sample(frac=1.0, random_state=RANDOM_STATE).reset_index(drop=True)
 
     data["url"] = data["url_raw"].map(normalise_url)
@@ -71,10 +85,73 @@ def load_working_set() -> pd.DataFrame:
     return data
 
 
+def load_working_set() -> pd.DataFrame:
+    """The notebook's working set of PhiUSIIL: sections 2.1 to 2.3 and the cleaning of section 3."""
+    raw = pd.read_csv(RAW_CSV, low_memory=False)
+    raw.columns = [str(col).strip().lstrip("\ufeff") for col in raw.columns]
+    usable = raw.dropna(subset=["URL", "label"])
+    return _working_set(_usable_rows(usable["URL"], 1 - usable["label"].astype(int)), SAMPLE_SIZE)     # PhiUSIIL 1 = legitimate  ->  ours 1 = phishing
+
+
+def load_second_set() -> pd.DataFrame:
+    """The working set of the second dataset, made with the same steps (section 11.1). Its file already uses 1 = phishing."""
+    raw = pd.read_csv(SECOND_CSV, low_memory=False)
+    return _working_set(_usable_rows(raw["URL"], raw["Label"]), SAMPLE_SIZE)
+
+
+def load_outside_set(training_domains=None) -> pd.DataFrame:
+    """The outside set, cleaned the same way and used whole (section 11.3). No model is trained on it.
+
+    With `training_domains`, the URLs on one of those registered domains are left out, as the notebook does.
+    """
+    raw = pd.read_csv(OUTSIDE_CSV, low_memory=False)
+    status = raw["status"].astype(str).str.strip().str.lower()
+    known = status.isin(["phishing", "legitimate"])
+    outside = _working_set(_usable_rows(raw.loc[known, "url"], (status[known] == "phishing").astype(int)), None)
+    if training_domains is not None:
+        outside = outside[~outside["domain"].isin(set(training_domains))].reset_index(drop=True)
+    return outside
+
+
 def split_by_domain(data: pd.DataFrame) -> tuple:
     """Row numbers of the training set and of the held-out test set (section 4): no domain is on both sides."""
     outer = StratifiedGroupKFold(n_splits=TEST_FOLDS, shuffle=True, random_state=RANDOM_STATE)
     return next(outer.split(data["url"], data["label"].astype(int), data["domain"]))
+
+
+def split_with_sides(data: pd.DataFrame, train_domains, test_domains) -> tuple:
+    """Training rows and test rows of another dataset (section 11.2).
+
+    A registered domain that an earlier split already put on one side stays on that side, so that no domain
+    is on both sides once the datasets are put together. The other domains are split as in section 4.
+    """
+    domains = data["domain"]
+    known_train, known_test = domains.isin(set(train_domains)).to_numpy(), domains.isin(set(test_domains)).to_numpy()
+    free = np.flatnonzero(~known_train & ~known_test)
+    outer = StratifiedGroupKFold(n_splits=TEST_FOLDS, shuffle=True, random_state=RANDOM_STATE)
+    free_train, free_test = next(outer.split(data["url"].iloc[free], data["label"].iloc[free].astype(int), domains.iloc[free]))
+    train_idx = np.sort(np.concatenate([np.flatnonzero(known_train), free[free_train]]))
+    test_idx = np.sort(np.concatenate([np.flatnonzero(known_test), free[free_test]]))
+    return train_idx, test_idx
+
+
+def load_parts() -> dict:
+    """Both working sets cut into their training and test parts, as sections 4 and 11.2 of the notebook cut them.
+
+    A URL that the PhiUSIIL working set already holds is taken out of the second one, so no URL is counted twice.
+    "train" is the combined training set of section 11.2: the two training parts, one after the other.
+    """
+    first = load_working_set()
+    first_train, first_test = split_by_domain(first)
+    second = load_second_set()
+    second = second[~second["url"].isin(set(first["url"]))].reset_index(drop=True)
+    second_train, second_test = split_with_sides(second, first["domain"].iloc[first_train], first["domain"].iloc[first_test])
+    parts = {
+        "first_train": first.iloc[first_train], "first_test": first.iloc[first_test],
+        "second_train": second.iloc[second_train], "second_test": second.iloc[second_test],
+    }
+    parts["train"] = pd.concat([parts["first_train"], parts["second_train"]], ignore_index=True)
+    return parts
 
 
 def load_fresh():
@@ -123,8 +200,13 @@ def make_classifier(alpha: float = LOGREG_ALPHA) -> Pipeline:
     return Pipeline([("prep", make_preprocessor()), ("model", LogisticRegression(max_iter=2000, **{strength: value}))])
 
 
+def shipped_features(urls) -> pd.DataFrame:
+    """URL strings -> the 14 host features of the model that ships (no has_port). Its first step."""
+    return feature_frame([normalise_url(url) for url in urls])[SHIPPED_FEATURES]
+
+
 def host_features(urls) -> pd.DataFrame:
-    """URL strings -> the 15 host features. The first step of the main model."""
+    """URL strings -> the 15 host features. The first step of the first model."""
     return feature_frame([normalise_url(url) for url in urls])[HOST_FEATURES]
 
 
@@ -134,8 +216,8 @@ def all_features(urls) -> pd.DataFrame:
 
 
 def make_url_pipeline(which: str = "main", alpha: float = LOGREG_ALPHA) -> Pipeline:
-    """The whole model as one Pipeline: URL text in, P(phishing) out. `which` is "main" or "all"."""
-    to_features = {"main": host_features, "all": all_features}[which]
+    """The whole model as one Pipeline: URL text in, P(phishing) out. `which` is "main", "first" or "all" (see FEATURE_SETS)."""
+    to_features = {"main": shipped_features, "first": host_features, "all": all_features}[which]
     classifier = make_classifier(alpha)
     return Pipeline([("features", FunctionTransformer(to_features)), *classifier.steps])
 

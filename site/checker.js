@@ -30,6 +30,7 @@
   var moreButton = result.querySelector("[data-more]");
   var bandBox = result.querySelector("[data-band]");
   var waysBox = document.querySelector("[data-ways-box]");
+  var beforeBox = document.querySelector("[data-before-box]");
 
   var TYPED_SCHEME = /^[a-z][a-z0-9+.\-]*:\/\//i;
   var HOST_KINDS = ["subdomain", "domain", "suffix", "ip"];   // what "host name, N characters" spans
@@ -126,7 +127,8 @@
 
   // ---------- the link, drawn with its parts ----------
 
-  function isRead(kind) { return HOST_KINDS.indexOf(kind) !== -1 || kind === "port"; }
+  // The model reads the host name. A port is read only by a model that has the has_port feature.
+  function isRead(kind) { return HOST_KINDS.indexOf(kind) !== -1 || (kind === "port" && P.readsPort); }
 
   // The short label under a part of the drawing. Some parts have none.
   function drawnLabel(segment, features, schemeTyped) {
@@ -297,12 +299,17 @@
     return cell;
   }
 
+  // The host as the model reads it.
+  function readHost(segments) {
+    return segments.filter(function (segment) { return isRead(segment.kind); })
+      .map(function (segment) { return segment.text; }).join("");
+  }
+
   function showWays(segments, hostIsIp) {
     if (!waysBox) return;
-    // The host as the model reads it, with the port if one is written. Everything else is rewritten below,
-    // so the model of the page gives all four links the estimate shown at the top.
-    var host = segments.filter(function (segment) { return isRead(segment.kind); })
-      .map(function (segment) { return segment.text; }).join("");
+    // Everything but the host is rewritten below, so the model of the page gives all four links
+    // the estimate shown at the top.
+    var host = readHost(segments);
     waysBox.hidden = !host || hostIsIp;                 // "www." in front of an IP address makes no sense
     if (waysBox.hidden) return;
     waysBox.querySelector("[data-ways-title]").textContent = fillIn(TEXT.ways, { host: host });
@@ -334,6 +341,23 @@
         row.appendChild(cell);
       });
       body.appendChild(row);
+    });
+  }
+
+  // ---------- the same link, before and after the second dataset (further down the page) ----------
+
+  function showBefore(segments, features, now) {
+    if (!beforeBox) return;
+    var host = readHost(segments);
+    beforeBox.hidden = !host;
+    if (!host) return;
+    var before = P.score("first", features).probability;
+    beforeBox.querySelector("[data-before]").textContent = fillIn(TEXT.before, {
+      host: host,
+      before: percent(before),
+      beforeVerdict: before >= P.threshold ? TEXT.flagged : TEXT.notFlagged,
+      now: percent(now),
+      nowVerdict: now >= P.threshold ? TEXT.flagged : TEXT.notFlagged,
     });
   }
 
@@ -374,6 +398,7 @@
     showDrawing(segments, read.features, TYPED_SCHEME.test(typed.trim()));
     showPushes(main.pushes);
     showWays(segments, Boolean(read.features.host_is_ip));
+    showBefore(segments, read.features, main.probability);
   }
 
   var typing = null;

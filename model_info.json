@@ -1,23 +1,33 @@
 {
- "trained_on": "2026-12-22",
+ "trained_on": "2026-12-23",
  "scikit_learn": "1.10.0",
- "training_urls": 40000,
- "test_urls": 10000,
+ "training_urls": 78678,
+ "training_urls_by_dataset": {
+  "phiusiil": 40000,
+  "second": 38678
+ },
+ "features": [
+  "host_length",
+  "domain_length",
+  "tld_length",
+  "n_subdomains",
+  "longest_host_label",
+  "n_hyphens_host",
+  "n_digits_host",
+  "digit_ratio_host",
+  "host_entropy",
+  "n_suspicious_words_host",
+  "host_is_ip",
+  "has_punycode",
+  "tld_is_legacy",
+  "tld_is_country"
+ ],
  "threshold": 0.5,
  "range": "give or take = half the width of the middle 95% of 1,000 resampled test sets, whole domains drawn together",
  "test": {
-  "baseline_majority": {
-   "f1": 0.0,
-   "f1_give_or_take": 0.0,
-   "recall": 0.0,
-   "recall_give_or_take": 0.0,
-   "false_positive_rate": 0.0,
-   "false_positive_rate_give_or_take": 0.0,
-   "TP": 0,
-   "FP": 0,
-   "FN": 4271,
-   "TN": 5729
-  },
+  "urls": 10000,
+  "phishing": 4271,
+  "legitimate": 5729,
   "baseline_one_rule": {
    "f1": 0.707513,
    "f1_give_or_take": 0.163986,
@@ -25,19 +35,51 @@
    "recall_give_or_take": 0.184971,
    "false_positive_rate": 0.027754,
    "false_positive_rate_give_or_take": 0.008796,
+   "balanced_accuracy": 0.770015,
+   "balanced_accuracy_give_or_take": 0.093833,
    "TP": 2425,
    "FP": 159,
    "FN": 1846,
    "TN": 5570,
    "rule": "phishing when n_subdomains > 0.5"
   },
+  "baseline_majority": {
+   "f1": 0.0,
+   "f1_give_or_take": 0.0,
+   "recall": 0.0,
+   "recall_give_or_take": 0.0,
+   "false_positive_rate": 0.0,
+   "false_positive_rate_give_or_take": 0.0,
+   "balanced_accuracy": 0.5,
+   "balanced_accuracy_give_or_take": 0.0,
+   "TP": 0,
+   "FP": 0,
+   "FN": 4271,
+   "TN": 5729
+  },
   "main": {
+   "f1": 0.716945,
+   "f1_give_or_take": 0.143984,
+   "recall": 0.608757,
+   "recall_give_or_take": 0.163826,
+   "false_positive_rate": 0.066678,
+   "false_positive_rate_give_or_take": 0.00694,
+   "balanced_accuracy": 0.771039,
+   "balanced_accuracy_give_or_take": 0.082494,
+   "TP": 2600,
+   "FP": 382,
+   "FN": 1671,
+   "TN": 5347
+  },
+  "first": {
    "f1": 0.757532,
    "f1_give_or_take": 0.119434,
    "recall": 0.674081,
    "recall_give_or_take": 0.141003,
    "false_positive_rate": 0.078722,
    "false_positive_rate_give_or_take": 0.010387,
+   "balanced_accuracy": 0.797679,
+   "balanced_accuracy_give_or_take": 0.070804,
    "TP": 2879,
    "FP": 451,
    "FN": 1392,
@@ -50,25 +92,108 @@
    "recall_give_or_take": 0.004645,
    "false_positive_rate": 0.0,
    "false_positive_rate_give_or_take": 0.0,
+   "balanced_accuracy": 0.996371,
+   "balanced_accuracy_give_or_take": 0.002322,
    "TP": 4240,
    "FP": 0,
    "FN": 31,
    "TN": 5729
   },
-  "main_minus_one_rule_f1": 0.050019,
-  "main_minus_one_rule_f1_give_or_take": 0.047027
+  "main_minus_one_rule_f1": 0.009432,
+  "main_minus_one_rule_f1_give_or_take": 0.028672
+ },
+ "second_test": {
+  "urls": 10981,
+  "phishing": 5219,
+  "legitimate": 5762,
+  "baseline_one_rule": {
+   "f1": 0.73687,
+   "f1_give_or_take": 0.173162,
+   "recall": 0.79977,
+   "recall_give_or_take": 0.126374,
+   "false_positive_rate": 0.335994,
+   "false_positive_rate_give_or_take": 0.104647,
+   "balanced_accuracy": 0.731888,
+   "balanced_accuracy_give_or_take": 0.0814,
+   "TP": 4174,
+   "FP": 1936,
+   "FN": 1045,
+   "TN": 3826,
+   "rule": "phishing when n_subdomains > 0.5"
+  },
+  "main": {
+   "f1": 0.802355,
+   "f1_give_or_take": 0.133199,
+   "recall": 0.822571,
+   "recall_give_or_take": 0.10772,
+   "false_positive_rate": 0.206352,
+   "false_positive_rate_give_or_take": 0.090411,
+   "balanced_accuracy": 0.80811,
+   "balanced_accuracy_give_or_take": 0.072253,
+   "TP": 4293,
+   "FP": 1189,
+   "FN": 926,
+   "TN": 4573
+  },
+  "first": {
+   "f1": 0.758912,
+   "f1_give_or_take": 0.157416,
+   "recall": 0.842307,
+   "recall_give_or_take": 0.103482,
+   "false_positive_rate": 0.341895,
+   "false_positive_rate_give_or_take": 0.104228,
+   "balanced_accuracy": 0.750206,
+   "balanced_accuracy_give_or_take": 0.07401,
+   "TP": 4396,
+   "FP": 1970,
+   "FN": 823,
+   "TN": 3792
+  },
+  "main_minus_one_rule_f1": 0.065485,
+  "main_minus_one_rule_f1_give_or_take": 0.055916
  },
  "fresh": {
   "urls": 5030,
   "phishing": 3554,
   "legitimate": 1476,
+  "baseline_one_rule": {
+   "f1": 0.553375,
+   "f1_give_or_take": 0.020375,
+   "recall": 0.396736,
+   "recall_give_or_take": 0.019503,
+   "false_positive_rate": 0.089431,
+   "false_positive_rate_give_or_take": 0.019738,
+   "balanced_accuracy": 0.653653,
+   "balanced_accuracy_give_or_take": 0.013934,
+   "TP": 1410,
+   "FP": 132,
+   "FN": 2144,
+   "TN": 1344,
+   "rule": "phishing when n_subdomains > 0.5"
+  },
   "main": {
+   "f1": 0.822775,
+   "f1_give_or_take": 0.012038,
+   "recall": 0.721722,
+   "recall_give_or_take": 0.017954,
+   "false_positive_rate": 0.078591,
+   "false_positive_rate_give_or_take": 0.022806,
+   "balanced_accuracy": 0.821566,
+   "balanced_accuracy_give_or_take": 0.014399,
+   "TP": 2565,
+   "FP": 116,
+   "FN": 989,
+   "TN": 1360
+  },
+  "first": {
    "f1": 0.85423,
    "f1_give_or_take": 0.011256,
    "recall": 0.789814,
    "recall_give_or_take": 0.016132,
    "false_positive_rate": 0.142954,
    "false_positive_rate_give_or_take": 0.025813,
+   "balanced_accuracy": 0.82343,
+   "balanced_accuracy_give_or_take": 0.015544,
    "TP": 2807,
    "FP": 211,
    "FN": 747,
@@ -81,139 +206,194 @@
    "recall_give_or_take": 0.00301,
    "false_positive_rate": 0.910569,
    "false_positive_rate_give_or_take": 0.014675,
+   "balanced_accuracy": 0.540776,
+   "balanced_accuracy_give_or_take": 0.007315,
    "TP": 3526,
    "FP": 1344,
    "FN": 28,
    "TN": 132
-  }
+  },
+  "main_minus_one_rule_f1": 0.2694,
+  "main_minus_one_rule_f1_give_or_take": 0.020127
  },
+ "outside": {
+  "urls": 9128,
+  "phishing": 4394,
+  "legitimate": 4734,
+  "baseline_one_rule": {
+   "f1": 0.485466,
+   "f1_give_or_take": 0.095191,
+   "recall": 0.362995,
+   "recall_give_or_take": 0.089586,
+   "false_positive_rate": 0.12294,
+   "false_positive_rate_give_or_take": 0.029261,
+   "balanced_accuracy": 0.620027,
+   "balanced_accuracy_give_or_take": 0.04752,
+   "TP": 1595,
+   "FP": 582,
+   "FN": 2799,
+   "TN": 4152,
+   "rule": "phishing when n_subdomains > 0.5"
+  },
+  "main": {
+   "f1": 0.506642,
+   "f1_give_or_take": 0.092612,
+   "recall": 0.37756,
+   "recall_give_or_take": 0.088061,
+   "false_positive_rate": 0.104774,
+   "false_positive_rate_give_or_take": 0.026663,
+   "balanced_accuracy": 0.636393,
+   "balanced_accuracy_give_or_take": 0.046049,
+   "TP": 1659,
+   "FP": 496,
+   "FN": 2735,
+   "TN": 4238
+  },
+  "first": {
+   "f1": 0.56,
+   "f1_give_or_take": 0.079223,
+   "recall": 0.460401,
+   "recall_give_or_take": 0.080595,
+   "false_positive_rate": 0.17068,
+   "false_positive_rate_give_or_take": 0.028259,
+   "balanced_accuracy": 0.64486,
+   "balanced_accuracy_give_or_take": 0.042665,
+   "TP": 2023,
+   "FP": 808,
+   "FN": 2371,
+   "TN": 3926
+  },
+  "main_minus_one_rule_f1": 0.021176,
+  "main_minus_one_rule_f1_give_or_take": 0.028349
+ },
+ "held_out_urls": 20981,
  "thresholds": [
   {
    "threshold": 0.05,
-   "recall": 0.9998,
-   "false_positive_rate": 0.9944
+   "recall": 1.0,
+   "false_positive_rate": 0.9999
   },
   {
    "threshold": 0.1,
-   "recall": 0.981,
-   "false_positive_rate": 0.94
+   "recall": 0.9999,
+   "false_positive_rate": 0.9977
   },
   {
    "threshold": 0.15,
-   "recall": 0.9749,
-   "false_positive_rate": 0.8846
+   "recall": 0.9923,
+   "false_positive_rate": 0.86
   },
   {
    "threshold": 0.2,
-   "recall": 0.8015,
-   "false_positive_rate": 0.2669
+   "recall": 0.9436,
+   "false_positive_rate": 0.5842
   },
   {
    "threshold": 0.25,
-   "recall": 0.801,
-   "false_positive_rate": 0.2623
+   "recall": 0.9003,
+   "false_positive_rate": 0.4029
   },
   {
    "threshold": 0.3,
-   "recall": 0.801,
-   "false_positive_rate": 0.2617
+   "recall": 0.8157,
+   "false_positive_rate": 0.3171
   },
   {
    "threshold": 0.35,
-   "recall": 0.6914,
-   "false_positive_rate": 0.0944
+   "recall": 0.791,
+   "false_positive_rate": 0.2431
   },
   {
    "threshold": 0.4,
-   "recall": 0.6851,
-   "false_positive_rate": 0.0866
+   "recall": 0.7667,
+   "false_positive_rate": 0.2072
   },
   {
    "threshold": 0.45,
-   "recall": 0.6802,
-   "false_positive_rate": 0.0826
+   "recall": 0.7451,
+   "false_positive_rate": 0.1751
   },
   {
    "threshold": 0.5,
-   "recall": 0.6741,
-   "false_positive_rate": 0.0787
+   "recall": 0.7263,
+   "false_positive_rate": 0.1367
   },
   {
    "threshold": 0.55,
-   "recall": 0.6535,
-   "false_positive_rate": 0.055
+   "recall": 0.7054,
+   "false_positive_rate": 0.1177
   },
   {
    "threshold": 0.6,
-   "recall": 0.6453,
-   "false_positive_rate": 0.0517
+   "recall": 0.6421,
+   "false_positive_rate": 0.0862
   },
   {
    "threshold": 0.65,
-   "recall": 0.6324,
-   "false_positive_rate": 0.0445
+   "recall": 0.5515,
+   "false_positive_rate": 0.0719
   },
   {
    "threshold": 0.7,
-   "recall": 0.6181,
-   "false_positive_rate": 0.0347
+   "recall": 0.4846,
+   "false_positive_rate": 0.0588
   },
   {
    "threshold": 0.75,
-   "recall": 0.601,
-   "false_positive_rate": 0.0302
+   "recall": 0.4523,
+   "false_positive_rate": 0.039
   },
   {
    "threshold": 0.8,
-   "recall": 0.576,
-   "false_positive_rate": 0.0189
+   "recall": 0.4237,
+   "false_positive_rate": 0.0205
   },
   {
    "threshold": 0.85,
-   "recall": 0.5416,
-   "false_positive_rate": 0.0098
+   "recall": 0.4059,
+   "false_positive_rate": 0.012
   },
   {
    "threshold": 0.9,
-   "recall": 0.516,
-   "false_positive_rate": 0.0044
+   "recall": 0.3472,
+   "false_positive_rate": 0.0037
   },
   {
    "threshold": 0.95,
-   "recall": 0.4837,
-   "false_positive_rate": 0.0017
+   "recall": 0.1489,
+   "false_positive_rate": 0.0006
   }
  ],
  "score_bands": [
   {
    "from": 0.0,
    "to": 0.2,
-   "urls": 5048,
-   "phishing_share": 0.168
+   "urls": 5313,
+   "phishing_share": 0.1007
   },
   {
    "from": 0.2,
    "to": 0.4,
-   "urls": 1530,
-   "phishing_share": 0.3248
+   "urls": 6011,
+   "phishing_share": 0.2793
   },
   {
    "from": 0.4,
    "to": 0.6,
-   "urls": 370,
-   "phishing_share": 0.4595
+   "urls": 2573,
+   "phishing_share": 0.4594
   },
   {
    "from": 0.6,
    "to": 0.8,
-   "urls": 484,
-   "phishing_share": 0.6116
+   "urls": 2827,
+   "phishing_share": 0.7333
   },
   {
    "from": 0.8,
    "to": 1.0,
-   "urls": 2568,
-   "phishing_share": 0.9579
+   "urls": 4257,
+   "phishing_share": 0.9446
   }
  ]
 }

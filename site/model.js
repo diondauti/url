@@ -1,43 +1,45 @@
 // Written by src/export_site.py. Do not edit by hand.
-// The two logistic regressions of the notebook as plain numbers. For each feature: its weight and, for counts,
+// Three logistic regressions of the notebook as plain numbers. For each feature: its weight and, for counts,
 // lengths and ratios, the mean and scale of log(1 + value) in the training set. Flags (0 or 1) are used as they are.
 // P(phishing) = 1 / (1 + exp(-(intercept + sum of weight * prepared value))). 1 = phishing, 0 = legitimate.
+// main: the model the page uses (section 11 of the notebook: 14 features of the host name, two datasets).
+// first: the first model (15 features of the host name, PhiUSIIL only). all: 35 features, PhiUSIIL only.
 // scoreBands: of the held-out test links whose main-model score fell in a band, the share that was phishing.
 // maxUrlLength: the longest text the page accepts as one link, as in src/model.py.
 window.PHISH_MODEL = {
  "threshold": 0.5,
- "trainedOn": "40,000 PhiUSIIL URLs",
+ "trainedOn": "78,678 URLs: 40,000 of PhiUSIIL and 38,678 of the second dataset",
  "maxUrlLength": 2000,
  "scoreBands": [
   {
    "from": 0.0,
    "to": 0.2,
-   "urls": 5048,
-   "phishingShare": 0.168
+   "urls": 5313,
+   "phishingShare": 0.1007
   },
   {
    "from": 0.2,
    "to": 0.4,
-   "urls": 1530,
-   "phishingShare": 0.3248
+   "urls": 6011,
+   "phishingShare": 0.2793
   },
   {
    "from": 0.4,
    "to": 0.6,
-   "urls": 370,
-   "phishingShare": 0.4595
+   "urls": 2573,
+   "phishingShare": 0.4594
   },
   {
    "from": 0.6,
    "to": 0.8,
-   "urls": 484,
-   "phishingShare": 0.6116
+   "urls": 2827,
+   "phishingShare": 0.7333
   },
   {
    "from": 0.8,
    "to": 1.0,
-   "urls": 2568,
-   "phishingShare": 0.9579
+   "urls": 4257,
+   "phishingShare": 0.9446
   }
  ],
  "suspiciousWords": [
@@ -68,6 +70,101 @@ window.PHISH_MODEL = {
   "org"
  ],
  "main": {
+  "intercept": 2.1187484869854205,
+  "features": [
+   {
+    "name": "host_length",
+    "weight": 1.3127181370801133,
+    "flag": false,
+    "mean": 2.8455389417883126,
+    "scale": 0.4729965292965888
+   },
+   {
+    "name": "domain_length",
+    "weight": -0.02342709319501141,
+    "flag": false,
+    "mean": 2.1821078921692014,
+    "scale": 0.47162553848337657
+   },
+   {
+    "name": "tld_length",
+    "weight": -0.48355565898855235,
+    "flag": false,
+    "mean": 1.3777998712510173,
+    "scale": 0.21287061463221124
+   },
+   {
+    "name": "n_subdomains",
+    "weight": 0.0027593895492816645,
+    "flag": false,
+    "mean": 0.2854425816826479,
+    "scale": 0.40442221602989276
+   },
+   {
+    "name": "longest_host_label",
+    "weight": -0.8305225608569246,
+    "flag": false,
+    "mean": 2.3562183970516983,
+    "scale": 0.509278405575382
+   },
+   {
+    "name": "n_hyphens_host",
+    "weight": 0.30820181122910123,
+    "flag": false,
+    "mean": 0.1672644263786415,
+    "scale": 0.3640288845382827
+   },
+   {
+    "name": "n_digits_host",
+    "weight": -0.6779275304589887,
+    "flag": false,
+    "mean": 0.32074305120149194,
+    "scale": 0.7323535308125714
+   },
+   {
+    "name": "digit_ratio_host",
+    "weight": 0.9164126693506074,
+    "flag": false,
+    "mean": 0.03462502053741876,
+    "scale": 0.08920098448344843
+   },
+   {
+    "name": "host_entropy",
+    "weight": 0.2542327068242111,
+    "flag": false,
+    "mean": 1.473741463116619,
+    "scale": 0.11115800246894428
+   },
+   {
+    "name": "n_suspicious_words_host",
+    "weight": 0.045615878738904415,
+    "flag": false,
+    "mean": 0.016966212929859097,
+    "scale": 0.1103359913817118
+   },
+   {
+    "name": "host_is_ip",
+    "weight": 0.2420593562683812,
+    "flag": true
+   },
+   {
+    "name": "has_punycode",
+    "weight": 5.163178870893176,
+    "flag": true
+   },
+   {
+    "name": "tld_is_legacy",
+    "weight": -2.85273186765531,
+    "flag": true
+   },
+   {
+    "name": "tld_is_country",
+    "weight": -2.1508307392145425,
+    "flag": true
+   }
+  ]
+ },
+ "first": {
   "intercept": 2.5376978777448462,
   "features": [
    {

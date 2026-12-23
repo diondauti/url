@@ -2,10 +2,13 @@
 .venv/
 venv/
 
-# The dataset is committed (data/raw/phiusiil.csv.gz), so everything runs with the network off.
+# The three datasets are committed, so everything runs with the network off:
+# PhiUSIIL, the second training dataset, and the outside set that no model is trained on.
 # Everything else in data/raw is a local cache or a log.
 data/raw/*
 !data/raw/phiusiil.csv.gz
+!data/raw/commoncrawl_phishtank.csv.gz
+!data/raw/web_page_phishing.csv.gz
 
 # Python
 __pycache__/

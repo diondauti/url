@@ -9,7 +9,8 @@
    the baseline; right = one key figure; bottom = where it fails, what did not work, the takeaway.
    Plain HTML and CSS, no scripts, no external files. Print it from a browser with "Save as PDF",
    paper size A1 landscape, margins none, background graphics on.
-   Every size is in rem, and 1rem is set once below, so the poster scales as a whole. */
+   Every size is in rem, and 1rem is set once below, so the poster scales as a whole.
+   The Albanian text runs longer than the English, so its poster is set half a point smaller. */
 
 @page { size: 841mm 594mm; margin: 0; }
 
@@ -19,17 +20,14 @@
   --ink-soft: #586273;
   --rule: #dfe3e9;
   --wash: #f3f5f8;
-  --legit: #257de0;
-  --phish: #f47230;
   --main: #6a4ce2;
-  --all: #00b894;
   --neutral: #9aa3b0;
   --text: Charter, "Bitstream Charter", "Iowan Old Style", "Palatino Linotype", "Noto Serif", Georgia, serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
 }
 
 * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-html { font-size: 21pt; }
+html { font-size: 19.5pt; }
 body { margin: 0; background: #8a8f98; color: var(--ink); font-family: var(--text); line-height: 1.4; }
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
 code { font-family: var(--mono); font-size: 0.88em; background: var(--wash); padding: 0.06em 0.28em; border-radius: 0.15em; }
@@ -40,12 +38,12 @@ code { font-family: var(--mono); font-size: 0.88em; background: var(--wash); pad
 }
 
 /* ---------- title band: the finding, as a sentence ---------- */
-.band { background: var(--ink); color: #fff; padding: 17mm 26mm 14mm; }
-.band h1 { font-size: 3.55rem; line-height: 1.1; letter-spacing: -0.015em; font-weight: 700; max-width: 31em; }
+.band { background: var(--ink); color: #fff; padding: 16mm 26mm 13mm; }
+.band h1 { font-size: 3.5rem; line-height: 1.1; letter-spacing: -0.015em; font-weight: 700; max-width: 33em; }
 .band p { margin-top: 0.9rem; font-size: 1.12rem; color: #c9d0da; }
 
 /* ---------- the three columns ---------- */
-.columns { display: grid; grid-template-columns: 1fr 1.06fr 1.08fr; gap: 15mm; padding: 12mm 26mm 10mm; min-height: 0; }
+.columns { display: grid; grid-template-columns: 0.94fr 1.1fr 1.1fr; gap: 15mm; padding: 11mm 26mm 9mm; min-height: 0; }
 .columns > section { min-width: 0; }
 h2 { font-size: 1.05rem; font-weight: 700; color: var(--ink-soft); padding-bottom: 0.3rem; border-bottom: 0.1rem solid var(--ink); margin-bottom: 0.75rem; }
 .left h2:not(:first-child) { margin-top: 1.2rem; }
@@ -56,51 +54,50 @@ li + li { margin-top: 0.38rem; }
 
 /* ---------- centre: the main result ---------- */
 .result .lead { font-size: 1.2rem; line-height: 1.35; }
-.result .score { display: flex; align-items: baseline; gap: 1.1rem; margin-top: 0.5rem; }
-.result .score b { font-size: 8.6rem; line-height: 0.95; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--main); }
-.result .score span { font-size: 2.1rem; line-height: 1.15; font-weight: 700; white-space: nowrap; }
-.result .score small { display: block; font-size: 1.05rem; font-weight: 400; color: var(--ink-soft); margin-top: 0.3rem; white-space: normal; }
-.compare { list-style: none; padding: 0; margin-top: 1.5rem; }
-.compare li { display: grid; grid-template-columns: 44% 1fr; gap: 0.9rem; align-items: center; margin: 0; padding: 0.5rem 0; border-top: 0.05rem solid var(--rule); }
-.compare .label { font-size: 1.12rem; line-height: 1.25; }
-.compare .label small { display: block; color: var(--ink-soft); font-size: 0.9rem; }
-.compare .bar { display: grid; grid-template-columns: 1fr 10.2rem; gap: 0.7rem; align-items: center; }
-.compare .track { height: 1.25rem; border-left: 0.07rem solid var(--neutral); }
-.compare .fill { display: block; height: 100%; min-width: 0.14rem; width: calc(var(--v) * 1%); background: var(--c, var(--neutral)); border-radius: 0 0.22rem 0.22rem 0; }
-.compare .value { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.compare .value small { font-weight: 400; font-size: 0.92rem; color: var(--ink-soft); }
-.c-main { --c: var(--main); } .c-all { --c: var(--all); }
-.result .gain { margin-top: 1.1rem; font-size: 1.3rem; line-height: 1.35; }
-.result .note { margin-top: 0.8rem; font-size: 0.98rem; line-height: 1.38; color: var(--ink-soft); }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 0.55rem; }
+.stats p { font-size: 1.3rem; line-height: 1.25; font-weight: 700; }
+.stats b { display: block; font-size: 5.6rem; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--main); margin-bottom: 0.3rem; }
+.stats small { display: block; font-size: 1.05rem; font-weight: 400; color: var(--ink-soft); margin-top: 0.15rem; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.versus { margin-top: 1.25rem; }
+.versus caption { text-align: left; font-size: 1.14rem; line-height: 1.35; padding-bottom: 0.35rem; caption-side: top; }
+.versus th, .versus td { font-size: 1.12rem; line-height: 1.25; padding: 0.42rem 0 0.42rem 0.8rem; border-top: 0.05rem solid var(--rule); text-align: right; vertical-align: baseline; white-space: nowrap; }
+.versus th:first-child { text-align: left; padding-left: 0; white-space: normal; }
+.versus thead th { font-weight: 400; color: var(--ink-soft); font-size: 0.95rem; border-top: 0; padding-top: 0; }
+.versus tbody th { font-weight: 400; }
+.versus td b { font-size: 1.22rem; }
+.versus small { font-weight: 400; font-size: 0.92rem; color: var(--ink-soft); }
+.versus tbody tr:last-child th, .versus tbody tr:last-child td { border-bottom: 0.05rem solid var(--rule); }
+.result .verdict { margin-top: 0.7rem; font-size: 1.14rem; line-height: 1.36; }
+.result .gain { margin-top: 1.1rem; padding-top: 0.9rem; border-top: 0.1rem solid var(--ink); font-size: 1.2rem; line-height: 1.36; }
+.result .note { margin-top: 0.7rem; font-size: 0.95rem; line-height: 1.38; color: var(--ink-soft); }
 
 /* ---------- right: the key figure ---------- */
 .figure .title { font-size: 1.5rem; line-height: 1.25; font-weight: 700; }
-.figure .sub { font-size: 1.02rem; color: var(--ink-soft); margin-top: 0.45rem; }
-.key { display: flex; gap: 1.6rem; list-style: none; padding: 0; margin-top: 1rem; font-size: 1.05rem; }
-.key li { margin: 0; display: flex; align-items: center; gap: 0.45rem; }
-.key i { width: 0.95rem; height: 0.95rem; border-radius: 0.14rem; background: var(--c); }
-.plot { margin-top: 0.9rem; }
-.plot .group { font-size: 1.12rem; font-weight: 700; margin-top: 1.2rem; }
-.plot .row { display: grid; grid-template-columns: 9.2rem 1fr; gap: 0.7rem; align-items: center; margin-top: 0.6rem; }
+.figure .sub { font-size: 1.02rem; line-height: 1.38; color: var(--ink-soft); margin-top: 0.45rem; }
+.plot { margin-top: 0.3rem; }
+.plot .group { font-size: 1.14rem; line-height: 1.25; font-weight: 700; margin-top: 1.05rem; }
+.plot .group small { display: block; font-size: 0.98rem; font-weight: 400; color: var(--ink-soft); margin-top: 0.1rem; }
+.plot .row { display: grid; grid-template-columns: 8.4rem 1fr; gap: 0.7rem; align-items: center; margin-top: 0.42rem; }
 .plot .name { font-size: 1.05rem; line-height: 1.2; }
-.plot .track { position: relative; height: 2.6rem; border-left: 0.07rem solid var(--neutral);
+.plot .track { position: relative; height: 1.9rem; border-left: 0.07rem solid var(--neutral);
   background: repeating-linear-gradient(to right, transparent 0, transparent calc(25% - 0.05rem), var(--rule) calc(25% - 0.05rem), var(--rule) 25%); }
 .plot .fill { display: block; height: 100%; min-width: 0.16rem; width: calc(var(--v) * 1%); background: var(--c); border-radius: 0 0.25rem 0.25rem 0; }
 .plot .value { position: absolute; top: 50%; transform: translateY(-50%); left: calc(var(--v) * 1% + 0.55rem); font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.plot .value small { font-weight: 400; font-size: 0.9rem; color: var(--ink-soft); }
 .plot .value.inside { left: auto; right: calc(100% - var(--v) * 1% + 0.55rem); color: #fff; }
-.plot .value.inside small { color: #fff; }
-.axis { display: grid; grid-template-columns: 9.2rem 1fr; gap: 0.7rem; margin-top: 0.35rem; font-size: 0.9rem; color: var(--ink-soft); }
+.c-asis { --c: var(--neutral); } .c-rewritten { --c: var(--main); }
+.axis { display: grid; grid-template-columns: 8.4rem 1fr; gap: 0.7rem; margin-top: 0.35rem; font-size: 0.9rem; color: var(--ink-soft); }
 .axis .ticks { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
 .axis .ticks span { width: 0; display: flex; justify-content: center; white-space: nowrap; }
 .axis .name { grid-column: 2; text-align: center; margin-top: 0.15rem; }
-.figure .caption { margin-top: 1rem; font-size: 1.12rem; line-height: 1.38; }
+.figure .caption { margin-top: 0.85rem; font-size: 1.12rem; line-height: 1.38; }
 
 /* ---------- bottom strip ---------- */
-.bottom { display: grid; grid-template-columns: 1.15fr 1.15fr 0.9fr; gap: 15mm; padding: 9mm 26mm 12mm; background: var(--wash); border-top: 0.1rem solid var(--ink); }
+.bottom { display: grid; grid-template-columns: 1.1fr 1.1fr 1fr; gap: 15mm; padding: 8mm 26mm 10mm; background: var(--wash); border-top: 0.1rem solid var(--ink); }
 .bottom section { min-width: 0; }
-.bottom p, .bottom li { font-size: 1.12rem; line-height: 1.38; }
-.bottom .takeaway p { font-size: 1.5rem; line-height: 1.28; font-weight: 700; }
+.bottom p, .bottom li { font-size: 1.1rem; line-height: 1.36; }
+.bottom code { background: #e4e8ee; }
+.bottom .takeaway p { font-size: 1.42rem; line-height: 1.28; font-weight: 700; }
 .bottom .takeaway .source { margin-top: 0.8rem; font-size: 0.86rem; font-weight: 400; color: var(--ink-soft); line-height: 1.35; }
 
 @media print { body { background: none; } }
@@ -110,8 +107,8 @@ li + li { margin-top: 0.38rem; }
 <div class="poster">
 
 <header class="band">
-  <h1>The site name alone catches two in three phishing links. The near-perfect score of the model that reads the whole link was a shortcut in the data.</h1>
-  <p>Gone Phishing: Dion, Isela and Klei. Data: PhiUSIIL Phishing URL Dataset (UCI) and 5,030 links we collected ourselves. 5 January 2027.</p>
+  <h1>The host name alone catches seven in ten phishing links. Models that read more of the link score higher, and they fail when a link is rewritten in a harmless way.</h1>
+  <p>Gone Phishing: Dion, Isela and Klei. Data: two public datasets to learn from, a third to compare models, and 5,030 links we collected ourselves. 5 January 2027.</p>
 </header>
 
 <div class="columns">
@@ -122,59 +119,63 @@ li + li { margin-top: 0.38rem; }
 
     <h2>Data</h2>
     <ul>
-      <li><b>PhiUSIIL</b>, a public dataset: 235,795 labelled links. We used a random 50,000: 40,000 to train, 10,000 held out for the test.</li>
-      <li><b>Our own collection</b>, 22 December 2026: 3,554 links from phishing feeds (text only, never opened) and 1,476 from well-known websites.</li>
+      <li><b>Two public datasets to learn from,</b> collected in different ways: 78,678 links to train, 10,000 and 10,981 held out for the tests.</li>
+      <li><b>Our own collection,</b> 22 December 2026: 3,554 links from phishing feeds (text only, never opened) and 1,476 from well-known websites.</li>
+      <li><b>A third public dataset,</b> 9,128 links from 2020, used only to choose between models.</li>
     </ul>
 
     <h2>Approach</h2>
     <ol>
-      <li>35 features from the text of each link. The final model reads the 15 about the site name.</li>
+      <li>35 features from the text of each link. The final model reads the 14 about the host name.</li>
       <li>Split by website: no site is on both sides.</li>
-      <li>Two baselines and six models, grouped 5-fold cross-validation, tuning. Keep the simplest of the best.</li>
-      <li>Test once. Range from 1,000 resampled test sets, whole websites drawn together.</li>
-      <li>Test again on the links we collected.</li>
+      <li>Two baselines and six kinds of model, grouped 5-fold cross-validation, tuning. Keep the simplest of the best.</li>
+      <li>A rewrite check: a model is out when a harmless rewrite of the links moves its answers by more than 10 points.</li>
+      <li>Ranges from 1,000 resampled test sets, whole websites drawn together.</li>
     </ol>
   </section>
 
   <section class="result">
     <h2>Main result</h2>
-    <p class="lead">Logistic regression on the 15 site-name features, on 10,000 test links from websites it had never seen:</p>
-    <p class="score"><b>0.76</b><span>F1 score,<br>give or take 0.12<small>catches 67.4% of phishing links, flags 7.9% of legitimate ones</small></span></p>
+    <p class="lead">Logistic regression on 14 features of the host name, on the 5,030 links we collected ourselves:</p>
+    <div class="stats">
+      <p><b>72.2%</b>of phishing links caught<small>give or take 1.8 points</small></p>
+      <p><b>7.9%</b>of legitimate links flagged<small>give or take 2.3 points</small></p>
+    </div>
 
-    <ul class="compare">
-      <li><span class="label">Baseline: always answer "legitimate"</span>
-        <span class="bar"><span class="track"><span class="fill" style="--v:0"></span></span><span class="value">0.00</span></span></li>
-      <li><span class="label">Baseline: one rule<small>phishing when the site name has a subdomain</small></span>
-        <span class="bar"><span class="track"><span class="fill" style="--v:71.0"></span></span><span class="value">0.71 <small>give or take 0.16</small></span></span></li>
-      <li><span class="label"><b>Our model</b></span>
-        <span class="bar"><span class="track"><span class="fill c-main" style="--v:76.0"></span></span><span class="value">0.76 <small>give or take 0.12</small></span></span></li>
-    </ul>
+    <table class="versus">
+      <caption>F1 score against the baseline, one rule: phishing when the host name has a subdomain. Always answering &ldquo;legitimate&rdquo; scores 0.</caption>
+      <thead><tr><th scope="col">Tested on</th><th scope="col">Our model</th><th scope="col">One rule</th><th scope="col">Lead <small>(middle 95%)</small></th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Links we collected</th><td><b>0.823</b></td><td>0.553</td><td><b>+0.269</b> <small>(+0.249 to +0.289)</small></td></tr>
+        <tr><th scope="row">Second dataset, test links</th><td><b>0.802</b></td><td>0.737</td><td><b>+0.065</b> <small>(+0.029 to +0.141)</small></td></tr>
+        <tr><th scope="row">First dataset, test links</th><td><b>0.717</b></td><td>0.708</td><td><b>+0.009</b> <small>(−0.007 to +0.050)</small></td></tr>
+      </tbody>
+    </table>
+    <p class="verdict">The lead is sure on our own links and on the second dataset. On the first dataset the model cannot be told apart from the rule.</p>
 
-    <p class="gain">The model beats the one-rule baseline by <b>0.05 F1, give or take 0.05</b>. It is ahead in all of the 1,000 resampled test sets (middle 95%: 0.021 to 0.115).</p>
-    <p class="note">The ranges are wide because five hosting services hold 35.2% of the phishing links in the test set. Resampling single links instead of whole websites would say give or take 0.01, which is too confident.</p>
+    <p class="gain"><b>The second dataset made the model more careful, not more accurate.</b> On our own links it flags 7.9% of the legitimate links instead of 14.3% and catches 72.2% of the phishing links instead of 79.0%. Balanced accuracy: 0.822 against 0.823.</p>
+    <p class="note">Give or take: half the width of the middle 95% of 1,000 resampled test sets. Two of the three test sets had been used before, and the rewrite check became a rule after we had seen test scores: see section 11 of the notebook.</p>
   </section>
 
   <section class="figure">
     <h2>Key figure</h2>
-    <p class="title">The model that reads the whole link flags nine in ten legitimate links once the links come from somewhere else.</p>
-    <p class="sub">Legitimate links flagged as phishing (false alarms). Shorter is better.</p>
-    <ul class="key">
-      <li class="c-main"><i></i>Our model, site name only</li>
-      <li class="c-all"><i></i>All 35 features</li>
-    </ul>
+    <p class="title">Models that read the path score higher, and one harmless path changes their answer.</p>
+    <p class="sub">1,913 homepages of legitimate websites that no model learned from. Share flagged as phishing, as collected and with <code>/login</code> added. Shorter is better.</p>
     <div class="plot">
-      <p class="group">Test set of the dataset, 5,729 legitimate links</p>
-      <div class="row"><span class="name">Our model</span><span class="track"><span class="fill c-main" style="--v:7.9"></span><span class="value" style="--v:7.9">7.9%</span></span></div>
-      <div class="row"><span class="name">All features</span><span class="track"><span class="fill c-all" style="--v:0.0"></span><span class="value" style="--v:0.0">0.0%</span></span></div>
-      <p class="group">Links we collected, 1,476 legitimate links</p>
-      <div class="row"><span class="name">Our model</span><span class="track"><span class="fill c-main" style="--v:14.3"></span><span class="value" style="--v:14.3">14.3% <small>give or take 2.6 points</small></span></span></div>
-      <div class="row"><span class="name">All features</span><span class="track"><span class="fill c-all" style="--v:91.1"></span><span class="value inside" style="--v:91.1">91.1% <small>give or take 1.5 points</small></span></span></div>
+      <p class="group">Our model: host name only<small>balanced accuracy on the third dataset: 0.636</small></p>
+      <div class="row"><span class="name">As collected</span><span class="track"><span class="fill c-asis" style="--v:11.1"></span><span class="value" style="--v:11.1">11.1%</span></span></div>
+      <div class="row"><span class="name"><code>/login</code> added</span><span class="track"><span class="fill c-rewritten" style="--v:11.1"></span><span class="value" style="--v:11.1">11.1%</span></span></div>
+      <p class="group">Logistic regression on host name and path<small>balanced accuracy on the third dataset: 0.661</small></p>
+      <div class="row"><span class="name">As collected</span><span class="track"><span class="fill c-asis" style="--v:10.1"></span><span class="value" style="--v:10.1">10.1%</span></span></div>
+      <div class="row"><span class="name"><code>/login</code> added</span><span class="track"><span class="fill c-rewritten" style="--v:41.2"></span><span class="value" style="--v:41.2">41.2%</span></span></div>
+      <p class="group">Logistic regression on everything but <code>https://</code> and <code>www.</code><small>balanced accuracy on the third dataset: 0.669</small></p>
+      <div class="row"><span class="name">As collected</span><span class="track"><span class="fill c-asis" style="--v:11.0"></span><span class="value" style="--v:11.0">11.0%</span></span></div>
+      <div class="row"><span class="name"><code>/login</code> added</span><span class="track"><span class="fill c-rewritten" style="--v:96.8"></span><span class="value inside" style="--v:96.8">96.8%</span></span></div>
     </div>
     <div class="axis">
       <span></span><span class="ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></span>
-      <span class="name">share of legitimate links flagged as phishing</span>
     </div>
-    <p class="caption">In the dataset every legitimate link is written as <code>https://www.</code> plus a site name, with nothing after it. The all-features model learned that way of writing, not phishing.</p>
+    <p class="caption">The legitimate links of the second dataset come from only 528 websites, so a model can learn their paths by heart. Gradient boosting on host name and path scored highest of 12 models on the third dataset (0.773). One ordinary path moved the share of homepages it flags by 89 points.</p>
   </section>
 
 </div>
@@ -183,21 +184,22 @@ li + li { margin-top: 0.38rem; }
   <section>
     <h2>Where it fails</h2>
     <ul>
-      <li><b>Legitimate sites with a subdomain.</b> The model flagged every one in the test set: 0.0% of the 5,278 legitimate links it let through have a subdomain.</li>
-      <li><b>Phishing on a plain site name.</b> 99.9% of the 1,392 phishing links it missed have no subdomain. Many sit on ordinary sites with a country ending.</li>
+      <li><b>Legitimate sites with a subdomain or a newer ending.</b> Of the legitimate links we collected it flagged 37.9% of the 132 with a subdomain, and all 53 whose host name has neither an old ending such as .com or .org nor a country code.</li>
+      <li><b>Phishing on an ordinary-looking host name.</b> 72.8% of the 989 phishing links it missed have an old ending such as .com, .org or .net.</li>
+      <li><b>Older links.</b> On the third dataset it caught 37.8% of the phishing links.</li>
     </ul>
   </section>
   <section>
     <h2>What did not work</h2>
     <ul>
-      <li><b>Using all 35 features.</b> F1 0.996 on the dataset, 91.1% false alarms on our own links.</li>
-      <li><b>Bigger models.</b> After tuning, all five models score between 0.743 and 0.753 in cross-validation. That is less than the spread between folds (0.023), so we kept the simplest.</li>
+      <li><b>Using all 35 features.</b> F1 0.996 on the first dataset, 91.1% false alarms on our own links. That model had learned how the dataset writes a legitimate link.</li>
+      <li><b>Reading the port.</b> In the training part of the second dataset 307 legitimate links have a port written, and 10 phishing ones. With <code>:443</code> or <code>:80</code> written after the host name, that model caught 2.3% of the third dataset&rsquo;s phishing links instead of 37.1%.</li>
     </ul>
   </section>
   <section class="takeaway">
     <h2>Takeaway</h2>
-    <p>Before you believe a score, test the model on data that was collected in another way.</p>
-    <p class="source">PhiUSIIL: Prasad and Chandra, UCI Machine Learning Repository, CC BY 4.0. Notebook, app and 157 tests: github.com/diondauti/url</p>
+    <p>A higher score is not a better model. Rewrite the inputs in ways that should not matter, and test on data collected in another way.</p>
+    <p class="source">PhiUSIIL: Prasad and Chandra, UCI Machine Learning Repository. Phishing URL dataset: Wangchuk, Mendeley Data. Web page phishing detection: Hannousse and Yahiouche, Mendeley Data. All three CC BY 4.0. Notebook, app and 176 tests: github.com/diondauti/url</p>
   </section>
 </div>
 

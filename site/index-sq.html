@@ -34,6 +34,7 @@
       <a href="#how">Si punon</a>
       <a href="#results">Sa i mirë është</a>
       <a href="#shortcut">Shkurtorja</a>
+      <a href="#second">Dataseti i dytë</a>
       <a href="#limits">Kufizimet</a>
       <a href="#project">Projekti</a>
     </nav>
@@ -112,8 +113,8 @@
         <section class="trust" aria-labelledby="trust-title">
           <h2 id="trust-title">Sa t&rsquo;i besohet</h2>
           <p class="band" data-band></p>
-          <p>Në 10,000 URL-të e testit të datasetit, të gjitha nga sajte që modeli nuk i kishte parë kurrë, ai kapi 67.4% të URL-ve phishing, plus-minus 14.1 pikë, dhe shënoi 7.9% të atyre legjitime, plus-minus 1.0.</p>
-          <p>Në 5,030 URL që i mblodhëm vetë, kapi 79.0% dhe shënoi 14.3%.</p>
+          <p>Në 5,030 URL që i mblodhëm vetë, kapi 72.2% të URL-ve phishing, plus-minus 1.8 pikë, dhe shënoi 7.9% të atyre legjitime, plus-minus 2.3.</p>
+          <p>Në URL-të e testit të dy dataseteve nga të cilat mësoi, të gjitha nga sajte që nuk i kishte parë kurrë, kapi 60.9% dhe 82.3%, dhe shënoi 6.7% dhe 20.6%.</p>
           <p class="caution">Ky është projekt lënde, jo mjet sigurie. Një URL që modeli nuk e shënon nuk do të thotë se është e sigurt.</p>
         </section>
       </div>
@@ -130,10 +131,10 @@
       <p>Një URL ka katër pjesë: skemën, një <code>www.</code> që mund të mungojë, emrin e hostit dhe gjithçka që vjen pas tij. Modeli merr vetëm emrin e hostit.</p>
       <ol class="steps">
         <li><strong>Ndan.</strong> Faqja e pret URL-në në pjesët e saj vetëm me veprime mbi tekstin. Nuk e hap kurrë URL-në dhe nuk kërkon asgjë për të.</li>
-        <li><strong>Mat.</strong> Bën 15 matje të emrit të hostit: gjatësinë e tij, numrin e nëndomeneve, të shifrave dhe të vizave, sa të përziera janë shkronjat, çfarë lloj mbarese ka, dhe disa fakte me po ose jo, për shembull nëse hosti është adresë IP.</li>
+        <li><strong>Mat.</strong> Bën 14 matje të emrit të hostit: gjatësinë e tij, numrin e nëndomeneve, të shifrave dhe të vizave, sa të përziera janë shkronjat, çfarë lloj mbarese ka, dhe disa fakte me po ose jo, për shembull nëse hosti është adresë IP.</li>
         <li><strong>Peshon.</strong> Një regresion logjistik i jep çdo matjeje një peshë dhe i mbledh të gjitha. Shuma kthehet në një gjasë midis 0% dhe 100%.</li>
       </ol>
-      <p>Peshat u mësuan nga 40,000 URL të etiketuara të datasetit PhiUSIIL. Pastaj modeli u testua një herë, në 10,000 URL nga sajte që nuk i kishte parë kurrë: të gjitha URL-të e një sajti shkojnë në të njëjtën anë të ndarjes. Me një ndarje të zakonshme rastësore F1 del rreth 0.025 më i lartë, dhe ajo diferencë nuk është aftësi.</p>
+      <p>Peshat u mësuan nga 78,678 URL të etiketuara të dy dataseteve publike. Pastaj modeli u testua në URL nga sajte që nuk i kishte parë kurrë: të gjitha URL-të e një sajti shkojnë në të njëjtën anë të ndarjes. Me një ndarje të zakonshme rastësore të datasetit të parë, F1 del rreth 0.025 më i lartë, dhe ajo diferencë nuk është aftësi.</p>
     </div>
   </div>
 </section>
@@ -142,44 +143,52 @@
   <div class="frame">
     <p class="part-name">Sa i mirë është</p>
     <div class="part-body">
-      <h2 id="results-title">Kap dy nga tri URL phishing</h2>
-      <p>Në URL-të e testit modeli kapi 67.4% të URL-ve phishing dhe shënoi 7.9% të atyre legjitime. Duhet të kalojë dy hamendje të thjeshta. Të përgjigjesh gjithmonë &bdquo;legjitime&ldquo; nuk kap asgjë. Një rregull i vetëm, &bdquo;phishing kur emri i hostit ka nëndomen&ldquo;, kalohet më vështirë.</p>
+      <h2 id="results-title">Kap shtatë nga dhjetë URL phishing</h2>
+      <p>Në 5,030 URL që i mblodhëm vetë, modeli kapi 72.2% të URL-ve phishing dhe shënoi 7.9% të atyre legjitime. Duhet të kalojë dy hamendje të thjeshta. Të përgjigjesh gjithmonë &bdquo;legjitime&ldquo; nuk kap asgjë. Një rregull i vetëm, &bdquo;phishing kur emri i hostit ka nëndomen&ldquo;, kalohet më vështirë.</p>
 
       <div class="chart-pair">
         <figure class="chart">
           <figcaption>URL phishing të kapura</figcaption>
           <p class="sub">Sa më i gjatë shiriti, aq më mirë.</p>
           <ul class="bars ranged">
-            <li class="group">URL-të e testit të datasetit</li>
-            <li><span class="label">Modeli</span><span class="track"><span class="fill c-main" style="--v:67.4"></span><span class="range" style="--v:67.4;--e:14.1"></span></span><span class="value">67.4%</span><span class="pm">±14.1</span></li>
-            <li><span class="label">Një rregull</span><span class="track"><span class="fill c-rule" style="--v:56.8"></span><span class="range" style="--v:56.8;--e:18.5"></span></span><span class="value">56.8%</span><span class="pm">±18.5</span></li>
             <li class="group">URL-të që mblodhëm vetë</li>
-            <li><span class="label">Modeli</span><span class="track"><span class="fill c-main" style="--v:79.0"></span><span class="range" style="--v:79.0;--e:1.6"></span></span><span class="value">79.0%</span><span class="pm">±1.6</span></li>
+            <li><span class="label">Modeli</span><span class="track"><span class="fill c-main" style="--v:72.2"></span><span class="range" style="--v:72.2;--e:1.8"></span></span><span class="value">72.2%</span><span class="pm">±1.8</span></li>
             <li><span class="label">Një rregull</span><span class="track"><span class="fill c-rule" style="--v:39.7"></span><span class="range" style="--v:39.7;--e:2.0"></span></span><span class="value">39.7%</span><span class="pm">±2.0</span></li>
+            <li class="group">URL-të e testit të datasetit të parë</li>
+            <li><span class="label">Modeli</span><span class="track"><span class="fill c-main" style="--v:60.9"></span><span class="range" style="--v:60.9;--e:16.4"></span></span><span class="value">60.9%</span><span class="pm">±16.4</span></li>
+            <li><span class="label">Një rregull</span><span class="track"><span class="fill c-rule" style="--v:56.8"></span><span class="range" style="--v:56.8;--e:18.5"></span></span><span class="value">56.8%</span><span class="pm">±18.5</span></li>
+            <li class="group">URL-të e testit të datasetit të dytë</li>
+            <li><span class="label">Modeli</span><span class="track"><span class="fill c-main" style="--v:82.3"></span><span class="range" style="--v:82.3;--e:10.8"></span></span><span class="value">82.3%</span><span class="pm">±10.8</span></li>
+            <li><span class="label">Një rregull</span><span class="track"><span class="fill c-rule" style="--v:80.0"></span><span class="range" style="--v:80.0;--e:12.6"></span></span><span class="value">80.0%</span><span class="pm">±12.6</span></li>
           </ul>
         </figure>
         <figure class="chart">
           <figcaption>URL legjitime të shënuara gabimisht</figcaption>
           <p class="sub">Sa më i shkurtër shiriti, aq më mirë.</p>
           <ul class="bars ranged">
-            <li class="group">URL-të e testit të datasetit</li>
-            <li><span class="label">Modeli</span><span class="track"><span class="fill c-main" style="--v:7.9"></span><span class="range" style="--v:7.9;--e:1.0"></span></span><span class="value">7.9%</span><span class="pm">±1.0</span></li>
-            <li><span class="label">Një rregull</span><span class="track"><span class="fill c-rule" style="--v:2.8"></span><span class="range" style="--v:2.8;--e:0.9"></span></span><span class="value">2.8%</span><span class="pm">±0.9</span></li>
             <li class="group">URL-të që mblodhëm vetë</li>
-            <li><span class="label">Modeli</span><span class="track"><span class="fill c-main" style="--v:14.3"></span><span class="range" style="--v:14.3;--e:2.6"></span></span><span class="value">14.3%</span><span class="pm">±2.6</span></li>
+            <li><span class="label">Modeli</span><span class="track"><span class="fill c-main" style="--v:7.9"></span><span class="range" style="--v:7.9;--e:2.3"></span></span><span class="value">7.9%</span><span class="pm">±2.3</span></li>
             <li><span class="label">Një rregull</span><span class="track"><span class="fill c-rule" style="--v:8.9"></span><span class="range" style="--v:8.9;--e:2.0"></span></span><span class="value">8.9%</span><span class="pm">±2.0</span></li>
+            <li class="group">URL-të e testit të datasetit të parë</li>
+            <li><span class="label">Modeli</span><span class="track"><span class="fill c-main" style="--v:6.7"></span><span class="range" style="--v:6.7;--e:0.7"></span></span><span class="value">6.7%</span><span class="pm">±0.7</span></li>
+            <li><span class="label">Një rregull</span><span class="track"><span class="fill c-rule" style="--v:2.8"></span><span class="range" style="--v:2.8;--e:0.9"></span></span><span class="value">2.8%</span><span class="pm">±0.9</span></li>
+            <li class="group">URL-të e testit të datasetit të dytë</li>
+            <li><span class="label">Modeli</span><span class="track"><span class="fill c-main" style="--v:20.6"></span><span class="range" style="--v:20.6;--e:9.0"></span></span><span class="value">20.6%</span><span class="pm">±9.0</span></li>
+            <li><span class="label">Një rregull</span><span class="track"><span class="fill c-rule" style="--v:33.6"></span><span class="range" style="--v:33.6;--e:10.5"></span></span><span class="value">33.6%</span><span class="pm">±10.5</span></li>
           </ul>
         </figure>
       </div>
       <p class="chart-note">Vija e hollë dhe numri pas ± tregojnë sa mund të lëvizë secili rezultat, në pikë përqindjeje: gjysma e gjerësisë së 95% të mesit të 1,000 testeve të rimostruara, ku sajtet zgjidhen të plota.</p>
 
-      <p>Në të dy grupet modeli kap më shumë URL phishing se rregulli, dhe në të dy jep më shumë alarme të rreme.</p>
+      <p>Në URL-të që mblodhëm, modeli kap shumë më tepër URL phishing se rregulli dhe jep pothuajse po aq alarme të rreme. Në URL-të e testit të datasetit të dytë kap pothuajse po aq dhe jep më pak alarme të rreme. Në ato të datasetit të parë kap pak më shumë dhe jep më shumë se dyfishin e alarmeve të rreme.</p>
 
       <h3>Me një numër</h3>
-      <p>F1 i bashkon kapjet dhe alarmet e rreme. Në URL-të e testit modeli merr 0.758, plus-minus 0.119, dhe rregulli 0.708, plus-minus 0.164. Modeli është përpara me 0.050, plus-minus 0.047, dhe mbeti përpara në të gjitha 1,000 testet e rimostruara. Intervalet janë të gjera sepse pesë shërbime hostimi mbajnë 35.2% të URL-ve phishing të testit.</p>
+      <p>F1 i bashkon kapjet dhe alarmet e rreme. Në URL-të që mblodhëm modeli merr 0.823 dhe rregulli 0.553. Në URL-të e testit të datasetit të dytë është 0.802 kundrejt 0.737, dhe në ato të datasetit të parë 0.717 kundrejt 0.708.</p>
+      <p>Sa e sigurt është secila epërsi? Në testet e rimostruara, 95% e mesit të epërsisë shkon nga +0.249 deri në +0.289 në URL-të që mblodhëm, nga +0.029 deri në +0.141 në datasetin e dytë, dhe nga −0.007 deri në +0.050 në të parin. Një epërsi është e sigurt vetëm kur i gjithë intervali i saj është mbi 0. Kjo vlen për URL-të që mblodhëm dhe për datasetin e dytë. Në datasetin e parë modeli nuk dallohet dot nga rregulli. Intervalet janë të gjera sepse pak shërbime hostimi mbajnë shumicën e URL-ve phishing në të dy testet: pesë prej tyre mbajnë 35.2% në të parin dhe 76.5% në të dytin.</p>
 
       <h3>Pse regresion logjistik</h3>
-      <p>Pas tuning-ut, pesë lloje modelesh morën midis 0.743 dhe 0.753. Rezultati i një modeli të vetëm lëviz rreth 0.023 nga një fold në tjetrin, pra modelet nuk dallohen dot. Atëherë rregulli ynë zgjedh më të thjeshtin, që është edhe ai që mund t&rsquo;i tregojë arsyet e veta: një peshë për çdo matje.</p>
+      <p>Pas tuning-ut në datasetin e parë, pesë lloje modelesh morën midis 0.743 dhe 0.753. Rezultati i një modeli të vetëm lëviz rreth 0.023 nga një fold në tjetrin, pra modelet nuk dallohen dot. Atëherë rregulli ynë zgjedh më të thjeshtin, që është edhe ai që mund t&rsquo;i tregojë arsyet e veta: një peshë për çdo matje.</p>
+      <p>Me dy datasete pamja është e njëjtë. Duke lexuar emrin e hostit, pesë lloje modelesh arrijnë saktësi të balancuar midis 0.625 dhe 0.636 në URL nga një burim i tretë.</p>
     </div>
   </div>
 </section>
@@ -189,18 +198,18 @@
     <p class="part-name">Shkurtorja</p>
     <div class="part-body">
       <h2 id="shortcut-title">Rezultati pothuajse i përsosur ishte një shkurtore</h2>
-      <p>Një model që lexon gjithë URL-në merr 0.996 nga 1 në të njëjtin test. Në validimin e kryqëzuar, çdo lloj modeli që provuam merr kështu midis 0.983 dhe 0.996, edhe më i thjeshti. Një rezultat i tillë është paralajmërim, prandaj pamë si janë shkruar URL-të në dataset.</p>
+      <p>Filluam me një dataset, PhiUSIIL. Një model që lexon gjithë URL-në merr 0.996 nga 1 në URL-të e testit të tij. Në validimin e kryqëzuar, çdo lloj modeli që provuam merr kështu midis 0.983 dhe 0.996, edhe më i thjeshti. Një rezultat i tillë është paralajmërim, prandaj pamë si janë shkruar URL-të në dataset.</p>
 
       <figure class="chart narrow">
         <figcaption>URL të shkruara si <code>https://www.</code> plus emri i hostit, pa asgjë pas tij</figcaption>
-        <p class="sub">Pjesa e secilës klasë në të dhënat e trajnimit.</p>
+        <p class="sub">Pjesa e secilës klasë në të dhënat e trajnimit të datasetit të parë.</p>
         <ul class="bars">
           <li><span class="label">URL legjitime</span><span class="track"><span class="fill c-legit" style="--v:100.0"></span></span><span class="value">100.0%</span></li>
           <li><span class="label">URL phishing</span><span class="track"><span class="fill c-phish" style="--v:1.1"></span></span><span class="value">1.1%</span></li>
         </ul>
       </figure>
 
-      <p>Çdo URL legjitime në dataset ka të njëjtën formë. Një modeli nuk i duhet të dijë asgjë për phishing-un. I mjafton të njohë mënyrën si është shkruar lista e URL-ve legjitime. Një rregull me një rresht, &bdquo;phishing, përveç nëse shkruhet si <code>https://www.host</code>&ldquo;, merr 0.995 në URL-të e testit.</p>
+      <p>Çdo URL legjitime në atë dataset ka të njëjtën formë. Një modeli nuk i duhet të dijë asgjë për phishing-un. I mjafton të njohë mënyrën si është shkruar lista e URL-ve legjitime. Një rregull me një rresht, &bdquo;phishing, përveç nëse shkruhet si <code>https://www.host</code>&ldquo;, merr 0.995 në URL-të e testit.</p>
 
       <div class="table-wrap ways-box" data-ways-box hidden>
         <table class="ways" role="table">
@@ -211,28 +220,28 @@
         <p class="chart-note">Kjo tabelë ndjek URL-në e kontrolluesit në krye të faqes. Modeli ynë jep të njëjtën përgjigje në çdo rresht, sepse nuk e lexon kurrë skemën, <code>www.</code> apo path-in. Modeli tjetër ka mësuar se një URL legjitime duket si rreshti i parë.</p>
       </div>
 
-      <p>E njëjta gjë ndodh në 5,000 URL legjitime të testit. Siç u mblodhën, modeli që lexon gjithë URL-në shënoi 0.0% të tyre. Të rishkruara pa <code>www.</code>, të njëjtat sajte u shënuan në 100.0% të rasteve. Modeli ynë shënoi 7.8% të dyja herët.</p>
+      <p>E njëjta gjë ndodh në 5,000 URL legjitime të testit. Siç u mblodhën, modeli që lexon gjithë URL-në shënoi 0.0% të tyre. Të rishkruara pa <code>www.</code>, të njëjtat sajte u shënuan në 100.0% të rasteve. Një model që lexon vetëm emrin e hostit nuk mund ta ndryshojë përgjigjen.</p>
 
       <figure class="chart narrow">
         <figcaption>Në URL që i mblodhëm vetë</figcaption>
         <p class="sub">5,030 URL: 3,554 phishing dhe 1,476 legjitime nga 531 sajte të njohura.</p>
         <ul class="bars">
           <li class="group">URL legjitime të shënuara gabimisht</li>
-          <li><span class="label">Modeli ynë</span><span class="track"><span class="fill c-main" style="--v:14.3"></span></span><span class="value">14.3%</span></li>
+          <li><span class="label">Modeli ynë</span><span class="track"><span class="fill c-main" style="--v:7.9"></span></span><span class="value">7.9%</span></li>
           <li><span class="label">Modeli i gjithë URL-së</span><span class="track"><span class="fill c-all" style="--v:91.1"></span></span><span class="value">91.1%</span></li>
           <li class="group">URL phishing të kapura</li>
-          <li><span class="label">Modeli ynë</span><span class="track"><span class="fill c-main" style="--v:79.0"></span></span><span class="value">79.0%</span></li>
+          <li><span class="label">Modeli ynë</span><span class="track"><span class="fill c-main" style="--v:72.2"></span></span><span class="value">72.2%</span></li>
           <li><span class="label">Modeli i gjithë URL-së</span><span class="track"><span class="fill c-all" style="--v:99.2"></span></span><span class="value">99.2%</span></li>
         </ul>
       </figure>
 
-      <p>Sajtet e vërteta nuk shkruhen të gjitha si <code>https://www.host</code>, prandaj modeli që lexon gjithë URL-në shënon pothuajse gjithçka. Kjo është arsyeja pse kontrolluesi lexon vetëm emrin e hostit: është e vetmja pjesë e URL-së që ndryshon lirshëm në të dyja klasat. Shtimi i path-it duket më mirë në dataset (F1 0.817 në vend të 0.758), por pastaj shënon 85.0% të URL-ve legjitime që mblodhëm, sepse dataseti nuk ka asnjë URL legjitime me path nga e cila të mësojë.</p>
+      <p>Sajtet e vërteta nuk shkruhen të gjitha si <code>https://www.host</code>, prandaj modeli që lexon gjithë URL-në shënon pothuajse gjithçka. Kjo është arsyeja pse kontrolluesi lexon vetëm emrin e hostit: është e vetmja pjesë e URL-së që ndryshon lirshëm në të dyja klasat. Shtimi i path-it dukej më mirë në atë dataset (F1 0.817 në vend të 0.758), por pastaj shënoi 85.0% të URL-ve legjitime që mblodhëm, sepse dataseti nuk ka asnjë URL legjitime me path nga e cila të mësojë.</p>
 
       <details>
         <summary>Të gjitha modelet, në të dy grupet e matjeve</summary>
         <div class="table-wrap">
           <table>
-            <caption>F1 në validim të kryqëzuar, i grupuar sipas sajtit</caption>
+            <caption>F1 në validim të kryqëzuar në datasetin e parë, i grupuar sipas sajtit</caption>
             <thead>
               <tr><th scope="col">Modeli</th><th scope="col" class="n">Vetëm emri i hostit (15)</th><th scope="col" class="n">Gjithë URL-ja (35)</th></tr>
             </thead>
@@ -252,17 +261,78 @@
   </div>
 </section>
 
+<section class="part" id="second" aria-labelledby="second-title">
+  <div class="frame">
+    <p class="part-name">Dataseti i dytë</p>
+    <div class="part-body">
+      <h2 id="second-title">Një dataset i dytë e bëri më të kujdesshëm, jo më të saktë</h2>
+      <p>Versioni i parë i modelit mësoi vetëm nga PhiUSIIL. Pothuajse asnjë URL legjitime e atij dataseti nuk ka nëndomen (2.7%) dhe asnjëra nuk ka path. Prandaj modeli i parë shënonte çdo URL legjitime me nëndomen, dhe nuk mund të mësonte asgjë për atë që vjen pas emrit të hostit.</p>
+      <p>Shtuam një dataset të mbledhur në një mënyrë tjetër: 149,726 URL, ato legjitime nga arkivi i uebit Common Crawl dhe ato phishing nga PhishTank. URL-të e tij legjitime janë faqe brenda sajteve, dhe 33.0% e tyre kanë nëndomen. I njëjti lloj modeli u trajnua përsëri, në 78,678 URL të të dy dataseteve.</p>
+
+      <div class="chart-pair">
+        <figure class="chart">
+          <figcaption>URL legjitime të shënuara gabimisht</figcaption>
+          <p class="sub">Sa më i shkurtër shiriti, aq më mirë. Modeli i parë mësoi nga një dataset, ky model nga dy.</p>
+          <ul class="bars ranged versions">
+            <li class="group">URL-të që mblodhëm vetë</li>
+            <li><span class="label">Modeli i parë</span><span class="track"><span class="fill c-first" style="--v:14.3"></span><span class="range" style="--v:14.3;--e:2.6"></span></span><span class="value">14.3%</span><span class="pm">±2.6</span></li>
+            <li><span class="label">Ky model</span><span class="track"><span class="fill c-main" style="--v:7.9"></span><span class="range" style="--v:7.9;--e:2.3"></span></span><span class="value">7.9%</span><span class="pm">±2.3</span></li>
+            <li class="group">URL-të e testit të datasetit të parë</li>
+            <li><span class="label">Modeli i parë</span><span class="track"><span class="fill c-first" style="--v:7.9"></span><span class="range" style="--v:7.9;--e:1.0"></span></span><span class="value">7.9%</span><span class="pm">±1.0</span></li>
+            <li><span class="label">Ky model</span><span class="track"><span class="fill c-main" style="--v:6.7"></span><span class="range" style="--v:6.7;--e:0.7"></span></span><span class="value">6.7%</span><span class="pm">±0.7</span></li>
+            <li class="group">URL-të e testit të datasetit të dytë</li>
+            <li><span class="label">Modeli i parë</span><span class="track"><span class="fill c-first" style="--v:34.2"></span><span class="range" style="--v:34.2;--e:10.4"></span></span><span class="value">34.2%</span><span class="pm">±10.4</span></li>
+            <li><span class="label">Ky model</span><span class="track"><span class="fill c-main" style="--v:20.6"></span><span class="range" style="--v:20.6;--e:9.0"></span></span><span class="value">20.6%</span><span class="pm">±9.0</span></li>
+          </ul>
+        </figure>
+        <figure class="chart">
+          <figcaption>URL phishing të kapura</figcaption>
+          <p class="sub">Sa më i gjatë shiriti, aq më mirë.</p>
+          <ul class="bars ranged versions">
+            <li class="group">URL-të që mblodhëm vetë</li>
+            <li><span class="label">Modeli i parë</span><span class="track"><span class="fill c-first" style="--v:79.0"></span><span class="range" style="--v:79.0;--e:1.6"></span></span><span class="value">79.0%</span><span class="pm">±1.6</span></li>
+            <li><span class="label">Ky model</span><span class="track"><span class="fill c-main" style="--v:72.2"></span><span class="range" style="--v:72.2;--e:1.8"></span></span><span class="value">72.2%</span><span class="pm">±1.8</span></li>
+            <li class="group">URL-të e testit të datasetit të parë</li>
+            <li><span class="label">Modeli i parë</span><span class="track"><span class="fill c-first" style="--v:67.4"></span><span class="range" style="--v:67.4;--e:14.1"></span></span><span class="value">67.4%</span><span class="pm">±14.1</span></li>
+            <li><span class="label">Ky model</span><span class="track"><span class="fill c-main" style="--v:60.9"></span><span class="range" style="--v:60.9;--e:16.4"></span></span><span class="value">60.9%</span><span class="pm">±16.4</span></li>
+            <li class="group">URL-të e testit të datasetit të dytë</li>
+            <li><span class="label">Modeli i parë</span><span class="track"><span class="fill c-first" style="--v:84.2"></span><span class="range" style="--v:84.2;--e:10.3"></span></span><span class="value">84.2%</span><span class="pm">±10.3</span></li>
+            <li><span class="label">Ky model</span><span class="track"><span class="fill c-main" style="--v:82.3"></span><span class="range" style="--v:82.3;--e:10.8"></span></span><span class="value">82.3%</span><span class="pm">±10.8</span></li>
+          </ul>
+        </figure>
+      </div>
+
+      <p>Në URL-të që mblodhëm, modeli i ritrajnuar jep rreth gjysmën e alarmeve të rreme të të parit, dhe kap më pak URL phishing. Saktësia e balancuar u jep të dy llojeve të gabimit të njëjtën peshë, dhe ajo nuk lëvizi: 0.822 kundrejt 0.823. Kur pragu i tij lëvizet derisa të shënojë po aq URL legjitime sa modeli i parë, kap 78.1% kundrejt 79.0%. Pra është model më i kujdesshëm, jo më i saktë.</p>
+      <p>Në URL-të e testit të datasetit të parë u bë pak më i dobët: saktësia e balancuar ra me 0.027. Në ato të datasetit të dytë u rrit me 0.058.</p>
+
+      <h3>Çfarë rregulloi</h3>
+      <p>URL-të legjitime me nëndomen. Modeli i parë i shënonte të gjitha. Modeli i ritrajnuar shënon 37.9% të 132 të tillave në URL-të që mblodhëm, dhe 37.7% të 159 në URL-të e testit të datasetit të parë. Pesha e numrit të nëndomeneve shkoi nga +1.477 në +0.003.</p>
+      <p class="then-now" data-before-box hidden><span data-before></span> <button type="button" class="text-button" data-url="https://docs.python.org/3/">Kontrollo docs.python.org</button></p>
+
+      <h3>Një shkurtore e re, dhe si e kapëm</h3>
+      <p>Dataseti i dytë solli një shkurtore të vetën. Në pjesën e tij të trajnimit, 307 URL legjitime janë shkruar me numër porti, si <code>:443</code>, dhe vetëm 10 URL phishing. Një model që lexon nëse është shkruar një port mëson se porti do të thotë legjitime. Të shkruash <code>:443</code> pas hostit të një URL-je <code>https://</code> nuk e ndryshon vendin ku të çon ajo. Kjo e bëri atë model të humbasë pothuajse çdo URL phishing: nga 4,394 URL phishing të një burimi të tretë kapi 2.3% në vend të 37.1%. E gjetëm duke lexuar gabimet e tij më të sigurta. Modeli i kësaj faqeje nuk e lexon portin: bën 14 matje, jo 15.</p>
+
+      <h3>Pse ende nuk e lexon path-in</h3>
+      <p>Dataseti i dytë ka URL legjitime me path, prandaj e provuam path-in përsëri. Modelet që e lexojnë marrin rezultat më të lartë pothuajse në çdo test, por dështojnë në një kontroll të thjeshtë. Merrni 1,913 faqe kryesore sajtesh legjitime mbi të cilat nuk u trajnua asnjë model, dhe shtojuni <code>/login</code>. Një regresion logjistik që lexon path-in shënon atëherë 41.2% të tyre në vend të 10.1%. Nga 12 modelet që krahasuam, gradient boosting që lexon path-in ka rezultatin më të lartë në URL-të nga një burim i tretë, dhe një path i zakonshëm i shtuar në ato faqe kryesore e lëviz me 89 pikë pjesën që ai shënon.</p>
+      <p>URL-të legjitime të datasetit të dytë vijnë nga vetëm 528 sajte. Një model mund të mësojë cilat path-e përdorin ato sajte. Kjo nuk është njësoj si të mësosh si duket një path phishing. Modeli i kësaj faqeje jep një përgjigje, sido që të shkruhet adresa.</p>
+      <p>Këtë kontroll e bëmë rregull vetëm pasi një krahasim i parë kishte zgjedhur një model që lexon path-in, dhe pasi i kishim parë rezultatet e testit. Seksioni 11 i notebook-ut e thotë këtë, dhe rendit çdo model që hodhëm poshtë bashkë me rezultatet e tij. Shumica e tyre kanë rezultat më të lartë se ai që mbajtëm.</p>
+    </div>
+  </div>
+</section>
+
 <section class="part" id="limits" aria-labelledby="limits-title">
   <div class="frame">
     <p class="part-name">Kufizimet</p>
     <div class="part-body">
       <h2 id="limits-title">Ku gabon</h2>
       <ul class="limits">
-        <li><strong>Nuk u beson nëndomeneve.</strong> I shënoi të gjitha 159 URL-të legjitime të testit që kanë nëndomen. Në të dhënat e trajnimit, 2.7% e URL-ve legjitime kanë një të tillë, kundrejt 54.0% të URL-ve phishing. <button type="button" class="text-button" data-url="https://docs.python.org/3/">Kontrollo docs.python.org</button></li>
-        <li><strong>Nuk e kap phishing-un në emra hostesh që duken të zakonshëm.</strong> 99.9% e URL-ve phishing që i shpëtuan nuk kanë nëndomen. Nëse diçka i tradhton, ajo është path-i, dhe modeli nuk e lexon path-in.</li>
-        <li><strong>Jep më shumë alarme të rreme jashtë datasetit.</strong> 7.9% të URL-ve legjitime të testit, dhe 14.3% të URL-ve legjitime që mblodhëm vetë.</li>
+        <li><strong>Ende nuk u beson nëndomeneve.</strong> Shënon 37.9% të URL-ve legjitime me nëndomen në URL-të që mblodhëm, dhe 59.4% në URL-të e testit të datasetit të dytë. <button type="button" class="text-button" data-url="https://support.microsoft.com">Kontrollo support.microsoft.com</button></li>
+        <li><strong>Nuk u beson mbaresave të reja.</strong> Një emër hosti me një nga shtatë mbaresat më të vjetra (.com, .org, .net, .edu, .gov, .mil, .int) ose me një kod shteti merr një shtytje të fortë drejt legjitimes. Çdo mbaresë tjetër nuk e merr. I shënoi të gjitha 53 URL-të legjitime me mbaresë tjetër që mblodhëm. <button type="button" class="text-button" data-url="https://web.dev">Kontrollo web.dev</button></li>
+        <li><strong>Nuk e kap phishing-un në emra hostesh që duken të zakonshëm.</strong> Nga URL-të phishing që i shpëtuan ndër ato që mblodhëm, 72.8% kanë një nga ato mbaresa të vjetra, dhe 82.3% nuk kanë nëndomen. Nëse diçka i tradhton, ajo është path-i, dhe modeli nuk e lexon path-in.</li>
+        <li><strong>Një peshë mbështetet në shumë pak URL.</strong> Punycode, shkrimi me <code>xn--</code> i një emri hosti me shkronja jashtë alfabetit anglez, ka peshën më të madhe nga të gjitha (+5.163). Ajo mbështetet në 41 URL të trajnimit, të gjitha phishing. Një sajt legjitim me një emër të tillë shënohet.</li>
+        <li><strong>Rezultatet ndryshojnë shumë nga një burim në tjetrin.</strong> Shënoi 6.7%, 7.9% dhe 20.6% të URL-ve legjitime në tri grupe. Në 9,128 URL më të vjetra nga një burim i tretë, të mbledhura në vitin 2020, kapi vetëm 37.8% të URL-ve phishing.</li>
         <li><strong>URL-të tona janë të një dite të vetme.</strong> U mblodhën më 22 dhjetor 2026, dhe ato legjitime vijnë vetëm nga sajte shumë të njohura.</li>
-        <li><strong>Etiketat janë të datasetit.</strong> Nuk i kontrolluam një nga një.</li>
+        <li><strong>Etiketat janë të dataseteve.</strong> Nuk i kontrolluam një nga një.</li>
       </ul>
       <p>Një URL që modeli e shënon meriton një shikim më të kujdesshëm. Një URL që nuk e shënon nuk do të thotë se është e sigurt.</p>
     </div>
@@ -278,23 +348,25 @@
       <p>URL-të phishing trajtohen vetëm si tekst. Asgjë në projekt nuk hap, nuk kërkon dhe nuk zgjidh një të tillë.</p>
 
       <dl class="files">
-        <div><dt><a href="https://github.com/diondauti/url/blob/main/notebook.ipynb">Notebook-u</a></dt><dd>Analiza e plotë në 11 seksione, e ruajtur bashkë me rezultatet. Është në anglisht.</dd></div>
+        <div><dt><a href="https://github.com/diondauti/url/blob/main/notebook.ipynb">Notebook-u</a></dt><dd>Analiza e plotë në 12 seksione, e ruajtur bashkë me rezultatet. Është në anglisht.</dd></div>
         <div><dt><a href="../poster/poster-sq.pdf">Posteri</a></dt><dd>Projekti në një faqe, si PDF.</dd></div>
-        <div><dt><a href="https://github.com/diondauti/url">Repository-i</a></dt><dd>Kodi, të dhënat, modeli i ruajtur dhe 157 teste automatike.</dd></div>
+        <div><dt><a href="https://github.com/diondauti/url">Repository-i</a></dt><dd>Kodi, të dhënat, modeli i ruajtur dhe 176 teste automatike.</dd></div>
       </dl>
 
       <h3>Ekzekutoje vetë</h3>
-      <p>Nga dosja kryesore e repository-t, me Python 3.12. Dataseti është pjesë e repository-t, prandaj nuk shkarkohet asgjë.</p>
+      <p>Nga dosja kryesore e repository-t, me Python 3.12. Tre datasetet janë pjesë e repository-t, prandaj nuk shkarkohet asgjë.</p>
 <pre><code>python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m pytest
 .venv/bin/python train.py
 .venv/bin/streamlit run app.py</code></pre>
-      <p>Rreshti i fundit e hap të njëjtin model si aplikacion. Për ta përsëritur gjithë analizën, ekzekutoni <code>notebook.ipynb</code>. Zgjat rreth 10 minuta.</p>
+      <p>Rreshti i fundit e hap të njëjtin model si aplikacion. Për ta përsëritur gjithë analizën, ekzekutoni <code>notebook.ipynb</code>. Zgjat rreth 14 minuta.</p>
 
       <h3>Të dhënat</h3>
       <ul class="sources">
         <li><a href="https://archive.ics.uci.edu/dataset/967">PhiUSIIL Phishing URL Dataset</a>, Prasad dhe Chandra, UCI Machine Learning Repository. 235,795 URL, nga të cilat përdorëm 50,000. Licenca: CC BY 4.0.</li>
+        <li><a href="https://doi.org/10.17632/3jddhy2f6s.1">Phishing URL dataset</a>, Tandin Wangchuk, Mendeley Data, 2026: dataseti i dytë. 149,726 URL, nga të cilat përdorëm 49,659. Licenca: CC BY 4.0.</li>
+        <li><a href="https://doi.org/10.17632/c2gw7fy2j4.3">Web page phishing detection</a>, Hannousse dhe Yahiouche, Mendeley Data, 2021: URL-të nga një burim i tretë. Përdorëm 9,128 prej tyre për të krahasuar modele, dhe asnjë për trajnim. Licenca: CC BY 4.0.</li>
         <li>Feed-i publik i <a href="https://openphish.com">OpenPhish</a>, për URL-të phishing që mblodhëm. Përdorim për kërkim, sipas kushteve të tij të përdorimit.</li>
         <li><a href="https://github.com/Phishing-Database/Phishing.Database">Phishing.Database</a>, po ashtu për URL phishing. Licencë MIT.</li>
         <li>Lista <a href="https://tranco-list.eu">Tranco</a> e domeneve më të njohura, Le Pochat dhe të tjerë, NDSS 2019, për URL-të legjitime.</li>
@@ -307,7 +379,7 @@
 
 <footer class="foot">
   <div class="frame">
-    <p>Gone Phishing: Dion, Isela dhe Klei. Numrat në këtë faqe janë nga ekzekutimi i notebook-ut më 22 dhjetor 2026.</p>
+    <p>Gone Phishing: Dion, Isela dhe Klei. Numrat në këtë faqe janë nga ekzekutimi i notebook-ut më 23 dhjetor 2026.</p>
     <p>Kontrolluesi punon në shfletuesin tuaj. Kjo faqe nuk ngarkon asnjë skedar nga një sajt tjetër dhe nuk dërgon asgjë askund. Shkronjat janë <a href="fonts/LICENCE.txt">Ubuntu Sans dhe Ubuntu Sans Mono</a>.</p>
   </div>
 </footer>
@@ -355,7 +427,7 @@
   "domain": "emri i regjistruar",
   "suffix": "mbaresa",
   "ip": "adresë IP",
-  "port": "porti: modeli lexon vetëm që është shkruar një i tillë",
+  "port": "porti, nuk lexohet",
   "dots": "nuk lexohet",
   "rest": "path dhe query, nuk lexohen",
   "slash": "nuk lexohet",
@@ -368,6 +440,7 @@
   "none": "nuk shtyn"
  },
  "ways": "{host}, i shkruar në katër mënyra",
+ "before": "Për URL-në e kontrolluesit në krye të faqes, {host}: modeli i parë thotë {before} ({beforeVerdict}), dhe modeli i kësaj faqeje thotë {now} ({nowVerdict}).",
  "features": {
   "host_length": "Gjatësia e emrit të hostit",
   "domain_length": "Gjatësia e emrit të regjistruar",
@@ -380,7 +453,6 @@
   "host_entropy": "Sa të përziera janë shkronjat",
   "n_suspicious_words_host": "Fjalë si login ose secure",
   "host_is_ip": "Hosti është adresë IP",
-  "has_port": "Është shkruar një port",
   "has_punycode": "Punycode (xn--)",
   "tld_is_legacy": "Mbaresë e vjetër, si .com ose .org",
   "tld_is_country": "Mbaresa është kod shteti"

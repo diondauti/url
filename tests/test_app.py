@@ -63,13 +63,29 @@ def test_empty_box_asks_for_a_link():
 
 
 def test_threshold_slider_changes_the_verdict_and_not_the_score():
-    app = typed(open_app(), "https://docs.python.org/3/")
+    app = typed(open_app(), "http://secure-login.account-update.example.com/verify")       # a made-up link
     score = app.metric[0].value
     assert len(app.error) == 1                  # flagged at the default threshold
     app.slider[0].set_value(0.95).run()
     assert not app.exception
     assert app.metric[0].value == score
     assert len(app.error) == 0 and len(app.success) == 1
+
+
+def test_app_compares_with_the_first_model_and_names_both_datasets():
+    app = typed(open_app(), "https://docs.python.org/3/")
+    labels = [expander.label for expander in app.expander]
+    assert labels == ["All 14 facts the model read", "What the second dataset changed", "The model that looked perfect, and why we do not use it"]
+    text = " ".join(block.value for block in app.markdown) + " ".join(block.value for block in app.caption)
+    assert "the first model says" in text and "two public datasets" in text
+    assert len(app.success) == 1 and len(app.error) == 0        # the retrained model does not flag this link; the first model did
+
+
+def test_a_written_port_does_not_change_the_score():
+    app = open_app()
+    plain = typed(app, "https://docs.python.org/3/").metric[0].value
+    assert typed(app, "https://docs.python.org:443/3/").metric[0].value == plain
+    assert typed(app, "docs.python.org:8080").metric[0].value == plain
 
 
 def test_app_never_trains_and_never_touches_the_network():
