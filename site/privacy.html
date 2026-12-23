@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The page may load its own stylesheet and fonts and nothing else. It runs no script. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src data:; form-action 'none'; base-uri 'none'">
+<title>Privacy of the Gone Phishing browser extension</title>
+<meta name="description" content="The Gone Phishing browser extension collects nothing. It reads a link as text, in your browser, when you ask it to. It opens no link and sends nothing.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<link rel="alternate" hreflang="sq" href="privacy-sq.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23161b26'/%3E%3Cpath d='M8 10v12M24 10v12M8 16h16' stroke='%23fff' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="frame">
+    <a class="wordmark" href="index.html">Gone Phishing</a>
+    <a class="language" href="privacy-sq.html" lang="sq" hreflang="sq">Shqip</a>
+  </div>
+</header>
+
+<main>
+
+<section class="check" aria-labelledby="privacy-title">
+  <div class="frame">
+    <h1 id="privacy-title">Privacy of the browser extension</h1>
+    <p class="lede">The Gone Phishing extension collects nothing. It reads a link as text, in your browser, when you ask it to. It opens no link, it sends nothing, and there is no server it could send anything to.</p>
+  </div>
+</section>
+
+<section class="part" id="reads" aria-labelledby="reads-title">
+  <div class="frame">
+    <p class="part-name">What it reads</p>
+    <div class="part-body">
+      <h2 id="reads-title">An address, and only when you ask</h2>
+      <h3>The address of the tab, when you press the button</h3>
+      <p>Pressing the button of the extension lets it read the address of the tab you are on, for that one press. It cannot read the address of a tab unless you ask, and it never reads what is on a page.</p>
+      <h3>A link you right-click</h3>
+      <p>Choosing &ldquo;Check this link without opening it&rdquo; hands the address of that link to the extension, as text.</p>
+      <h3>What you type</h3>
+      <p>A link that you type or paste into its field.</p>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="does" aria-labelledby="does-title">
+  <div class="frame">
+    <p class="part-name">What happens to it</p>
+    <div class="part-body">
+      <h2 id="does-title">It is measured in your browser, then forgotten</h2>
+      <p>A small model, which is a file inside the extension, measures the host name of the address: its length, its dots, hyphens and digits, its ending, and a few more. From these it works out the estimate you see. All of this happens on your computer.</p>
+      <p>The link is never opened, requested or looked up. The extension makes no network request of any kind. A rule in its own manifest forbids its pages to connect to anything, and it loads no file from another website.</p>
+      <p>No address is kept. When the popup closes, the address is gone. The one thing the extension remembers is the language you chose, English or Albanian. That stays in your browser and is deleted when you remove the extension.</p>
+      <p>Nothing is sent, sold or shared. There is no server, no account, no analytics, no advertising and no cookie. We never receive any data from the extension.</p>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="permissions" aria-labelledby="permissions-title">
+  <div class="frame">
+    <p class="part-name">Permissions</p>
+    <div class="part-body">
+      <h2 id="permissions-title">The two permissions it asks for</h2>
+      <dl class="files">
+        <div><dt><code>activeTab</code></dt><dd>To read the address of the current tab at the moment you press the button.</dd></div>
+        <div><dt><code>contextMenus</code></dt><dd>To add the item &ldquo;Check this link without opening it&rdquo; to the right-click menu of links.</dd></div>
+      </dl>
+      <p>It asks for nothing else: no access to the content of pages, to your browsing history or to your other tabs.</p>
+      <p>What the extension does with an address follows the Chrome Web Store User Data Policy, including its Limited Use requirements: an address is used to show you the estimate you asked for, and for nothing else.</p>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="rest" aria-labelledby="rest-title">
+  <div class="frame">
+    <p class="part-name">The rest</p>
+    <div class="part-body">
+      <h2 id="rest-title">The website, changes and questions</h2>
+      <p>The link at the bottom of the popup opens <a href="index.html">this website</a> in a new tab. The website is hosted on GitHub Pages. Visiting it is an ordinary visit to a website, and GitHub&rsquo;s privacy statement applies to it. The website itself loads no file from elsewhere and sends nothing.</p>
+      <p>If a later version of the extension handles anything more than this page says, the page is changed before that version is published.</p>
+      <p>The extension is a course project by Dion, Isela and Klei, not a security product. A link it does not flag is not cleared. Questions go to <a href="https://github.com/diondauti/url/issues">the issues of the repository</a>.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="frame">
+    <p>Gone Phishing: Dion, Isela and Klei. This page was last changed on 23 December 2026.</p>
+    <p>This page loads no file from another website and sends nothing anywhere. Set in <a href="fonts/LICENCE.txt">Ubuntu Sans and Ubuntu Sans Mono</a>.</p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -4,6 +4,8 @@ Final project for the machine learning course, by Dion, Isela and Klei.
 
 **Project website:** <https://diondauti.github.io/url/site/> (English) and <https://diondauti.github.io/url/site/index-sq.html> (Albanian). It opens with a link checker: type or paste any link, and the page shows the model's estimate, which part of the link the model read, and what moved the estimate. Below the checker the project is explained in plain words.
 
+**Browser extension:** the same link checker as a button in Google Chrome, in [extension/](extension/). Press the button and it scores the address of the tab you are on. Right-click a link and it scores the link without opening it. [EXTENSION.md](EXTENSION.md) says how to try it and how to publish it on the Chrome Web Store.
+
 **Course track:** A, *Ship a model*, of the [final project](https://evisp.github.io/ml-handbook/projects/final-project/). Team name: Gone Phishing.
 
 ## Where to find what the course asks for
@@ -105,7 +107,9 @@ src/model.py                   the model pipeline, the data loading and split, a
 src/collect.py                 daily collection of fresh phishing and legitimate URLs
 src/build_fresh.py             merges the collected files into the fresh test set
 src/export_site.py             writes the three models as plain numbers for the link checker of the website
-tests/                         pytest tests for the modules, the saved model, the app and the website's scripts (no network needed)
+src/build_extension.py         puts the browser extension together from site/ and model_info.json, and packs it for the Chrome Web Store
+tests/                         pytest tests for the modules, the saved model, the app, the website's scripts and the browser extension (no network needed)
+tests/extension_in_chrome.js   checks the browser extension in a real Chrome; run by hand, not by pytest
 data/raw/phiusiil.csv.gz       the first dataset, PhiUSIIL, as UCI serves it, compressed (16 MB)
 data/raw/commoncrawl_phishtank.csv.gz   the second dataset as Mendeley Data serves it, compressed (5 MB); also trained on
 data/raw/web_page_phishing.csv.gz       a third dataset as Mendeley Data serves it, compressed (1 MB); no model is trained on it
@@ -113,6 +117,9 @@ data/feeds/                    collected URL lists, one file per source per day
 data/processed/fresh_urls.csv  the fresh test set read by sections 10 and 11
 requirements.txt               Python packages
 site/                          the project website (online at the address above); to view it locally, open site/index.html (English) or site/index-sq.html (Albanian) in a browser
+extension/                     the link checker as a Chrome extension; load this folder in chrome://extensions to try it
+webstore/                      what goes to the Chrome Web Store: the package, the pictures and the text of the listing
+EXTENSION.md                   how to try the extension, how it is checked and how to publish it
 poster/                        the poster, one A1 landscape page: poster.pdf (English) and poster-sq.pdf (Albanian) to print, the two .html files to edit
 PROPOSAL.md                    the one-page proposal
 QUESTIONS.md                   the five questions of presentation day, with our answers
@@ -134,6 +141,8 @@ The page is plain HTML, CSS and JavaScript, without a framework and without a bu
 ```
 site/index.html      the page in English
 site/index-sq.html   the page in Albanian
+site/privacy.html    what the browser extension reads and keeps: the privacy policy that the Chrome Web Store asks for
+site/privacy-sq.html the same page in Albanian
 site/style.css       the layout and the charts
 site/checker.js      reads the input field and draws the result
 site/features.js     the feature code of src/features.py and the input check of src/model.py, written again in JavaScript
@@ -143,6 +152,8 @@ site/fonts/          Ubuntu Sans and Ubuntu Sans Mono, cut down to the character
 ```
 
 `src/export_site.py` fits the three models again with the code that `train.py` uses and prints their scores on every test set, which match sections 8.5, 9, 10 and 11.7 (for example, on the PhiUSIIL test set, 2,600 phishing URLs caught and 382 false alarms for the final model, and 2,879 and 451 for the first model). `tests/test_site.py` checks that the JavaScript gives the same features, the same probabilities and the same answer to "is this a link?" as the Python code, that the parts the page draws are the parts the features measure, and that the pages load nothing from another site; the comparison needs Node.js and is skipped without it. `tests/test_model.py` checks that the weights in `site/model.js` are the weights of the three saved models, so the website and the app give the same score for the same link. We also compared the two on every URL of the three datasets and of our collected files (380,623 different strings): the features, the probabilities of the three models and the answer of the input check were the same for all of them. Run `.venv/bin/python src/export_site.py` again after a notebook run that changes the selected model. `site/suffixes.js` holds the [Public Suffix List](https://publicsuffix.org), which is under the Mozilla Public License 2.0. The fonts in `site/fonts/` are changed copies of Ubuntu Sans and Ubuntu Sans Mono, under the Ubuntu Font Licence 1.0; `site/fonts/LICENCE.txt` says what was changed.
+
+**The browser extension** is that same checker as a Chrome extension. It has no model and no feature code of its own: `src/build_extension.py` copies `model.js`, `suffixes.js`, `features.js`, `checker.js` and the stylesheet from `site/`, writes the two scores that the popup quotes from `model_info.json`, and packs `extension/` into one zip file in `webstore/`. Only the part around the checker is new. The popup fills the field with the address of the tab when its button is pressed, and a right-click item hands a link over as text. The extension asks Chrome for two permissions, `activeTab` and `contextMenus`, and neither makes Chrome show a warning at installation. It follows the safety rule of the project: it makes no network request, the policy in its manifest forbids its pages every connection, and it keeps nothing but the language that was chosen. `tests/test_extension.py` checks this without a browser, and `tests/extension_in_chrome.js` checks it in a real Chrome. The extension is not in the Chrome Web Store yet: publishing needs a developer account, and [EXTENSION.md](EXTENSION.md) lists the steps. After the model is trained again, run `python src/export_site.py` and then `python src/build_extension.py`.
 
 Notebook sections: the data contract, then 1 Setup, 2 Data, 3 Features from the URL text, 4 Train/test split grouped by domain, 5 Exploratory analysis and probability, 6 PCA and clustering, 7 Models, 8 Bias/variance, tuning and the held-out test, 9 Shortcut audit, 10 Fresh test set, 11 A second dataset, 12 Conclusions.
 
@@ -183,7 +194,7 @@ python3 -m venv .venv
 
 On Windows, use `.venv\Scripts\` in place of `.venv/bin/`.
 
-**2. Run the tests** (a few seconds, no network).
+**2. Run the tests** (about half a minute, no network).
 
 ```bash
 .venv/bin/python -m pytest

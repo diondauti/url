@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gone Phishing: a është kjo URL phishing?</title>
+<meta name="color-scheme" content="light">
+<link rel="icon" href="icons/icon-32.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="popup.css">
+<!-- popup.js ekzekutohet i pari dhe menjëherë: zgjedh gjuhën para se të vizatohet diçka. Pesë të tjerët
+     janë kontrolluesi i sajtit të projektit (katër të parët janë kopje të skedarëve në site/). -->
+<script src="popup.js"></script>
+<script defer src="model.js"></script>
+<script defer src="suffixes.js"></script>
+<script defer src="features.js"></script>
+<script defer src="tested.js"></script>
+<script defer src="checker.js"></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="frame">
+    <p class="wordmark">Gone Phishing</p>
+    <a class="language" href="popup.html" lang="en" hreflang="en">English</a>
+  </div>
+</header>
+
+<main>
+<section class="check" aria-labelledby="check-title">
+  <div class="frame">
+    <h1 id="check-title">A është kjo URL phishing?</h1>
+
+    <form class="ask" novalidate>
+      <label for="link" data-label>URL-ja për t&rsquo;u kontrolluar</label>
+      <div class="field">
+        <input id="link" name="link" type="text" inputmode="url" enterkeyhint="done" value="" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="link-note">
+        <button type="button" class="clear" hidden>Fshije</button>
+      </div>
+      <p class="problem" id="link-note" role="status"></p>
+    </form>
+
+    <div class="result" hidden>
+
+      <section class="estimate" aria-labelledby="estimate-title">
+        <h2 id="estimate-title">Vlerësimi i modelit <span>për gjasat që kjo URL të jetë phishing</span></h2>
+        <div class="scale">
+          <p class="scale-value" data-value></p>
+          <div class="scale-axis" aria-hidden="true">
+            <span class="scale-fill to-legit"></span>
+            <span class="scale-fill to-phish"></span>
+            <span class="ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="scale-half"></span>
+            <span class="scale-mark"></span>
+          </div>
+          <ol class="scale-ends" aria-hidden="true">
+            <li class="c-legit"><i></i>0% legjitime</li>
+            <li>50%</li>
+            <li class="c-phish">100% phishing<i></i></li>
+          </ol>
+        </div>
+        <p class="verdict" data-verdict></p>
+        <p class="rule-note">Modeli përgjigjet phishing nga 50% e lart. Lexon vetëm emrin e hostit, prandaj merreni si shenjë, jo si provë.</p>
+        <p class="sr-only" role="status" data-announce></p>
+      </section>
+
+      <figure class="plate">
+        <figcaption>Çfarë lexoi modeli, dhe çfarë nuk lexoi</figcaption>
+        <div class="drawing-box"><div class="drawing" data-drawing aria-hidden="true"></div></div>
+        <ol class="parts" role="list" data-parts></ol>
+        <p class="plate-key"><span class="read">Teksti i errët</span> është ajo që lexon modeli. <span class="unread">Teksti gri</span> është ajo që nuk e lexon.</p>
+      </figure>
+
+      <div class="explain">
+        <section class="pushes" aria-labelledby="pushes-title">
+          <h2 id="pushes-title">Çfarë e lëvizi vlerësimin</h2>
+          <p class="sub">Matjet e emrit të hostit, më e forta e para.</p>
+          <ul class="key">
+            <li class="c-legit"><i></i>Shiriti majtas: drejt legjitimes</li>
+            <li class="c-phish"><i></i>Shiriti djathtas: drejt phishing-ut</li>
+          </ul>
+          <ol class="push-list" role="list" data-pushes></ol>
+          <button type="button" class="text-button" data-more aria-expanded="false"></button>
+        </section>
+
+        <section class="trust" aria-labelledby="trust-title">
+          <h2 id="trust-title">Sa t&rsquo;i besohet</h2>
+          <p class="band" data-band></p>
+          <p data-tested></p>
+          <p class="caution">Ky është projekt lënde, jo mjet sigurie. Një URL që modeli nuk e shënon nuk do të thotë se është e sigurt.</p>
+        </section>
+      </div>
+
+    </div>
+
+    <p class="about">Asgjë nuk hapet dhe asgjë nuk dërgohet: kontrolli bëhet në këtë shfletues. <a href="https://diondauti.github.io/url/site/index-sq.html" target="_blank" rel="noopener noreferrer">Si punon dhe ku gabon</a></p>
+  </div>
+</section>
+</main>
+
+<script type="application/json" id="popup-text">
+{
+ "labelTab": "Adresa e kësaj skede",
+ "labelLink": "URL-ja për t’u kontrolluar",
+ "tested": "Në {urls} URL që i mblodhëm vetë, kapi {caught} të URL-ve phishing, plus-minus {caughtRange} pikë, dhe shënoi {flagged} të atyre legjitime, plus-minus {flaggedRange}.",
+ "menu": "Kontrollo këtë URL pa e hapur"
+}
+</script>
+
+<!-- Fjalët e kontrolluesit. src/build_extension.py e kopjon këtë bllok nga site/index-sq.html. -->
+<script type="application/json" id="checker-text">
+{
+ "yes": "po",
+ "no": "jo",
+ "problems": {
+  "empty": "Shkruani ose ngjitni një URL për të parë çfarë thotë modeli.",
+  "long": "Kjo është më e gjatë se {max} karaktere. Ngjitni vetëm një URL.",
+  "spaces": "Një URL nuk ka hapësira apo rreshta të rinj. Ngjitni vetëm një URL.",
+  "scheme": "Kontrollohen vetëm URL-të e uebit (http:// ose https://), jo {scheme}://.",
+  "kind": "Kontrollohen vetëm URL-të e uebit (http:// ose https://).",
+  "nohost": "Këtu nuk ka emër sajti, si example.com.",
+  "number": "Një numër i vetëm nuk është URL.",
+  "nolink": "Kjo nuk duket si URL. Emri i një sajti ka të paktën një pikë dhe një mbaresë, si te example.com."
+ },
+ "verdict": {
+  "flag": "Modeli do ta shënonte këtë URL si phishing.",
+  "pass": "Modeli nuk do ta shënonte këtë URL."
+ },
+ "flagged": "e shënuar",
+ "notFlagged": "e pashënuar",
+ "announce": "Vlerësimi: {value}. {verdict}",
+ "band": "Nga {urls} URL-të e testit që morën midis {from}% dhe {to}%, {share} ishin vërtet phishing.",
+ "labels": {
+  "scheme": "skema",
+  "schemeAdded": "skema (e shtuar)",
+  "userinfo": "para @",
+  "subdomain": ["{n} nëndomen", "{n} nëndomene"],
+  "domain": "emri",
+  "suffix": "mbaresa",
+  "ip": "adresë IP",
+  "port": "porti",
+  "rest": "path",
+  "host": ["emri i hostit, {n} karakter", "emri i hostit, {n} karaktere"]
+ },
+ "parts": {
+  "scheme": "skema, nuk lexohet",
+  "schemeAdded": "skema, e shtuar sepse nuk u shkrua, nuk lexohet",
+  "userinfo": "e shkruar para @, nuk lexohet",
+  "www": "nuk lexohet",
+  "subdomain": ["{n} nëndomen", "{n} nëndomene"],
+  "domain": "emri i regjistruar",
+  "suffix": "mbaresa",
+  "ip": "adresë IP",
+  "port": "porti, nuk lexohet",
+  "dots": "nuk lexohet",
+  "rest": "path dhe query, nuk lexohen",
+  "slash": "nuk lexohet",
+  "host": ["emri i hostit, {n} karakter: ajo që lexon modeli", "emri i hostit, {n} karaktere: ajo që lexon modeli"]
+ },
+ "more": ["Shfaq të gjitha {n} matjet", "Shfaq vetëm {n} më të fortat"],
+ "push": {
+  "phishing": "shtyn drejt phishing-ut",
+  "legitimate": "shtyn drejt legjitimes",
+  "none": "nuk shtyn"
+ },
+ "ways": "{host}, i shkruar në katër mënyra",
+ "before": "Për URL-në e kontrolluesit në krye të faqes, {host}: modeli i parë thotë {before} ({beforeVerdict}), dhe modeli i kësaj faqeje thotë {now} ({nowVerdict}).",
+ "features": {
+  "host_length": "Gjatësia e emrit të hostit",
+  "domain_length": "Gjatësia e emrit të regjistruar",
+  "tld_length": "Gjatësia e mbaresës",
+  "n_subdomains": "Nëndomene",
+  "longest_host_label": "Pjesa më e gjatë mes dy pikave",
+  "n_hyphens_host": "Viza",
+  "n_digits_host": "Shifra",
+  "digit_ratio_host": "Pjesa e shifrave",
+  "host_entropy": "Sa të përziera janë shkronjat",
+  "n_suspicious_words_host": "Fjalë si login ose secure",
+  "host_is_ip": "Hosti është adresë IP",
+  "has_punycode": "Punycode (xn--)",
+  "tld_is_legacy": "Mbaresë e vjetër, si .com ose .org",
+  "tld_is_country": "Mbaresa është kod shteti"
+ }
+}
+</script>
+
+</body>
+</html>

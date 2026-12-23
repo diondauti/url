@@ -1,0 +1,42 @@
+/* Gone Phishing, the browser extension: the link checker of the project website in a narrow column.
+
+   style.css is the stylesheet of the website, copied unchanged. This file only makes the checker fit
+   the popup of a toolbar button. The website sizes everything in rem, so a smaller root size shrinks
+   the whole checker together. */
+
+html { font-size: 15px; }
+body { width: 26rem; }                          /* a popup is as wide as its page */
+html.in-window body { width: auto; }            /* in a window of its own the page takes the width it is given */
+
+/* Nothing is said about the field until it is known what goes into it. */
+html.waiting .ask label, html.waiting .problem { visibility: hidden; }
+
+.frame { padding-inline: 1.25rem; }
+.top .frame { padding-block: 0.125rem 0; }
+.wordmark { margin-block: 0; }
+.language { margin-left: auto; }
+
+.check { padding-block: 0.375rem 1.125rem; }
+h1 { font-size: 1.75rem; line-height: 1.15; letter-spacing: -0.015em; }
+
+.ask { margin-top: 0.875rem; }
+.ask label { margin-bottom: 0.375rem; }
+.field input { height: 3.125rem; padding-left: 0.875rem; border-radius: 8px; font-size: 1.0625rem; }
+.problem { margin-top: 0.375rem; }
+
+.result { margin-top: 0.625rem; }
+.scale-value { font-size: 4rem; }
+.scale-axis { margin-top: 0.875rem; }
+.verdict { margin-top: 1rem; font-size: 1.0625rem; }   /* the longest answer stays on one line */
+
+.plate { margin-top: 1.375rem; padding: 0.875rem 1rem 1rem; }
+.plate.stacked .parts { margin-top: 0.625rem; }
+.plate-key { margin-top: 0.875rem; }
+
+.explain { gap: 1.625rem; margin-top: 1.625rem; }
+
+.about {
+  margin-top: 1.375rem; padding-top: 0.875rem; border-top: 1px solid var(--rule);
+  font-size: 0.875rem; line-height: 1.5; color: var(--graphite);
+}
+.result[hidden] + .about { margin-top: 0.5rem; }
